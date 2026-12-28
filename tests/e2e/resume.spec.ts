@@ -15,6 +15,7 @@ test('làm bài dở, đi xem lại kiến thức, quay lại đúng chỗ và c
   await expect(page.locator('.lesson')).toBeVisible();
   expect(await scrollY(page)).toBe(0); // trang chưa đọc thì mở ở đầu
   await expect(page.locator(pill)).toContainText('Kiểm tra chương 1 (1/');
+  expect((await page.locator('.resume').boundingBox())!.height, 'nút làm tiếp gọn một dòng').toBeLessThan(60);
   await page.locator(pill).click();
   await expect.poll(() => scrollY(page)).toBe(700);
   await expect(page.locator('.q').first().locator('.why')).toBeVisible();
