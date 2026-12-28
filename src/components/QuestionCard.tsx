@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Dir, Question } from '../types';
 import { grade, parseNum, shuffle, type Input } from '../engine/grade';
 import { recordAnswer, useProgress } from '../engine/progress';
+import { blank, draftOf, inputOf, saveDrafts, useResume, type Draft } from '../engine/resume';
 import { Rich } from './Rich';
 
 const DIRS: [Dir, string][] = [['up', '▲ Tăng'], ['same', '= Không đổi'], ['down', '▼ Giảm']];
@@ -16,30 +17,23 @@ export function answerText(q: Question): string {
   }
 }
 
-/** `exam`: không chấm ngay, chỉ báo câu trả lời lên trên. */
-export function QuestionCard({ q, n, exam, onDone }: { q: Question; n: number; exam?: (i: Input | null) => void; onDone?: (ok: boolean) => void }) {
+/** Câu trả lời nằm ở kho `resume` theo `slot`, nên rời trang rồi quay lại vẫn còn. `exam`: không chấm ngay. */
+export function QuestionCard({ q, n, slot, exam }: { q: Question; n: number; slot: string; exam?: boolean }) {
   const saved = useProgress().answers[q.id];
-  const [round, setRound] = useState(0);
-  const [sel, setSel] = useState<string[]>([]);
-  const [text, setText] = useState('');
-  const [dirs, setDirs] = useState<(Dir | null)[]>(() => (q.kind === 'dir' ? q.rows.map(() => null) : []));
-  const [result, setResult] = useState<boolean | null>(null);
+  const d = draftOf(useResume(), slot, q), { round, sel, text, dirs, ok: result } = d;
   const opts = useMemo(() => (q.kind === 'mcq' ? shuffle([q.right, ...q.wrong], q.id + round) : q.kind === 'multi' ? shuffle([...q.right, ...q.wrong], q.id + round) : []), [q, round]);
   const locked = result !== null;
+  const save = (p: Partial<Draft>) => saveDrafts({ [slot]: { ...d, ...p } });
 
-  const submit = (input: Input) => {
-    if (exam) return;
-    const ok = grade(q, input);
-    setResult(ok); recordAnswer(q.id, ok); onDone?.(ok);
-  };
+  const submit = (input: Input, p: Partial<Draft> = {}) => { const ok = grade(q, input); save({ ...p, ok, seen: true }); recordAnswer(q.id, ok); };
   const pick = (o: string) => {
-    if (q.kind === 'mcq') { setSel([o]); exam ? exam(o) : submit(o); }
-    else { const next = sel.includes(o) ? sel.filter((x) => x !== o) : [...sel, o]; setSel(next); exam?.(next.length ? next : null); }
+    if (q.kind === 'mcq') exam ? save({ sel: [o] }) : submit(o, { sel: [o] });
+    else save({ sel: sel.includes(o) ? sel.filter((x) => x !== o) : [...sel, o] });
   };
-  const setDir = (i: number, d: Dir) => { const next = dirs.map((x, j) => (j === i ? d : x)); setDirs(next); exam?.(next.every(Boolean) ? next : null); };
-  const retry = () => { setRound(round + 1); setSel([]); setText(''); setDirs(dirs.map(() => null)); setResult(null); };
+  const setDir = (i: number, v: Dir) => save({ dirs: dirs.map((x, j) => (j === i ? v : x)) });
+  const retry = () => save({ ...blank(q, round + 1), seen: true });
   const badNum = text.trim() !== '' && Number.isNaN(parseNum(text));
-  const ready = q.kind === 'multi' ? sel.length > 0 : q.kind === 'num' ? text.trim() !== '' && !badNum : dirs.every(Boolean);
+  const ready = inputOf(q, d) !== null;
 
   return (
     <article className={`q${locked ? (result ? ' is-ok' : ' is-bad') : ''}`}>
@@ -54,14 +48,14 @@ export function QuestionCard({ q, n, exam, onDone }: { q: Question; n: number; e
         })}</div>
       )}
       {q.kind === 'num' && (
-        <form className="numrow" onSubmit={(e) => { e.preventDefault(); if (ready && !locked) submit(text); }}>
-          <input inputMode="text" aria-label="Đáp số" placeholder="Nhập số" value={text} disabled={locked} onChange={(e) => { setText(e.target.value); exam?.(Number.isNaN(parseNum(e.target.value)) ? null : e.target.value); }} /> <span>{q.unit}</span>
+        <form className="numrow" onSubmit={(e) => { e.preventDefault(); if (ready && !locked && !exam) submit(text); }}>
+          <input inputMode="text" aria-label="Đáp số" placeholder="Nhập số" value={text} disabled={locked} onChange={(e) => save({ text: e.target.value })} /> <span>{q.unit}</span>
           {badNum && <small role="alert">Chỉ nhập số, ví dụ 12,5</small>}
         </form>
       )}
-      {q.kind === 'dir' && <div className="dirs">{q.rows.map(([k, d], i) => (
+      {q.kind === 'dir' && <div className="dirs">{q.rows.map(([k, want], i) => (
         <div key={k} className="dir" role="group" aria-label={k}><span>{k}</span><div>{DIRS.map(([v, name]) => (
-          <button key={v} type="button" disabled={locked} aria-pressed={dirs[i] === v} className={locked ? (v === d ? 'right' : dirs[i] === v ? 'wrong' : 'dim') : dirs[i] === v ? 'on' : ''} onClick={() => setDir(i, v)}>{name}</button>))}</div></div>))}</div>}
+          <button key={v} type="button" disabled={locked} aria-pressed={dirs[i] === v} className={locked ? (v === want ? 'right' : dirs[i] === v ? 'wrong' : 'dim') : dirs[i] === v ? 'on' : ''} onClick={() => setDir(i, v)}>{name}</button>))}</div></div>))}</div>}
       {!exam && !locked && q.kind !== 'mcq' && <button type="button" className="btn primary" disabled={!ready} onClick={() => submit(q.kind === 'multi' ? sel : q.kind === 'num' ? text : dirs)}>Kiểm tra</button>}
       <div aria-live="polite">{locked && (
         <div className={`why ${result ? 'ok' : 'bad'}`}>

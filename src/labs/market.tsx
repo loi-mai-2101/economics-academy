@@ -1,5 +1,5 @@
 // Nhóm đồ thị cung – cầu.
-import { useState } from 'react';
+import { useKept } from '../engine/resume';
 import * as E from '../engine/econ';
 import { Area, Choice, Curve, Dot, Lab, Plot, Slider, fmt } from './kit';
 
@@ -10,7 +10,7 @@ const D = ({ m, label = 'Cầu' }: { m: E.Market; label?: string }) => <Curve fn
 const S = ({ m, label = 'Cung' }: { m: E.Market; label?: string }) => <Curve fn={(q) => E.supplyP(m, q)} tone="c2" label={label} />;
 
 export function MarketLab() {
-  const [dd, setD] = useState(0), [ds, setS] = useState(0);
+  const [dd, setD] = useKept('market.dd', 0), [ds, setS] = useKept('market.ds', 0);
   const m = { ...BASE, a: BASE.a + dd, c: BASE.c - ds }, e = E.equilibrium(m), o = E.equilibrium(BASE);
   const up = (v: number, base: number) => (v > base + 0.4 ? 'tăng ▲' : v < base - 0.4 ? 'giảm ▼' : 'như cũ');
   return (
@@ -29,7 +29,7 @@ export function MarketLab() {
 }
 
 export function ElasticityLab() {
-  const [price, setP] = useState(20);
+  const [price, setP] = useKept('elasticity.price', 20);
   const m = { ...BASE }, q = E.demandQ(m, price), e = E.pointElasticity(m, price), rev = price * q;
   return (
     <Lab title="Tăng giá có thu thêm tiền?" hint="Diện tích hình chữ nhật chính là doanh thu. Kéo giá để tìm chỗ nó lớn nhất."
@@ -44,7 +44,7 @@ export function ElasticityLab() {
 }
 
 export function SurplusLab() {
-  const [q, setQ] = useState(20);
+  const [q, setQ] = useKept('surplus.q', 20);
   const m = BASE, e = E.equilibrium(m), t = E.surplus(m, q, e.p), dwl = (m.b + m.d) * (e.q - q) ** 2 / 2;
   const total = t.cs + t.ps, dq = E.demandP(m, q), sq = E.supplyP(m, q);
   return (
@@ -62,7 +62,7 @@ export function SurplusLab() {
 }
 
 export function ControlLab() {
-  const [kind, setK] = useState<'ceiling' | 'floor'>('ceiling'), [price, setP] = useState(60);
+  const [kind, setK] = useKept<'ceiling' | 'floor'>('control.kind', 'ceiling'), [price, setP] = useKept('control.price', 60);
   const m = BASE, r = E.priceControl(m, kind, price), e = E.equilibrium(m);
   const dq = E.demandP(m, r.q), sq = E.supplyP(m, r.q);
   return (
@@ -81,7 +81,7 @@ export function ControlLab() {
 }
 
 export function TaxLab() {
-  const [t, setT] = useState(20), [b, setB] = useState(1);
+  const [t, setT] = useKept('tax.t', 20), [b, setB] = useKept('tax.b', 1);
   const m: E.Market = { a: 60 + 40 * b, b, c: 20, d: 1 }; // luôn cân bằng ở (40, 60)
   const r = E.tax(m, t), e = E.equilibrium(m);
   return (
@@ -99,7 +99,7 @@ export function TaxLab() {
 }
 
 export function TariffLab() {
-  const [pw, setW] = useState(35), [t, setT] = useState(0);
+  const [pw, setW] = useKept('tariff.pw', 35), [t, setT] = useKept('tariff.t', 0);
   const m = BASE, r = E.tariff(m, pw, t);
   return (
     <Lab title="Mở cửa nhập khẩu" hint="Giá thế giới thấp hơn giá trong nước (60). Thử đánh thuế nhập khẩu."
@@ -117,7 +117,7 @@ export function TariffLab() {
 }
 
 export function ExternalityLab() {
-  const [e, setE] = useState(20), [t, setT] = useState(0);
+  const [e, setE] = useKept('externality.e', 20), [t, setT] = useKept('externality.t', 0);
   const m = BASE, r = E.externality(m, e, t);
   const top = E.supplyP(m, r.q) + e, dq = E.demandP(m, r.q);
   return (

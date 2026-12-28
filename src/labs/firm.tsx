@@ -1,10 +1,10 @@
 // Nhóm đồ thị doanh nghiệp, tiêu dùng, lao động.
-import { useState } from 'react';
+import { useKept } from '../engine/resume';
 import * as E from '../engine/econ';
 import { Area, Curve, Dot, Lab, Plot, Slider, fmt } from './kit';
 
 export function PpfLab() {
-  const [x, setX] = useState(30), [tech, setT] = useState(0);
+  const [x, setX] = useKept('ppf.x', 30), [tech, setT] = useKept('ppf.tech', 0);
   const X = 100, Ym = 80 * (1 + tech / 100), y = (v: number) => Ym * Math.sqrt(Math.max(0, 1 - (v / X) ** 2));
   const give = y(x) - y(Math.min(X, x + 10));
   return (
@@ -21,7 +21,7 @@ export function PpfLab() {
 }
 
 export function TradeLab() {
-  const [r, setR] = useState(1.5);
+  const [r, setR] = useKept('trade.r', 1.5);
   const an = 10 - 5 * r, binh = 5 * r - 5;
   const Row = ({ who, before, after, unit }: { who: string; before: number; after: number; unit: string }) => (
     <div className="hb"><span className="hb-n">{who}</span>
@@ -39,7 +39,7 @@ export function TradeLab() {
 }
 
 export function CostLab() {
-  const [q, setQ] = useState(6), [fc, setF] = useState(40);
+  const [q, setQ] = useKept('cost.q', 6), [fc, setF] = useKept('cost.fc', 40);
   const c = E.cost, qMin = Array.from({ length: 191 }, (_, i) => 1 + i / 10).reduce((a, b) => (c.atc(b, fc) < c.atc(a, fc) ? b : a));
   return (
     <Lab title="Chi phí của xưởng xay bột mì" hint="Kéo sản lượng. Để ý: MC luôn cắt AVC và ATC đúng ở đáy của chúng."
@@ -54,7 +54,7 @@ export function CostLab() {
 }
 
 export function FirmLab() {
-  const [price, setP] = useState(14);
+  const [price, setP] = useKept('firm.price', 14);
   const c = E.cost, r = E.firmChoice(price), atc = r.q ? c.atc(r.q) : 0;
   return (
     <Lab title="Xưởng nhỏ trước giá thị trường" hint="Xưởng không đặt được giá, chỉ chọn làm bao nhiêu. Kéo giá thị trường."
@@ -70,7 +70,7 @@ export function FirmLab() {
 }
 
 export function MonopolyLab() {
-  const [q, setQ] = useState(15), [mc, setM] = useState(20);
+  const [q, setQ] = useKept('monopoly.q', 15), [mc, setM] = useKept('monopoly.mc', 20);
   const best = E.monopoly(100, 1, mc), price = 100 - q, profit = (price - mc) * q, qc = best.qc;
   return (
     <Lab title="Một mình một chợ" hint="Bạn là người bán duy nhất. Chọn lượng bán để lãi nhất, rồi xem xã hội mất gì."
@@ -87,7 +87,7 @@ export function MonopolyLab() {
 }
 
 export function BudgetLab() {
-  const [inc, setI] = useState(400), [px, setX] = useState(20), [s, setS] = useState(0.5);
+  const [inc, setI] = useKept('budget.inc', 400), [px, setX] = useKept('budget.px', 20), [s, setS] = useKept('budget.s', 0.5);
   const py = 40, r = E.consumer(inc, px, py, s), ic = (x: number) => (r.u / x ** s) ** (1 / (1 - s));
   return (
     <Lab title="Phim hay hoà nhạc?" hint="Đường thẳng là những gì bạn mua được. Đường cong nối các giỏ khiến bạn vui như nhau."
@@ -103,7 +103,7 @@ export function BudgetLab() {
 }
 
 export function GameLab() {
-  const [g, setG] = useState<E.Game>([[[8, 8], [2, 12]], [[12, 2], [4, 4]]]);
+  const [g, setG] = useKept<E.Game>('game.g', [[[8, 8], [2, 12]], [[12, 2], [4, 4]]]);
   const eq = E.nash(g), names = ['Giữ giá', 'Giảm giá'], is = (r: number, c: number) => eq.some(([a, b]) => a === r && b === c);
   const edit = (r: number, c: number, who: 0 | 1, v: number) => setG(g.map((row, i) => row.map((cell, j) => (i === r && j === c ? cell.map((o, k) => (k === who ? v : o)) : cell))) as unknown as E.Game);
   const orig = is(1, 1) && eq.length === 1;
@@ -125,7 +125,7 @@ export function GameLab() {
 }
 
 export function LabourLab() {
-  const [price, setP] = useState(20), [w, setW] = useState(160);
+  const [price, setP] = useKept('labour.price', 20), [w, setW] = useKept('labour.w', 160);
   const l = E.hire(price, w);
   return (
     <Lab title="Thuê bao nhiêu người?" hint="Mỗi người làm thêm tạo ra ít hơn người trước. Tiệm bánh thuê tới khi giá trị họ làm ra bằng lương."
@@ -140,7 +140,7 @@ export function LabourLab() {
 }
 
 export function LorenzLab() {
-  const [inc, setInc] = useState([15, 35, 60, 95, 250]);
+  const [inc, setInc] = useKept('lorenz.inc', [15, 35, 60, 95, 250]);
   const r = E.gini(inc);
   return (
     <Lab title="Chia bánh có đều không?" hint="Năm nhóm dân, mỗi nhóm 20%. Đổi thu nhập từng nhóm. Đường càng võng thì càng bất bình đẳng."
@@ -155,7 +155,7 @@ export function LorenzLab() {
 }
 
 export function LemonsLab() {
-  const [k, setK] = useState(1.5), [price, setP] = useState(80);
+  const [k, setK] = useKept('lemons.k', 1.5), [price, setP] = useKept('lemons.price', 80);
   const r = E.lemons(100, k, price);
   return (
     <Lab title="Chợ xe cũ" hint="Chủ xe biết xe tốt hay xấu (giá trị 0–100 trăm đô, trải đều). Người mua thì không. Kéo giá xuống dần."

@@ -4,7 +4,7 @@ App tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh 
 
 - **Mở để học:** bấm đúp `dist-single/index.html`. Tiến độ lưu trong trình duyệt đang dùng.
 - **Sửa rồi xem ngay:** `npm run dev` → http://localhost:5190
-- **Trước khi giao:** `npm run gates` (kiểm nội dung, phép tính, dựng cả hai bản).
+- **Trước khi giao:** `npm run release` (chạy mọi test, đạt thì chép bản mới vào `docs/`).
 
 - **Đóng gói:** `npm run pack` → hai file zip trong `goi/`: một để đưa lên GitHub Pages, một là mã nguồn.
 
@@ -21,5 +21,14 @@ App tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh 
 - Ngắn gọn, trực quan, dễ thao tác. Giao diện riêng, không lặp lại các khoá khác trong `Test Claude/`.
 - Màu đồ thị theo vai trò và giữ nguyên cả khoá (xem đầu `src/styles/charts.css`).
 
+## Test
+- `npm test`: chạy tất cả. Gồm soát nội dung và phép tính (`scripts/verify.ts`), test đơn vị (`tests/*.test.ts`), rồi mở app thật bằng trình duyệt (`tests/e2e/`): xem mọi bài, trả lời mọi câu, thử rời trang và quay lại. Máy mới cần chạy một lần `npx playwright install chromium`.
+- Test trên trình duyệt sinh từ nội dung, nên chương, bài, câu hỏi mới tự có test.
+- **Sổ nội dung** `tests/content.lock.json` ghi tên bài, câu hỏi và đáp án đã duyệt. Thêm hay sửa nội dung thì test báo hỏng và liệt kê chỗ khác. Soát lại đáp án rồi chạy `npm run test:update`. Lệnh này từ chối nếu câu cũ bị đổi mã (chèn vào giữa, xoá ở giữa), vì tiến độ đã lưu sẽ lệch.
+- GitHub tự chạy lại toàn bộ mỗi lần push (`.github/workflows/test.yml`).
+
+## Nhớ chỗ đang học
+`src/engine/resume.ts` giữ vị trí cuộn từng trang, câu trả lời dở, đề thi và lượt ôn trong 7 ngày, tách khỏi tiến độ. Đồ thị mới thì dùng `useKept('ten-do-thi.bien', …)` thay `useState` để giữ thanh trượt khi chuyển trang.
+
 ## GitHub Pages
-Trang web lấy từ `docs/index.html` trên nhánh `main` (**Settings → Pages**: `main`, `/docs`). Cập nhật: `npm run gates && cp dist-single/index.html docs/index.html`, rồi commit và push.
+Trang web lấy từ `docs/index.html` trên nhánh `main` (**Settings → Pages**: `main`, `/docs`). Cập nhật: `npm run release` (chỉ chép vào `docs/` khi mọi test đạt), rồi commit và push.

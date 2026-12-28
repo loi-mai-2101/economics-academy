@@ -10,7 +10,13 @@
     "preview": "vite preview",
     "verify": "tsx scripts/verify.ts",
     "gates": "npm run verify && npm run build && npm run build:single",
-    "pack": "npm run verify && npm run build:single && bash scripts/pack.sh"
+    "pack": "npm run verify && npm run build:single && bash scripts/pack.sh",
+    "test": "npm run verify && npm run test:unit && npm run build:single && npm run test:e2e",
+    "test:unit": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "test:update": "tsx scripts/update-tests.ts",
+    "release": "npm test && cp dist-single/index.html docs/index.html",
+    "check:docs": "cmp dist-single/index.html docs/index.html"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.1",
@@ -19,6 +25,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

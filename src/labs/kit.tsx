@@ -1,5 +1,6 @@
 // Đồ chơi dựng đồ thị: khung trục, đường, vùng, điểm, thanh trượt, số đọc, thử thách.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useKept } from '../engine/resume';
 
 const W = 560, H = 360, M = { l: 48, r: 98, t: 26, b: 42 };
 interface Scale { x: (v: number) => number; y: (v: number) => number; xMax: number; yMax: number }
@@ -124,10 +125,10 @@ export const Stats = ({ items }: { items: [string, string, Tone?][] }) => (
   <dl className="stats" aria-live="polite">{items.map(([k, v, tone]) => <div key={k}><dt>{tone && <i className={`key ${tone}`} />}{k}</dt><dd>{v}</dd></div>)}</dl>
 );
 /** Thử thách tự đánh dấu khi đạt, và giữ dấu dù kéo tiếp. */
-export function Goals({ items }: { items: [string, boolean][] }) {
-  const [done, setDone] = useState<Record<number, true>>({});
+export function Goals({ id, items }: { id: string; items: [string, boolean][] }) {
+  const [done, setDone] = useKept<Record<number, true>>(`goals.${id}`, {});
   const hit = items.map(([, ok], i) => (ok ? i : -1)).filter((i) => i >= 0 && !done[i]).join();
-  useEffect(() => { if (hit) setDone((d) => ({ ...d, ...Object.fromEntries(hit.split(',').map((i) => [i, true])) })); }, [hit]);
+  useEffect(() => { if (hit) setDone({ ...done, ...Object.fromEntries(hit.split(',').map((i) => [i, true])) }); }, [hit]);
   return (
     <div className="goals"><b>Thử thách</b>
       <ul>{items.map(([text], i) => <li key={text} className={done[i] ? 'done' : ''}><span aria-hidden>{done[i] ? '✓' : '○'}</span> {text}{done[i] && <span className="sr-only"> (đã đạt)</span>}</li>)}</ul>
@@ -142,7 +143,7 @@ export function Lab({ title, hint, plot, controls, stats, goals, children }: { t
       <div className="lab-side">
         <div className="controls">{controls}</div>
         {stats && <Stats items={stats} />}
-        <Goals items={goals} />
+        <Goals id={title} items={goals} />
       </div>
     </section>
   );
