@@ -1,0 +1,77 @@
+import { defineModule, dir, ex, f, flow, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+
+export default defineModule({
+  id: 13, title: 'Tin được tới đâu, và đi tiếp hướng nào', refs: 'MIT 14.32 (2022): ghi chú bài giảng 11–14 (giới thiệu) · Mastering ’Metrics: chương 3–5 · Card & Krueger (1994) · Carter, Greenberg & Walker (2017)',
+  goal: 'Chất vấn được một nghiên cứu, hiểu ba ý tưởng thay cho bốc thăm, và đọc bảng chính của một bài báo thật.',
+  lessons: [
+    { title: 'Hai câu hỏi về độ tin cậy', idea: 'Kết luận có đúng cho nhóm được nghiên cứu không? Và có mang đi nơi khác được không?', blocks: [
+      p('Câu đầu là **giá trị nội tại**, câu sau là **giá trị ngoại suy**. Thí nghiệm ở West Point rất mạnh ở câu đầu. Câu sau thì phải cân nhắc: sinh viên quân sự có giống sinh viên của bạn không?'),
+      table(['Thứ làm hỏng câu đầu', 'Dấu hiệu', 'Học ở'], ['Bỏ sót biến', 'Hai nhóm khác nhau ở thứ không đo', 'Chương 7'], ['Sai dạng hàm', 'Phần dư còn hình cong', 'Chương 9, 11'], ['Mẫu chọn lệch', 'Chỉ thấy người sống sót, người được nhận', 'Chương 7'], ['Đo sai X', 'X do người ta nhớ lại, khai tay', 'Bài 2 chương này'], ['Nhân quả ngược', 'Y cũng có thể gây ra X', 'Bài 3 chương này']),
+      p('Cả năm lỗi đều làm **hệ số** sai. Không loại sai số chuẩn nào cứu được, và mẫu lớn cũng không.'),
+    ] },
+    { title: 'Khi X bị đo sai', idea: 'Ghi X càng ẩu thì quan hệ trông càng yếu hơn sự thật.', blocks: [
+      lab('atten'),
+      p('Vì sao kéo về 0? Người ghi 15 có khi thật ra là 13 cộng 2 nhầm lẫn. Phần nhầm lẫn đó chẳng làm Y đổi chút nào, nên trộn nó vào X làm mỗi đơn vị X "được ghi" kém tác dụng đi.'),
+      m('\\text{độ dốc thu được} \\approx \\beta_1 \\times \\frac{Var(X)}{Var(X) + Var(\\text{sai số})}', 'Phân số luôn nhỏ hơn 1. Đúng khi sai số là nhầm lẫn thuần ngẫu nhiên và hồi quy chỉ có một X.'),
+      steps('X có phương sai 4, sai số có phương sai 4', 'Phân số: 4 ÷ (4 + 4) = 0,5.', 'Độ dốc thật 2 thì ta chỉ thấy khoảng **1**.'),
+      warn('Đo sai **Y** một cách ngẫu nhiên thì khác: hệ số không lệch, chỉ kém chắc hơn, vì nhầm lẫn đó chui vào u.'),
+    ] },
+    { title: 'Mũi tên ngược', idea: 'Đôi khi Y mới là thứ gây ra X, hoặc cả hai đẩy lẫn nhau.', blocks: [
+      p('Thành phố nhiều cảnh sát hơn thì nhiều tội phạm hơn. Cảnh sát gây ra tội phạm? Hay nơi nhiều tội phạm phải thuê thêm cảnh sát? Hồi quy chỉ thấy hai thứ đi cùng nhau.'),
+      flow(['shield', 'Cảnh sát', 'làm bớt trộm'], ['alert', 'Tội phạm', 'làm phải thuê thêm'], ['shield', 'Cảnh sát', 'vòng lặp']),
+      ex('Giá và lượng ở Vi mô 1 cũng vậy: cung và cầu cùng quyết định cả hai. Vẽ đường qua các điểm (giá, lượng) ngoài chợ thì thường không ra đường cầu, cũng không ra đường cung.'),
+      p('Muốn gỡ, cần một thứ đẩy X từ **bên ngoài** vòng lặp. Đó là ý chung của ba công cụ dưới đây. Kinh tế lượng 2 sẽ học kỹ, còn bây giờ chỉ cần nắm ý tưởng.'),
+    ] },
+    { title: 'Ba ý tưởng thay cho đồng xu', idea: 'Khi không được bốc thăm, hãy tìm chỗ đời thật gần như đã bốc thăm giúp.', blocks: [
+      pic('designs'),
+      p('**Biến công cụ** (IV). Ở Oregon, lá thăm Z cho quyền nộp đơn, quyền đó đẩy một số người vào bảo hiểm X. Phải tin được rằng thăm chỉ ảnh hưởng sức khoẻ **qua** bảo hiểm. Khi đó, lấy tác động của thăm lên Y chia cho tác động của thăm lên X.'),
+      f('Trúng thăm: sức khoẻ +1 điểm, có bảo hiểm +25 điểm % → bảo hiểm giúp 1 ÷ 0,25 = 4 điểm', 'Con số +1 là giả định. Kết quả chỉ nói về những người có bảo hiểm nhờ trúng thăm.'),
+      p('**Khác biệt kép** (DiD). So mức **thay đổi** của nơi có chính sách với mức thay đổi của nơi không có. Cần tin rằng nếu không có chính sách, hai nơi đã đi song song.'),
+      p('**Hồi quy ngắt quãng** (RD). Học bổng cho ai từ 80 điểm. Người 79 và người 80 gần như giống nhau, chỉ khác học bổng. So ngay hai bên ngưỡng. Kết quả chỉ nói về người ở gần ngưỡng.'),
+    ] },
+    { title: 'Lương tối thiểu ở New Jersey', idea: 'Trừ đi thay đổi của bang bên cạnh để bỏ phần thay đổi chung.', blocks: [
+      p('Tháng 4/1992, New Jersey nâng lương tối thiểu từ $4,25 lên $5,05. Bang Pennsylvania ngay cạnh thì không. David Card và Alan Krueger khảo sát 410 quán ăn nhanh ở hai bang, trước và sau. Đây là số nhân viên trung bình mỗi quán, quy ra toàn thời gian:'),
+      table(['', 'Trước', 'Sau', 'Thay đổi'], ['New Jersey (có luật)', '20,44', '21,03', '+0,59'], ['Pennsylvania', '23,33', '21,17', '−2,16'], ['**Khác biệt kép**', '', '', '**+2,76** (SE 1,36)']),
+      p('0,59 − (−2,16) là 2,75; bài báo ghi 2,76 vì tính trước khi làm tròn. t khoảng 2,0. Chỉ có hai bang, nên SE này chưa tính những cú sốc riêng của từng bang. Mô hình cung cầu đơn giản dự đoán việc làm phải giảm. Ở đây **không thấy giảm**.'),
+      lab('did'),
+      p('Chuyện chưa hết. David Neumark và William Wascher dùng sổ lương của một nhóm quán và ra kết quả ngược: giảm khoảng 4,6%. Tới nay, việc làm đổi ra sao khi tăng lương tối thiểu vẫn còn được tranh luận, nhất là khi mức tăng lớn.'),
+    ] },
+    { title: 'Đọc bảng chính của một bài báo', idea: 'Dùng mọi thứ đã học lên một bảng thật: laptop trong lớp ở West Point.', blocks: [
+      p('Kết quả: điểm thi cuối kỳ, phần trắc nghiệm và trả lời ngắn, tính bằng độ lệch chuẩn. 711 sinh viên. SE vững trong ngoặc.'),
+      table(['', '(1)', '(2)', '(3)', '(4)'], ['**Lớp cho dùng laptop, máy tính bảng**', '−0,21∗∗∗ (0,08)', '−0,20∗∗∗ (0,07)', '−0,19∗∗∗ (0,06)', '−0,18∗∗∗ (0,06)'], ['Điểm tích luỹ đầu khoá', '', '', '1,13∗∗∗ (0,06)', '1,00∗∗∗ (0,06)'], ['Điểm ACT', '', '', '', '0,06∗∗∗ (0,01)'], ['Giới tính, tuổi, chủng tộc…', '', 'có', 'có', 'có'], ['R²', '0,05', '0,24', '0,52', '0,54']),
+      steps('Đọc', '**So ai với ai?** Lớp được bốc thăm cho dùng máy và lớp bị cấm. Cả bốn cột đều so trong cùng giảng viên và cùng giờ học.', '**Lớn cỡ nào?** Thấp hơn 0,18 độ lệch chuẩn. Khoảng 95%: −0,18 ± 0,12, từ −0,30 tới −0,06.', '**Đứng vững không?** Từ (1) tới (4), R² tăng từ 0,05 lên 0,54 mà hệ số chỉ xê từ −0,21 tới −0,18. Đúng như trông đợi khi có bốc thăm.', '**Thêm biến để làm gì?** SE từ 0,08 xuống 0,06: biến kiểm soát dọn bớt nhiễu.', '**Còn ngờ gì?** Phần bài luận không thấy khác biệt: 0,03 (0,06). Và máy tính được phân theo lớp, nên tác giả còn báo P-value tính theo cụm lớp học.'),
+      p('Đọc được tới đây là bạn đã làm được điều mà môn này nhắm tới.'),
+      list('Kết quả là gì, đơn vị gì?', 'X khác nhau từ người này sang người kia **vì sao**?', 'Còn gì đi cùng X mà chưa giữ cố định, và nó kéo hệ số về đâu?', 'Lớn cỡ nào, chắc cỡ nào, đúng cho ai?'),
+    ] },
+  ],
+  quiz: [
+    mcq('Thí nghiệm bốc thăm hoàn hảo ở một trường tư giàu có tại London. Điểm yếu nhất là gì?', 'Chưa chắc đúng cho trường khác', ['Chưa chắc đúng cho chính trường đó', 'Có biến bị quên làm lệch hệ số', 'Không tính được sai số chuẩn'], 'Giá trị nội tại mạnh, giá trị ngoại suy yếu.'),
+    num('Độ dốc thật là 3. X có phương sai 9, sai số khi ghi X có phương sai 3. Độ dốc thu được xấp xỉ bao nhiêu?', (3 * 9) / 12, '', '3 × 9 ÷ (9 + 3).'),
+    dir('Người ta nhớ sai số giờ mình tập thể dục (nhầm ngẫu nhiên). Hồi quy sức khoẻ theo số giờ khai, tác dụng thật là dương. So với sự thật thì?', [['Hệ số thu được', 'down']], 'Đo X ẩu kéo hệ số về 0. Ở đây sự thật dương nên hệ số bị kéo xuống.'),
+    mcq('Cân đo **kết quả** Y bị nhầm ngẫu nhiên thì sao?', 'Hệ số không lệch, nhưng sai số chuẩn lớn hơn', ['Hệ số bị kéo về 0, sai số chuẩn không đổi', 'Hệ số bị đẩy ra xa số 0, còn sai số chuẩn nhỏ đi', 'Không ảnh hưởng gì cả, vì OLS chỉ dùng X'], 'Nhầm lẫn ở Y nhập vào u. Chỉ đo sai X mới kéo hệ số về 0.'),
+    mcq('Nước có nhiều bác sĩ hơn thì chi cho y tế nhiều hơn. Câu hỏi nào là về nhân quả ngược?', 'Có phải nước chi nhiều cho y tế mới thuê nhiều bác sĩ?', ['Có phải nước giàu thì cả hai thứ đều cao?', 'Có phải số bác sĩ được đếm sai ở nước nghèo?', 'Có phải mẫu chỉ gồm các nước phát triển?'], 'Mũi tên chạy từ Y về X. Ba câu kia là biến bị quên, đo sai và chọn mẫu.'),
+    num('Bang có luật: việc làm từ 50 lên 53. Bang bên cạnh: từ 60 lên 65. Khác biệt kép bằng bao nhiêu?', (53 - 50) - (65 - 60), '', '3 − 5. Bang có luật tăng, nhưng tăng ít hơn mức chung.'),
+    num('Trúng thăm làm tỉ lệ đi học tăng 40 điểm %, thu nhập tăng 2 nghìn $. Theo ý tưởng biến công cụ, đi học làm thu nhập tăng bao nhiêu?', 2 / 0.4, 'nghìn $', '2 ÷ 0,40. Cả nhóm chỉ tăng 2 vì chỉ 40% đổi quyết định nhờ thăm, và con số 5 chỉ nói về họ.'),
+    mcq('Khác biệt kép dựa vào giả định nào?', 'Không có chính sách thì hai nơi thay đổi như nhau', ['Trước khi có chính sách, hai nơi có mức như nhau', 'Hai nơi có số dân và thu nhập bằng nhau', 'Chính sách được bốc thăm giữa hai nơi'], 'Mức xuất phát được phép khác. Cái cần giống là **xu hướng**.'),
+    mcq('Học bổng cho người từ 80 điểm. Thiết kế ngắt quãng so ai với ai?', 'Người vừa trên 80 với người vừa dưới 80', ['Mọi người trên 80 với mọi người dưới 80', 'Người được 100 điểm với người được 0 điểm', 'Cùng một người trước và sau khi nhận'], 'Chỉ sát ngưỡng thì hai bên mới gần như giống nhau.'),
+    num('Hệ số −0,18, SE 0,06. t bằng bao nhiêu? (ghi cả dấu)', -0.18 / 0.06, '', '−0,18 ÷ 0,06.'),
+    multi('Trong một thí nghiệm bốc thăm, thêm biến kiểm soát đo **trước** can thiệp thì thường thấy gì?', ['Hệ số chính đổi rất ít', 'Sai số chuẩn nhỏ đi'], ['Hệ số chính đổi dấu', 'R² giảm'], 'Bốc thăm làm X không dính các biến đó nên không có lệch để sửa. Biến giúp giải thích Y nên nhiễu bớt.'),
+    mcq('Card và Krueger thấy +2,76 (SE 1,36). Câu nào nói đúng mức?', 'Không thấy việc làm giảm, nhưng khoảng tin cậy còn rộng', ['Đã chứng minh tăng lương tối thiểu luôn tạo thêm việc làm', 'Không có ý nghĩa gì, vì SE lớn hơn 1', 'Đã chứng minh mô hình cung cầu là sai trong mọi thị trường'], 'Khoảng 95% từ khoảng 0,1 tới 5,4. Một mức tăng, một ngành, một nơi, và nghiên cứu khác ra ngược lại.'),
+  ],
+  study: { title: 'Phản biện một bài báo', story: 'Bài báo giả định: "Trẻ có máy tính ở nhà được điểm cao hơn 6 điểm (SE 1), giữ thu nhập gia đình cố định, 5.000 học sinh." Việc có máy do cha mẹ tự khai. Một chương trình khác **bốc thăm** tặng máy cho 1.000 trong 2.000 gia đình: nhóm trúng có máy nhiều hơn 80 điểm %, điểm cao hơn 0,4 (SE 0,9).', steps: [
+    num('t của bài báo đầu?', 6, '', '6 ÷ 1. Rất chắc, nhưng chắc về cái gì?'),
+    dir('Biến bị quên: cha mẹ quan tâm chuyện học. Làm điểm tăng, và làm nhà dễ có máy. Con số 6 bị kéo đi đâu?', [['Con số 6 so với sự thật', 'up']], '(+) × (+) = lệch lên.'),
+    num('Ở chương trình bốc thăm, tác dụng của việc **thật sự có máy** là bao nhiêu điểm? (dùng ý tưởng biến công cụ)', 0.5, 'điểm', '0,4 ÷ 0,80.'),
+    num('Cận trên khoảng 95% cho tác dụng của việc trúng thăm (0,4, SE 0,9) là bao nhiêu? (dùng 1,96, làm tròn 2 chữ số)', 0.4 + 1.96 * 0.9, 'điểm', '0,4 + 1,76 = 2,16. Chia cho 0,80 thì việc có máy giúp nhiều nhất khoảng 2,7 điểm, vẫn xa con số 6.'),
+    mcq('Bạn viết kết luận nào?', 'Phần lớn 6 điểm có lẽ là do khác biệt gia đình', ['Máy tính tăng 6 điểm, vì mẫu 5.000 học sinh lớn hơn', 'Máy tính không có tác dụng gì, vì 0,4 không có sao', 'Hai nghiên cứu mâu thuẫn nên không biết được gì'], 'Bốc thăm đáng tin hơn về nhân quả. Nhưng không có sao vẫn chưa phải là bằng 0: việc có máy còn có thể giúp tới khoảng 2,7 điểm.'),
+  ] },
+  terms: [
+    ['Giá trị nội tại', 'Internal validity', 'Kết luận nhân quả đúng cho nhóm được nghiên cứu.'],
+    ['Giá trị ngoại suy', 'External validity', 'Kết luận còn đúng ở nơi khác, lúc khác, người khác.'],
+    ['Lệch do đo sai', 'Attenuation bias', 'X bị ghi nhầm ngẫu nhiên làm hệ số bị kéo về 0.'],
+    ['Nhân quả ngược', 'Reverse causality', 'Y gây ra X, thay vì X gây ra Y.'],
+    ['Biến công cụ', 'Instrumental variable (IV)', 'Cú hích từ ngoài đẩy X, và chỉ ảnh hưởng Y qua X.'],
+    ['Khác biệt kép', 'Difference-in-differences (DiD)', 'So mức thay đổi của hai nhóm.'],
+    ['Hồi quy ngắt quãng', 'Regression discontinuity (RD)', 'So người ngay hai bên một ngưỡng.'],
+  ],
+});

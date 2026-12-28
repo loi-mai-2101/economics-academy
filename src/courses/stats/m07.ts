@@ -1,0 +1,77 @@
+import { bars, defineModule, dir, f, flow, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { folio } from './model';
+
+export default defineModule({
+  id: 7, title: 'Hai biến đi cùng nhau', refs: 'MIT 14.30 (2009): bài 6–7, 13–14 (phân phối đồng thời, hiệp phương sai, kỳ vọng có điều kiện) · MIT 18.05 (2022): buổi 7 · LSE ST109: biến ngẫu nhiên nhiều chiều',
+  goal: 'Đo hai thứ dính nhau tới mức nào, và dùng điều đó để giảm rủi ro.',
+  lessons: [
+    { title: 'Một bảng cho hai chuyện may rủi', idea: 'Muốn biết hai thứ có liên quan không, phải xem chúng xảy ra cùng nhau ra sao.', blocks: [
+      p('Anna bán cà phê đá. X = 1 nếu trời nóng, X = 0 nếu trời mát. Y là số trăm ly bán được. Bảng ghi xác suất từng cặp:'),
+      table(['', 'Y = 1', 'Y = 2', 'Y = 3', 'Tổng dòng'], ['Mát (X = 0)', '0,30', '0,15', '0,05', '**0,50**'], ['Nóng (X = 1)', '0,05', '0,15', '0,30', '**0,50**'], ['Tổng cột', '**0,35**', '**0,30**', '**0,35**', '**1**']),
+      p('Các ô ở giữa là **phân phối đồng thời**. Ví dụ, trời nóng **và** bán 300 ly có xác suất 0,30.'),
+      p('Tổng ghi ở lề là **phân phối biên**: chỉ xét một biến, mặc kệ biến kia. Bán 300 ly, bất kể thời tiết, là 0,05 + 0,30 = 0,35.'),
+      p('Nếu hai biến độc lập, mỗi ô phải bằng tổng dòng nhân tổng cột. Ô nóng–300 ly sẽ là 0,5 × 0,35 = 0,175. Con số thật là 0,30, vậy chúng **không** độc lập.'),
+    ] },
+    { title: 'Trung bình có điều kiện', idea: 'Biết trời nóng thì dự đoán số ly bán được phải khác đi.', blocks: [
+      steps('Chỉ nhìn dòng trời nóng', 'Tổng dòng là 0,5, nên chia từng ô cho 0,5: xác suất thành 0,1; 0,3; 0,6.', 'Lấy trung bình: 1 × 0,1 + 2 × 0,3 + 3 × 0,6 = **2,5** trăm ly.', 'Làm tương tự với dòng trời mát: 1 × 0,6 + 2 × 0,3 + 3 × 0,1 = **1,5** trăm ly.'),
+      f('E(Y | X = nóng) = 2,5      E(Y | X = mát) = 1,5', 'Đọc: trung bình của Y, biết rằng trời nóng.'),
+      bars('Số ly trung bình', 'trăm ly', [['Trời mát', 1.5], ['Mọi ngày', 2], ['Trời nóng', 2.5]]),
+      p('Gộp lại: một nửa số ngày nóng, một nửa mát, nên trung bình chung là 0,5 × 2,5 + 0,5 × 1,5 = 2. Lấy trung bình của các trung bình có điều kiện thì về lại trung bình chung. Đây là **luật kỳ vọng lặp**.'),
+      p('Cả môn kinh tế lượng xoay quanh E(Y | X): lương trung bình **biết** số năm học, lượng mua trung bình **biết** mức giá.'),
+    ] },
+    { title: 'Hiệp phương sai và tương quan', idea: 'Hai biến cùng lệch lên hoặc cùng lệch xuống thì tích độ lệch dương.', blocks: [
+      p('Với mỗi ngày, nhân độ lệch của X với độ lệch của Y. Trời nóng hơn mức trung bình và bán nhiều hơn mức trung bình: dương nhân dương. Trời mát và bán ít: âm nhân âm, vẫn **dương**. Ngược hướng thì ra số âm.'),
+      m('Cov(X, Y) = E\\left[(X-\\mu_X)(Y-\\mu_Y)\\right] = E(XY) - E(X)\\,E(Y)', 'Gọi là **hiệp phương sai**. Dấu cho biết hai biến đi cùng chiều hay ngược chiều. Vế sau tính nhanh hơn, giống như với phương sai ở chương 4.'),
+      steps('Thời tiết và cà phê đá', 'X × Y chỉ khác 0 khi trời nóng: E(XY) = 1 × 0,05 + 2 × 0,15 + 3 × 0,30 = 1,25.', 'E(X) × E(Y) = 0,5 × 2 = 1. Cov(X, Y) = 1,25 − 1 = **0,25**.', 'Phương sai của X: 0,5 − 0,5² = 0,25, nên độ lệch chuẩn là 0,5. Của Y: E(Y²) = 0,35 + 1,2 + 3,15 = 4,7, trừ 2² còn 0,7, nên độ lệch chuẩn là 0,837.', 'Tương quan = 0,25 ÷ (0,5 × 0,837) ≈ **0,60**.'),
+      m('\\rho = \\frac{Cov(X, Y)}{\\sigma_X\\,\\sigma_Y}', 'ρ (đọc là "rô") là **hệ số tương quan**. Chia như vậy để bỏ đơn vị, và ρ luôn nằm từ −1 tới 1.'),
+      p('Hiệp phương sai đổi khi bạn đổi từ ly sang trăm ly. Tương quan thì không, nên dùng nó để so độ chặt của các mối liên hệ.'),
+    ] },
+    { title: 'Tập nhìn đám mây điểm', idea: 'Tương quan đo mức các điểm bám sát một đường thẳng, không đo độ dốc của đường đó.', blocks: [
+      lab('cloud'),
+      p('ρ = 0,3 trông gần như không có gì, ρ = 0,9 thì rất rõ. Chỉ **một** điểm nằm xa cũng đủ kéo con số lệch hẳn, nên luôn vẽ hình trước khi tin con số.'),
+      pic('nonlinear'),
+      warn('Tương quan bằng 0 **không** có nghĩa là không liên quan. Tương quan chỉ thấy đường thẳng. Giả sử căng thẳng vừa phải thì thi tốt, quá ít hay quá nhiều đều thi kém: quan hệ rất rõ mà tương quan gần 0.'),
+      p('Còn nếu hai biến **độc lập** thì tương quan chắc chắn bằng 0. Chiều ngược lại thì không đúng.'),
+    ] },
+    { title: 'Gộp rủi ro: đừng bỏ trứng một giỏ', idea: 'Hai khoản đầu tư không cùng lên cùng xuống thì gộp lại sẽ êm hơn từng khoản.', blocks: [
+      p('Quán kem lời $100 ngày nắng, $0 ngày mưa. Quán bán ô thì ngược lại. Nắng mưa mỗi thứ một nửa số ngày, nên mỗi quán có độ lệch chuẩn $50. Mở cả hai thì ngày nào cũng lời đúng $100: độ lệch chuẩn bằng **0**. Cái này bù cho cái kia.'),
+      m('Var(X + Y) = Var(X) + Var(Y) + 2\\,Cov(X, Y)', 'Phần cuối là chuyện hai biến dính nhau. Độc lập thì phần đó bằng 0. Hai quán trên: 2.500 + 2.500 − 2 × 2.500 = 0.'),
+      p('Vì sao có số hạng cuối? Khi hai biến cùng lệch lên thì tổng lệch gấp bội. Khi ngược chiều thì chúng bù cho nhau.'),
+      p('Quỹ A lãi trung bình 8%, độ lệch chuẩn 15%. Quỹ B lãi 5%, độ lệch chuẩn 10%. Bỏ phần w vào A, phần còn lại vào B.'),
+      lab('portfolio'),
+      steps('Chia đôi tiền, hai quỹ không tương quan', 'Lãi trung bình: 0,5 × 8 + 0,5 × 5 = 6,5%.', 'Nhân 0,5 thì phương sai nhân 0,5² (chương 4), và số hạng cuối bằng 0. Phương sai: 0,5² × 15² + 0,5² × 10² = 56,25 + 25 = 81,25.', 'Độ lệch chuẩn: √81,25 ≈ **9,0%**. Lãi cao hơn quỹ B mà rủi ro lại thấp hơn quỹ B.'),
+      p('Lãi trung bình chỉ là trung bình cộng, nhưng rủi ro thì **nhỏ hơn** trung bình cộng khi ρ dưới 1. Đó là đa dạng hoá, thứ gần như miễn phí duy nhất trong đầu tư.'),
+      list('Đa dạng hoá không xoá được rủi ro chung: khi cả nền kinh tế lao dốc, hầu hết cổ phiếu cùng rơi.'),
+      flow(['chart', 'Tìm thứ đi khác nhịp'], ['shuffle', 'Gộp lại'], ['shield', 'Rủi ro riêng bớt đi'], ['alert', 'Rủi ro chung vẫn còn']),
+    ] },
+  ],
+  quiz: [
+    num('P(X = 1 và Y = 1) = 0,2, P(X = 1 và Y = 0) = 0,3. P(X = 1) bằng bao nhiêu?', 0.5, '', 'Cộng cả dòng: 0,2 + 0,3.'),
+    num('Vẫn bảng đó: P(X = 1 và Y = 1) = 0,2, P(X = 1 và Y = 0) = 0,3. E(Y | X = 1) bằng bao nhiêu?', 0.2 / 0.5, '', 'Trong những lần X = 1, Y = 1 chiếm 0,2 ÷ 0,5.'),
+    num('60% nhân viên có bằng đại học, lương trung bình $70 nghìn. 40% không có, lương trung bình $45 nghìn. Lương trung bình cả công ty là bao nhiêu nghìn $?', 0.6 * 70 + 0.4 * 45, 'nghìn $', 'Luật kỳ vọng lặp: 0,6 × 70 + 0,4 × 45 = 42 + 18.'),
+    num('E(XY) = 14, E(X) = 3, E(Y) = 4. Cov(X, Y) bằng bao nhiêu?', 14 - 12, '', '14 − 3 × 4.'),
+    num('Cov(X, Y) = 12, độ lệch chuẩn của X là 4, của Y là 5. Tương quan bằng bao nhiêu?', 12 / 20, '', '12 ÷ (4 × 5).'),
+    dir('Doanh thu và số khách mỗi ngày đang đi cùng chiều. Bạn đổi doanh thu từ đô sang xu (nhân 100). Hai con số sau đổi thế nào?', [['Hiệp phương sai', 'up'], ['Hệ số tương quan', 'same']], 'Hiệp phương sai (đang dương) nhân 100 theo đơn vị. Tương quan chia cho độ lệch chuẩn nên không đổi.'),
+    mcq('Tương quan giữa X và Y bằng 0. Kết luận nào chắc chắn đúng?', 'Không có xu hướng đường thẳng giữa hai biến', ['Hai biến độc lập với nhau', 'Biết X không giúp gì cho việc đoán Y', 'Hai biến có cùng độ lệch chuẩn'], 'Tương quan chỉ đo đường thẳng. Quan hệ hình chữ U có tương quan gần 0 mà biết X vẫn đoán được Y.'),
+    num('X và Y độc lập, độ lệch chuẩn lần lượt là 3 và 4. Độ lệch chuẩn của X + Y là bao nhiêu?', 5, '', 'Phương sai cộng được: 9 + 16 = 25, căn là 5. Cộng thẳng 3 + 4 = 7 là sai.'),
+    num('X và Y độc lập, độ lệch chuẩn lần lượt là 3 và 4. Độ lệch chuẩn của X − Y là bao nhiêu?', 5, '', 'Phương sai của −Y vẫn là 16, nên vẫn cộng: 9 + 16. Trừ đi một thứ may rủi không làm bớt may rủi.'),
+    dir('Tương quan giữa hai quỹ trong danh mục giảm từ 0,8 xuống 0,1. Tỉ trọng giữ nguyên. Điều gì xảy ra với danh mục?', [['Lãi trung bình', 'same'], ['Độ lệch chuẩn', 'down']], 'Trung bình không phụ thuộc tương quan. Hai quỹ ít cùng nhịp hơn nên bù cho nhau nhiều hơn.'),
+    multi('Cặp nào giúp giảm rủi ro nhiều nhất khi gộp lại?', ['Quán kem và cửa hàng bán ô', 'Cổ phiếu Mỹ và trái phiếu, khi chúng tương quan âm'], ['Hai hãng hàng không bay cùng tuyến', 'Hai căn nhà trên cùng một con phố'], 'Cần những thứ ngược nhịp. Hai hãng bay cùng chịu giá dầu, hai căn nhà cùng chịu giá khu phố.'),
+    mcq('Tương quan của hai đám điểm đều bằng 0,9. Đám A có đường dốc 2, đám B có đường dốc 0,1. Câu nào đúng?', 'Cả hai đều bám sát đường thẳng như nhau', ['Đám A có liên hệ chặt hơn đám B', 'Đám B phải có tương quan thấp hơn mới đúng', 'X tác động lên Y mạnh như nhau ở hai đám'], 'Tương quan đo độ bám, không đo độ dốc. Tác động mạnh hay yếu phải xem độ dốc, và còn phải là quan hệ nhân quả.'),
+  ],
+  study: { title: 'Danh mục hai quỹ của Ben', story: 'Quỹ cổ phiếu: lãi trung bình 10%, độ lệch chuẩn 20%. Quỹ trái phiếu: lãi trung bình 4%, độ lệch chuẩn 5%. Ben bỏ 40% tiền vào cổ phiếu, 60% vào trái phiếu. Ban đầu giả định hai quỹ không tương quan. (Số liệu giả định.)', steps: [
+    num('Lãi trung bình của danh mục là bao nhiêu %?', 0.4 * 10 + 0.6 * 4, '%', '0,4 × 10 + 0,6 × 4.'),
+    num('Phương sai của danh mục là bao nhiêu (đơn vị % bình phương)?', (0.4 * 20) ** 2 + (0.6 * 5) ** 2, '', '(0,4 × 20)² + (0,6 × 5)² = 64 + 9.'),
+    num('Độ lệch chuẩn của danh mục là bao nhiêu %? (làm tròn 2 chữ số)', folio(0.4, { m: 10, s: 20 }, { m: 4, s: 5 }, 0).s, '%', '√73 = 8,54.', 0.02),
+    num('Nếu tương quan là 0,5 thì phương sai là bao nhiêu?', folio(0.4, { m: 10, s: 20 }, { m: 4, s: 5 }, 0.5).s ** 2, '', 'Thêm 2 × 8 × 3 × 0,5 = 24 vào 73.', 0.1),
+    mcq('Trong khủng hoảng, nhiều tài sản thường rơi cùng lúc hơn bình thường. Điều đó nghĩa là gì cho Ben?', 'Đa dạng hoá yếu đi đúng lúc cần nhất', ['Danh mục không thể lỗ vì có trái phiếu', 'Lãi trung bình của danh mục tự tăng lên', 'Nên dồn hết vào cổ phiếu để khỏi lo tương quan'], 'Tương quan tăng thì phần bù trừ nhỏ lại, độ lệch chuẩn tăng. Tương quan đo lúc yên ả có thể quá lạc quan.'),
+  ] },
+  terms: [
+    ['Phân phối đồng thời', 'Joint distribution', 'Xác suất của từng cặp giá trị.'],
+    ['Phân phối biên', 'Marginal distribution', 'Phân phối của một biến khi mặc kệ biến kia.'],
+    ['Kỳ vọng có điều kiện', 'Conditional expectation', 'Trung bình của Y khi đã biết X.'],
+    ['Hiệp phương sai', 'Covariance', 'Trung bình của tích hai độ lệch: dương là cùng chiều.'],
+    ['Hệ số tương quan', 'Correlation coefficient', 'Hiệp phương sai đã bỏ đơn vị, từ −1 tới 1.'],
+    ['Đa dạng hoá', 'Diversification', 'Gộp những khoản không cùng nhịp để giảm rủi ro.'],
+  ],
+});

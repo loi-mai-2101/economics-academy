@@ -1,0 +1,71 @@
+import { defineModule, dir, ex, f, lab, m, mcq, multi, num, p, steps, warn } from '../../dsl';
+
+export default defineModule({
+  id: 4, title: 'Tốc độ tăng và độ co giãn', refs: 'MIT 18.01 (2006): buổi 6 · LSE MA107: hàm mũ và logarit',
+  goal: 'Lấy đạo hàm của mũ và logarit, rồi dùng chúng để đo mọi thứ bằng phần trăm.',
+  lessons: [
+    { title: 'Hàm mũ: càng cao càng dốc', idea: 'Với cơ số e, độ dốc tại mỗi điểm bằng đúng độ cao tại điểm đó.', blocks: [
+      p('Tài khoản càng nhiều tiền thì mỗi phút sinh lãi càng nhiều. Vậy với hàm mũ, độ dốc luôn tỉ lệ với độ cao. Tỉ lệ đó là bao nhiêu thì tuỳ cơ số.'),
+      lab('exp'),
+      p('Cơ số 2 cho tỉ số 0,693. Cơ số 3 cho 1,099. Ở giữa có một cơ số cho tỉ số đúng bằng 1: đó là **e**. Đây là lý do nhà kinh tế thích e: lấy đạo hàm xong nó vẫn y nguyên.'),
+      m("(e^x)' = e^x \\qquad (e^{rt})' = r\\,e^{rt}", 'Vế sau dùng quy tắc chuỗi: ruột là rt, có đạo hàm r.'),
+      ex('Tài khoản `1000\\,e^{0{,}05t}` sau 10 năm có $1.648,72. Lúc đó nó đang sinh lãi với tốc độ 0,05 × 1.648,72 = **$82,44 mỗi năm**.'),
+    ] },
+    { title: 'Logarit: đồng thứ nghìn kém vui hơn', idea: 'Độ dốc của ln x là 1/x: càng có nhiều, thêm một đơn vị càng ít giá trị.', blocks: [
+      p('Giả sử độ vui của một người từ thu nhập x là U = ln x. Người có $1.000 được thêm $1 thì vui thêm khoảng 1/1.000. Người có $50.000 thì chỉ vui thêm 1/50.000, ít hơn 50 lần.'),
+      m("(\\ln x)' = \\frac{1}{x}", 'Chỉ dùng khi x > 0.'),
+      steps('Vì sao là 1/x?', '`y = \\ln x` nghĩa là `x = e^y`.', 'Đạo hàm của x theo y: `dx/dy = e^y`, mà `e^y` chính là x.', 'Lộn ngược như ở hàm ngược: `dy/dx = 1/x`.'),
+      steps('Đạo hàm của ln(x² + 1) tại x = 3', 'Lớp ngoài là ln: `\\frac{1}{x^2+1}`.', 'Nhân đạo hàm của ruột: `\\frac{2x}{x^2+1}`.', 'Thay x = 3: 6/10 = **0,6**.'),
+    ] },
+    { title: 'Tốc độ tăng là đạo hàm của ln', idea: 'Lấy ln rồi lấy đạo hàm, bạn được ngay tốc độ tăng theo phần trăm.', blocks: [
+      p('Công ty A tăng doanh thu $2 triệu mỗi năm, công ty B cũng vậy. Nhưng A đang có $10 triệu, B có $100 triệu. Tăng 20% khác hẳn tăng 2%. Muốn so công bằng, chia phần tăng cho mức đang có.'),
+      m("g = \\frac{dy/dt}{y} = \\frac{d}{dt}\\ln y", 'Dấu bằng thứ hai là quy tắc chuỗi: đạo hàm của ln y là 1/y nhân đạo hàm của y.'),
+      steps('GDP đầu người tăng bao nhiêu?', 'GDP là Y, dân số là N. GDP đầu người là Y/N.', 'Lấy ln: `\\ln(Y/N) = \\ln Y - \\ln N`.', 'Lấy đạo hàm theo thời gian: tốc độ tăng của Y/N = tốc độ của Y − tốc độ của N.', 'GDP tăng 4%, dân số tăng 1,5%: GDP đầu người tăng **2,5%**.'),
+      p('Nhờ ln, phép nhân chia thành cộng trừ. Khi tăng liên tục, các quy tắc nhẩm của chương 1 đúng **chính xác**, không còn là gần đúng.'),
+    ] },
+    { title: 'Độ co giãn bằng đạo hàm', idea: 'Co giãn hỏi: giá tăng 1% thì lượng đổi mấy phần trăm?', blocks: [
+      p('Độ dốc phụ thuộc đơn vị: đổi từ đô sang xu là con số khác hẳn. Phần trăm thì không. Vì vậy ta đổi độ dốc sang phần trăm: phần trăm lượng đổi, chia cho phần trăm giá đổi.'),
+      ex('Ben tăng giá bàn từ $160 lên $161,60, tức 1%. Lượng bán giảm từ 4 xuống 3,84 bàn mỗi tuần, tức 4%. Độ co giãn là −4 ÷ 1 = **−4**.'),
+      m('E = \\frac{dQ/Q}{dP/P} = \\frac{dQ}{dP} \\cdot \\frac{P}{Q}', 'Độ dốc nhân với giá, chia cho lượng.'),
+      steps('Bàn của Ben: Q = 20 − P/10', 'Độ dốc dQ/dP = −0,1 ở mọi nơi.', 'Tại P = 160: Q = 4. E = −0,1 × 160/4 = **−4**. Giá tăng 1%, lượng giảm 4%.', 'Tại P = 100: Q = 10. E = −0,1 × 100/10 = **−1**.', 'Tại P = 50: Q = 15. E = −0,1 × 50/15 ≈ **−0,33**.'),
+      p('Cùng một đường thẳng mà co giãn đổi dọc đường. Ở giá cao, lượng còn ít nên mất vài khách đã là phần trăm lớn.'),
+      warn('Trong Vi mô 1, bạn thường gặp |E|, tức bỏ dấu trừ. Ở đây giữ dấu trừ để công thức chạy đúng.'),
+    ] },
+    { title: 'Cầu có co giãn không đổi', idea: 'Nếu lượng là giá mũ một số, thì số mũ đó chính là độ co giãn.', blocks: [
+      p('Một hãng ước lượng được cầu `Q = 1000\\,P^{-1{,}5}`. Độ co giãn bằng bao nhiêu?'),
+      steps('Tính độ co giãn', 'Đạo hàm: `dQ/dP = -1{,}5 \\cdot 1000\\,P^{-2{,}5}`.', 'Nhân P chia Q: `E = \\frac{-1{,}5 \\cdot 1000\\,P^{-2{,}5} \\cdot P}{1000\\,P^{-1{,}5}}`.', 'Mọi thứ triệt tiêu, còn **E = −1,5** ở mọi mức giá.'),
+      p('Lấy ln hai vế thì càng rõ: ln Q = ln 1.000 − 1,5 ln P. Đây là đường thẳng, độ dốc là −1,5.'),
+      m('E = \\frac{d\\ln Q}{d\\ln P}', 'Co giãn là độ dốc khi cả hai trục đều là log.'),
+      p('Vì vậy khi ước lượng cầu từ dữ liệu, nhà kinh tế hay lấy ln của giá và lượng rồi kẻ đường thẳng. Độ dốc đọc ra là co giãn.'),
+      steps('Doanh thu biên và co giãn', "Doanh thu R = P · Q. Theo quy tắc tích: `MR = P + Q\\frac{dP}{dQ}`.", 'Đặt P ra ngoài: `MR = P\\left(1 + \\frac{Q}{P}\\frac{dP}{dQ}\\right)`.', 'Phần phân số là 1/E, nên `MR = P\\left(1 + \\frac{1}{E}\\right)`.', 'Ben tại P = 160, E = −4: MR = 160 × (1 − 0,25) = **120**. Khớp với chương trước.'),
+      f('|E| lớn hơn 1: bán thêm thì tăng doanh thu · |E| nhỏ hơn 1: bán thêm lại giảm doanh thu'),
+    ] },
+  ],
+  quiz: [
+    mcq("Đạo hàm của `e^{3x}` là?", '`3e^{3x}`', ['`e^{3x}`', '`3x\\,e^{3x-1}`', '`3e^{x}`'], 'Lớp ngoài giữ nguyên, nhân với đạo hàm của ruột là 3. Quy tắc luỹ thừa không dùng được vì x nằm trên mũ.'),
+    num('Dân số `N(t) = 80\\,e^{0{,}02t}` triệu người. Ngay lúc t = 0, dân số tăng với tốc độ bao nhiêu?', 0.02 * 80, 'triệu người mỗi năm', '0,02 × 80.'),
+    num('U = ln x. Người có $4.000 được thêm $1. Độ vui tăng khoảng bao nhiêu phần nghìn đơn vị?', 1000 / 4000, 'phần nghìn', '1/4.000 = 0,00025, tức 0,25 phần nghìn.', 0.001),
+    num("Tính đạo hàm của `\\ln(5x)` tại x = 2.", 1 / 2, '', '`\\frac{1}{5x} \\cdot 5 = \\frac{1}{x}` = 1/2. Số 5 triệt tiêu, vì ln(5x) = ln 5 + ln x.', 0.001),
+    num('GDP thật tăng 3%/năm, dân số tăng 0,8%/năm. GDP đầu người tăng bao nhiêu phần trăm mỗi năm?', 3 - 0.8, '%', 'Thương thì trừ tốc độ tăng.'),
+    num('Cầu Q = 60 − 2P. Độ co giãn tại P = 20? (giữ dấu)', (-2 * 20) / 20, '', 'Q = 20. E = −2 × 20/20 = −2.'),
+    mcq('Cầu `Q = 500\\,P^{-0{,}4}`. Giá tăng 10% thì lượng thay đổi khoảng bao nhiêu?', 'Giảm khoảng 4%', ['Giảm khoảng 0,4%', 'Giảm khoảng 40%', 'Giảm khoảng 6%'], 'Số mũ là co giãn: −0,4 × 10% = −4%.'),
+    num('Hãng bán với giá $50, độ co giãn của cầu là −5. Doanh thu biên?', 50 * (1 - 1 / 5), '$', '50 × (1 − 1/5).'),
+    dir('Cầu có co giãn −0,5 tại mức giá hiện tại. Hãng tăng giá một chút. Điều gì xảy ra?', [['Lượng bán', 'down'], ['Doanh thu', 'up']], 'Lượng giảm ít hơn mức tăng của giá, nên giá × lượng tăng.'),
+    mcq('Vì sao co giãn không phụ thuộc giá tính bằng đô hay bằng xu?', 'Vì nó so phần trăm với phần trăm', ['Vì giá luôn được làm tròn', 'Vì độ dốc của cầu không đổi', 'Vì lượng không có đơn vị đo'], 'Đổi đơn vị thì cả phần tăng và mức gốc cùng đổi, nên phần trăm giữ nguyên. Độ dốc thì đổi.'),
+    multi("Những đạo hàm nào đúng?", ["`(e^{-x})' = -e^{-x}`", "`(\\ln x^2)' = 2/x`"], ["`(e^{2})' = 2e`", "`(\\ln x)' = \\ln 1`"], 'e mũ 2 chỉ là một con số, nên đạo hàm là 0. Còn ln x² = 2 ln x nên đạo hàm là 2/x.'),
+  ],
+  study: { title: 'Định giá một ứng dụng', story: 'Ứng dụng có cầu `Q = 8000\\,P^{-2}` (nghìn lượt tải mỗi tháng, giá P tính bằng $). Hiện giá là $20.', steps: [
+    num('Mỗi tháng bán bao nhiêu nghìn lượt?', 8000 / 400, 'nghìn lượt', '8.000 ÷ 20².'),
+    num('Độ co giãn của cầu là bao nhiêu? (giữ dấu)', -2, '', 'Đó là số mũ của P.'),
+    num('Doanh thu biên tại mức giá này?', 20 * (1 - 1 / 2), '$', '20 × (1 + 1/(−2)).'),
+    mcq('Mỗi lượt tải tốn thêm $4 chi phí máy chủ. Hãng nên?', 'Hạ giá để bán thêm, vì MR lớn hơn MC', ['Tăng giá, vì cầu có co giãn âm', 'Giữ giá, vì đang có lãi $16 mỗi lượt', 'Tăng giá, vì MR nhỏ hơn giá bán'], 'Lượt kế tiếp thu thêm $10 mà chỉ tốn $4. Đang có lãi không có nghĩa là lãi đã lớn nhất.'),
+    num('Lãi nhất khi MR = MC, tức P × (1 − 1/2) = 4. Giá tốt nhất?', 4 / 0.5, '$', 'P = 4 ÷ 0,5. Cầu co giãn không đổi thì giá luôn là chi phí biên nhân một hệ số cố định, ở đây là 2.'),
+  ] },
+  terms: [
+    ['Hàm mũ', 'Exponential function', 'Hàm có biến nằm trên số mũ, như e mũ x.'],
+    ['Tốc độ tăng trưởng', 'Growth rate', 'Phần tăng thêm chia cho mức đang có.'],
+    ['Độ co giãn', 'Elasticity', 'Phần trăm lượng đổi khi giá đổi 1%.'],
+    ['Đạo hàm logarit', 'Logarithmic derivative', 'Đạo hàm của ln y, bằng tốc độ tăng của y.'],
+    ['Cầu co giãn không đổi', 'Constant-elasticity demand', 'Lượng là giá mũ một số cố định.'],
+  ],
+});

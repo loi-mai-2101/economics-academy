@@ -1,6 +1,10 @@
 # Economics Academy
 
-Khoá tự học kinh tế vi mô bằng tiếng Việt, theo khung cử nhân Anh – Mỹ: 15 chương, 62 bài, 220 câu hỏi, 17 đồ thị kéo thử. Toàn bộ app nằm trong một file `index.html`.
+Tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh – Mỹ. Đã có trọn **năm 1**:
+
+{{BANG}}
+
+Toàn bộ app nằm trong một file `index.html`, chạy được cả khi không có mạng.
 
 ## Đưa lên GitHub Pages
 
@@ -18,4 +22,4 @@ Khoá tự học kinh tế vi mô bằng tiếng Việt, theo khung cử nhân A
 
 ## Nguồn tham khảo
 
-[MIT 14.01, Fall 2023](https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/) · [CORE Econ](https://books.core-econ.org/the-economy/microeconomics/0-3-contents.html) · [LSE BSc Economics](https://www.lse.ac.uk/study-at-lse/undergraduate/bsc-economics) · [MIT Economics 14-1](https://economics.mit.edu/under/majors/14-1). Nội dung được viết mới, không chép từ các nguồn này.
+Chương trình của [LSE](https://www.lse.ac.uk/study-at-lse/undergraduate/bsc-economics) và [MIT](https://economics.mit.edu/under/majors/14-1), bài giảng mở của MIT OpenCourseWare, giáo trình mở CORE Econ. Nguồn riêng của từng môn nằm ở cuối trang môn đó trong app. Nội dung được viết mới, không chép từ các nguồn này.

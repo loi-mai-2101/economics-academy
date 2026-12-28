@@ -1,0 +1,78 @@
+import { bars, defineModule, dir, ex, f, lab, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+
+export default defineModule({
+  id: 8, title: 'Có hay không: biến giả và tương tác', refs: 'MIT 14.32 (2022): ghi chú bài giảng 9 · MIT 14.32 (2007): mục 12a (biến giả, tương tác) và 13a (mô hình xác suất tuyến tính) · Mastering ’Metrics: phụ lục chương 2',
+  goal: 'Đưa nhóm người vào hồi quy, và hỏi được "tác động có khác nhau giữa các nhóm không".',
+  lessons: [
+    { title: 'Biến chỉ có 0 và 1', idea: 'Hệ số của biến 0/1 là chênh lệch trung bình giữa hai nhóm.', blocks: [
+      p('Giới tính, có bằng, có nhận can thiệp: không phải con số, nhưng gán 1 cho "có" và 0 cho "không" là đưa được vào hồi quy. Biến như vậy gọi là **biến giả**.'),
+      steps('400 nhân viên, biến "nữ" = 1 nếu là nữ', 'Hồi quy ra: lương = 22,98 − 2,59 × nữ.', 'Nam (nữ = 0): trung bình 22,98 $.', 'Nữ (nữ = 1): 22,98 − 2,59 = **20,39 $**.'),
+      p('Nhóm mang số 0 là **nhóm gốc**, mọi hệ số đều so với nó. Đảo lại, dùng biến "nam" thì ra 20,39 + 2,59 × nam. Dấu đổi, câu chuyện y nguyên.'),
+      p('Thêm số năm học, kinh nghiệm, điểm thi, thành phố thì hệ số "nữ" là −2,54: so nam và nữ **giống nhau ở các mặt đó**. Trên đồ thị, hai nhóm có hai đường song song cách nhau 2,54.'),
+      warn('Con số −2,54 không tự nó chứng minh phân biệt đối xử, cũng không bác bỏ. Có thể thiếu biến khác. Cũng có thể sự bất công nằm ngay trong các biến đã giữ cố định, như ai được học lâu hơn.'),
+    ] },
+    { title: 'Nhiều hơn hai nhóm', idea: 'Có k nhóm thì dùng k − 1 biến giả. Nhóm bị bỏ lại là mốc so sánh.', blocks: [
+      p('Quán của Anna có ba khu, lương trung bình (giả định): Đông $20, Bắc $23, Tây $27. Đừng ghi khu là 1, 2, 3 rồi đưa vào: làm vậy là bắt khoảng cách Đông – Bắc phải bằng Bắc – Tây.'),
+      f('Lương = 20 + 3 × Bắc + 7 × Tây'),
+      table(['Khu', 'Bắc', 'Tây', 'Lương dự đoán'], ['Đông (gốc)', '0', '0', '20'], ['Bắc', '1', '0', '20 + 3 = 23'], ['Tây', '0', '1', '20 + 7 = 27']),
+      p('Muốn so Tây với Bắc: 7 − 3 = 4. Đổi nhóm gốc thì các hệ số đổi, nhưng mọi khoảng cách giữa hai khu vẫn vậy.'),
+      warn('Đưa cả ba biến giả **và** hằng số vào thì máy báo lỗi. Ba biến cộng lại luôn bằng 1, trùng với hằng số, nên có vô số cách chia. Đây là **bẫy biến giả**.'),
+    ] },
+    { title: 'Tương tác: tác động khác nhau theo nhóm', idea: 'Nhân hai biến với nhau để cho phép độ dốc của nhóm này khác nhóm kia.', blocks: [
+      p('Biến giả chỉ nâng hay hạ cả đường. Nhưng có khi một năm kinh nghiệm đáng giá với người này hơn người kia. Muốn vậy, thêm **tích** của hai biến.'),
+      m('Y = \\beta_0 + \\beta_1 D + \\beta_2 X + \\beta_3 (D \\times X) + u', 'D là 0 hoặc 1. Khi D = 0, độ dốc theo X là β₂. Khi D = 1, độ dốc là β₂ + β₃.'),
+      lab('interact'),
+      p('Đọc β₁ cẩn thận: nó là khoảng cách hai nhóm **chỉ tại X = 0**. Còn β₃ là khoảng cách đó nới thêm bao nhiêu với mỗi đơn vị X.'),
+    ] },
+    { title: 'Đọc tương tác trong dữ liệu', idea: 'Viết phương trình riêng cho từng nhóm rồi hãy đọc.', blocks: [
+      p('400 nhân viên, lương theo nữ, kinh nghiệm và tích của hai thứ:'),
+      f('Lương = 17,25 − 0,11 × nữ + 0,37 × kinh nghiệm − 0,15 × (nữ × kinh nghiệm)'),
+      steps('Tách thành hai đường', 'Nam: 17,25 + 0,37 × kinh nghiệm.', 'Nữ: (17,25 − 0,11) + (0,37 − 0,15) × kinh nghiệm = 17,14 + 0,22 × kinh nghiệm.', 'Lúc mới vào: cách nhau $0,11, gần như bằng nhau.', 'Sau 30 năm: −0,11 − 0,15 × 30 ≈ **−$4,6**. Khoảng cách sinh ra dần theo năm làm việc.'),
+      p('SE của −0,15 là 0,065, nên t ≈ −2,3: độ dốc hai nhóm khác nhau ở mức 5%. Nếu chỉ báo "nữ thấp hơn $2,59", ta đã bỏ mất phần thú vị nhất.'),
+      warn('Muốn nói hai nhóm **khác nhau**, phải thử chính hệ số tương tác. "Nhóm này có sao, nhóm kia không có sao" chưa phải bằng chứng là khác nhau.'),
+    ] },
+    { title: 'Hai biến giả nhân nhau', idea: 'Hệ số tích của hai biến 0/1 là chênh lệch của chênh lệch.', blocks: [
+      p('Doanh thu mỗi ngày của các quán (chục $, giả định), theo trời mưa và có mái che:'),
+      table(['', 'Nắng', 'Mưa', 'Mưa trừ nắng'], ['Không mái', '100', '40', '−60'], ['Có mái', '105', '85', '−20'], ['Mái trừ không', '+5', '+45', '**+40**']),
+      f('Doanh thu = 100 + 5 × mái − 60 × mưa + 40 × (mái × mưa)'),
+      p('Ngày nắng, mái chỉ đáng 5. Ngày mưa, mái đáng 5 + 40 = 45. Con số **40** là phần mái giúp thêm khi trời mưa. Đi theo dòng hay theo cột cũng ra 40.'),
+      p('Thay "mưa" bằng "sau khi có luật" và "có mái" bằng "bang có luật", ta được một trong những công cụ nổi tiếng nhất của ngành: **khác biệt kép**. Chương 13 sẽ dùng nó.'),
+    ] },
+    { title: 'Khi chính Y là có hoặc không', idea: 'Y là 0/1 thì hồi quy dự đoán xác suất, và hệ số đọc bằng điểm phần trăm.', blocks: [
+      p('Có mua nhà hay không? Có nộp thuế hay không? Trung bình của một dãy 0 và 1 chính là tỉ lệ số 1. Nên đường hồi quy cho biết **xác suất** Y = 1. Gọi là **mô hình xác suất tuyến tính**.'),
+      steps('Có nhà riêng = −0,10 + 0,008 × thu nhập (nghìn $, giả định)', 'Thêm 10 nghìn $ thu nhập đi cùng xác suất có nhà cao hơn 0,08, tức **8 điểm %**.', 'Thu nhập 50: −0,10 + 0,40 = 30%.', 'Thu nhập 150: −0,10 + 1,20 = **110%**. Vô lý.'),
+      bars('Xác suất dự đoán', '%', [['Thu nhập 50 nghìn $', 30], ['Thu nhập 100 nghìn $', 70], ['Thu nhập 150 nghìn $', 110]], ['Tối đa hợp lý', 100]),
+      p('Đường thẳng không biết xác suất phải nằm giữa 0 và 1. Nhiều nhà kinh tế vẫn dùng vì dễ đọc và thường ổn ở khoảng giữa. Cách uốn đường cho nằm trong khung tên là logit và probit, để dành cho Kinh tế lượng 2.'),
+      ex('Tăng từ 4% lên 6% là tăng 2 **điểm %**, nhưng là tăng 50 **phần trăm**. Báo chí hay lẫn hai cách nói này.'),
+    ] },
+  ],
+  quiz: [
+    num('Lương = 25 + 4 × có bằng. Người có bằng được trung bình bao nhiêu $?', 29, '$', 'Thay 1 vào: 25 + 4.'),
+    num('Lương = 25 + 4 × có bằng. Viết lại với biến "không bằng" (1 nếu không có bằng). Hệ số của nó là bao nhiêu?', -4, '', 'Nhóm gốc giờ là người có bằng, 29. Người không bằng thấp hơn 4.'),
+    mcq('Có 4 mùa, mô hình có hằng số. Cần đưa vào mấy biến giả?', '3', ['4', '1', '2'], 'Bỏ một mùa làm gốc. Đưa cả 4 thì tổng của chúng luôn bằng 1, trùng hằng số.'),
+    num('Doanh thu = 50 + 8 × xuân + 20 × hè + 6 × thu (gốc là đông). Hè hơn xuân bao nhiêu?', 20 - 8, '', 'Hai nhóm đều so với đông: 20 − 8.'),
+    num('Lương = 15 + 2 × nghề kỹ thuật + 0,3 × kinh nghiệm + 0,2 × (kỹ thuật × kinh nghiệm). Mỗi năm kinh nghiệm của người làm kỹ thuật đi cùng bao nhiêu $?', 0.3 + 0.2, '$', '0,3 + 0,2.'),
+    num('Lương = 15 + 2 × nghề kỹ thuật + 0,3 × kinh nghiệm + 0,2 × (kỹ thuật × kinh nghiệm). Ở mức 10 năm kinh nghiệm, kỹ thuật hơn nghề khác bao nhiêu $?', 2 + 0.2 * 10, '$', '2 + 0,2 × 10.'),
+    mcq('Lương = 15 + 2 × kỹ thuật + 0,3 × kinh nghiệm + 0,2 × (kỹ thuật × kinh nghiệm). Số 2 nghĩa là gì?', 'Người kỹ thuật hơn $2 khi chưa có kinh nghiệm', ['Người kỹ thuật hơn trung bình $2 ở mọi mức kinh nghiệm', 'Kinh nghiệm của người kỹ thuật đáng giá gấp 2 lần', 'Hai nhóm có độ dốc hơn nhau 2'], 'Có tương tác thì hệ số của biến giả chỉ là khoảng cách tại X = 0.'),
+    num('Khám sức khoẻ (điểm). Không tập, trẻ: 70. Tập, trẻ: 74. Không tập, già: 50. Tập, già: 62. Hệ số tương tác "tập × già" là bao nhiêu?', (62 - 50) - (74 - 70), 'điểm', 'Tập giúp người già 12, người trẻ 4. Chênh lệch của chênh lệch: 8.'),
+    dir('Hai đường lương theo kinh nghiệm: nhóm A bắt đầu cao hơn B, hệ số tương tác A × kinh nghiệm **âm**. Khi kinh nghiệm tăng thì?', [['Khoảng cách A trừ B', 'down']], 'Đường A thoải hơn nên B đuổi dần, có thể vượt.'),
+    mcq('Chương trình có tác dụng với nữ: 3 (SE 1). Với nam: 1,5 (SE 1). Tác giả viết "chỉ có tác dụng với nữ". Vấn đề?', 'Chưa thử xem 3 và 1,5 có khác nhau không', ['SE của hai nhóm phải khác nhau mới so được', 'Tác dụng 1,5 với nam chắc chắn bằng 0', 'Phải gộp hai nhóm vì SE bằng nhau'], 'Hai nhóm là hai mẫu riêng nên hiệu 1,5 có SE √(1 + 1) = 1,41, t khoảng 1,1. Chưa đủ để nói hai giới khác nhau.'),
+    num('Có bảo hiểm (0/1) = 0,35 + 0,03 × số năm học. Người học 16 năm có xác suất dự đoán bao nhiêu %?', 100 * (0.35 + 0.03 * 16), '%', '0,35 + 0,48 = 0,83.'),
+    multi('Câu nào đúng về mô hình xác suất tuyến tính?', ['Hệ số đọc bằng thay đổi xác suất', 'Có thể dự đoán ra xác suất trên 100%'], ['Y phải là biến liên tục như thu nhập', 'Chỉ dùng được khi X cũng là 0/1'], 'Y là 0/1, X là gì cũng được. Dự đoán vượt khung là nhược điểm của đường thẳng.'),
+  ],
+  study: { title: 'Thưởng doanh số', story: 'Một chuỗi cửa hàng thử thưởng theo doanh số. Doanh thu tuần (nghìn $) = 30 + 1 × thưởng + 6 × cửa hàng lớn + 5 × (thưởng × lớn). Thưởng được bốc thăm cho từng cửa hàng. SE của hệ số tương tác là 2. (Số liệu giả định.)', steps: [
+    num('Cửa hàng nhỏ, có thưởng: doanh thu trung bình bao nhiêu?', 31, 'nghìn $', '30 + 1.'),
+    num('Ở cửa hàng lớn, thưởng làm doanh thu tăng bao nhiêu?', 1 + 5, 'nghìn $', '1 + 5.'),
+    num('Cửa hàng lớn, có thưởng: doanh thu trung bình?', 30 + 1 + 6 + 5, 'nghìn $', 'Cộng cả bốn số.'),
+    num('t để thử "thưởng có tác dụng như nhau ở hai loại cửa hàng"?', 5 / 2, '', '5 ÷ 2. Vượt 1,96.'),
+    mcq('Thưởng tốn 2 nghìn $ mỗi tuần ở mỗi cửa hàng, và doanh thu tăng thêm coi như lãi ròng. Nên làm gì?', 'Chỉ thưởng ở cửa hàng lớn', ['Thưởng ở mọi cửa hàng', 'Không thưởng ở đâu cả', 'Chỉ thưởng ở cửa hàng nhỏ'], 'Lớn: được 6, tốn 2. Nhỏ: được 1, tốn 2. Đây là chỗ tương tác đổi hẳn quyết định.'),
+  ] },
+  terms: [
+    ['Biến giả', 'Dummy variable, indicator', 'Biến chỉ nhận 0 hoặc 1.'],
+    ['Nhóm gốc', 'Reference (base) category', 'Nhóm bị bỏ ra, mọi hệ số so với nó.'],
+    ['Bẫy biến giả', 'Dummy variable trap', 'Đưa đủ mọi nhóm cùng hằng số nên máy không giải được.'],
+    ['Biến tương tác', 'Interaction term', 'Tích của hai biến, cho phép tác động khác nhau theo nhóm.'],
+    ['Mô hình xác suất tuyến tính', 'Linear probability model', 'Hồi quy OLS với Y là 0/1.'],
+    ['Điểm phần trăm', 'Percentage point', 'Hiệu của hai tỉ lệ phần trăm.'],
+  ],
+});

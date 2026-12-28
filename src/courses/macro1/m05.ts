@@ -1,0 +1,80 @@
+import { defineModule, dir, ex, f, flow, lab, list, mcq, multi, num, p, pic, steps, warn } from '../../dsl';
+import { bank, bondPrice, round } from './model';
+
+export default defineModule({
+  id: 5, title: 'Tiền, ngân hàng và lãi suất', refs: 'MIT 14.02: bài 4 · CORE Econ Macro: mục 6.4–6.10',
+  goal: 'Hiểu tiền từ đâu ra và ngân hàng trung ương điều khiển lãi suất bằng cách nào.',
+  lessons: [
+    { title: 'Tiền là gì', idea: 'Tiền là thứ ai cũng nhận, vì tin rằng người khác cũng sẽ nhận.', blocks: [
+      ex('Không có tiền, thợ cắt tóc muốn ăn bánh phải tìm một thợ bánh đang cần cắt tóc. Có tiền, anh cắt tóc cho bất kỳ ai rồi đem tiền đi mua bánh.'),
+      list('**Phương tiện trao đổi**: dùng để trả', '**Thước đo giá trị**: mọi món đều có giá bằng đô la, dễ so', '**Cất giữ giá trị**: hôm nay kiếm, năm sau tiêu, dù lạm phát ăn bớt'),
+      p('Phần lớn tiền ngày nay không phải tờ giấy mà là **con số trong tài khoản ngân hàng**. Bạn quẹt thẻ là con số chuyển từ tài khoản của bạn sang tài khoản của quán.'),
+    ] },
+    { title: 'Ngân hàng tạo ra tiền', idea: 'Khi cho vay, ngân hàng ghi thêm số vào tài khoản người vay. Đó là tiền mới.', blocks: [
+      pic('mint'),
+      p('Anna vay $5. Ngân hàng không lấy $5 từ tài khoản của ai cả. Nó ghi hai dòng cùng lúc: Anna **nợ** ngân hàng 5, và tài khoản Anna **có thêm** 5. Tổng tiền trong xã hội vừa tăng 5.'),
+      p('Khi Anna trả nợ, hai dòng cùng bị xoá, tiền biến mất. Ngân hàng Anh giải thích điều này trong một bài năm 2014, để sửa cách hiểu cũ rằng ngân hàng chỉ đem tiền gửi đi cho vay lại.'),
+      list('Muốn cho vay cũng phải có **người đáng tin** muốn vay ở mức lãi đó', 'Người vay đem tiền đi trả nơi khác, nên ngân hàng cần **dự trữ** để chuyển sang ngân hàng kia', 'Luật bắt ngân hàng có đủ **vốn của chủ** để chịu lỗ'),
+      warn('Sách cũ dạy công thức "số nhân tiền = 1 ÷ tỉ lệ dự trữ bắt buộc". Ở Mỹ tỉ lệ này là **0%** từ tháng 3/2020, và ngân hàng vẫn không cho vay vô hạn. Thứ chặn họ là ba điều ở trên, trong đó lãi suất là quan trọng nhất.'),
+    ] },
+    { title: 'Vì sao ngân hàng dễ vỡ', idea: 'Ngân hàng nợ gần bằng những gì nó có, nên lỗ một chút là hết vốn.', blocks: [
+      lab('bank'),
+      ex('Có tài sản 120, nợ người gửi 110, vốn chủ chỉ 10. Tài sản mất 8% là mất 9,6: gần như sạch vốn. Tài sản gấp 12 lần vốn chủ, đó là **đòn bẩy**.'),
+      flow(['talk', 'Tin đồn ngân hàng lỗ'], ['queue', 'Ai cũng đi rút'], ['cash', 'Bán gấp tài sản', 'giá rẻ'], ['alert', 'Lỗ thật']),
+      p('Chuyện này gọi là **rút tiền hàng loạt**. Ngân hàng khoẻ cũng chết được, vì tiền đã cho vay dài hạn, không đòi về ngay được. Hai cách chặn: **bảo hiểm tiền gửi** (Mỹ: tới $250.000 cho mỗi người, ở mỗi ngân hàng, với mỗi kiểu sở hữu tài khoản) và ngân hàng trung ương cho vay khẩn cấp.'),
+    ] },
+    { title: 'Ngân hàng trung ương chọn lãi suất', idea: 'Ngân hàng trung ương đặt giá của tiền, rồi cấp đủ tiền cho mức giá đó.', blocks: [
+      p('Giữ tiền mặt thì tiện, nhưng mất lãi. Lãi suất càng cao, người ta càng giữ ít tiền mặt và mua trái phiếu nhiều hơn. Thu nhập cả nước càng lớn thì càng cần nhiều tiền để mua bán.'),
+      lab('money'),
+      p('Ngày xưa sách vẽ ngân hàng trung ương chọn **lượng tiền**, lãi suất chạy theo. Ngày nay họ làm ngược lại: chọn **lãi suất**, lượng tiền chạy theo.'),
+      flow(['bank', 'Fed trả lãi 4,15%', 'cho dự trữ gửi ở Fed'], ['deal', 'Ngân hàng không cho nhau vay rẻ hơn nhiều'], ['rate', 'Lãi vay mua nhà, vay kinh doanh', 'đi theo'], ['cart', 'Dân và hãng', 'chi nhiều hay ít']),
+      p('Con số 4,15% là của tháng 12/2026, khi khoảng lãi suất mục tiêu của Fed là 4,00–4,25%. Fed họp khoảng tám lần một năm để quyết định.'),
+    ] },
+    { title: 'Giá trái phiếu và lãi suất', idea: 'Lãi suất lên thì trái phiếu cũ mất giá, và ngược lại.', blocks: [
+      p('**Trái phiếu** là tờ giấy hứa trả tiền sau này. Chính phủ và các hãng lớn bán trái phiếu để vay tiền.'),
+      ex('Tờ giấy hứa trả $100 sau một năm. Mua $95 thì lời 5, tức lãi 5 ÷ 95 = **5,3%**. Nếu nhiều người tranh mua đẩy giá lên $98, lãi chỉ còn 2 ÷ 98 = **2,0%**.'),
+      f('Giá = số tiền sẽ nhận ÷ (1 + lãi suất)'),
+      steps('Vì sao trái phiếu cũ mất giá khi lãi suất lên?', 'Ben giữ tờ giấy trả $100 năm sau, mua lúc lãi 2%, giá $98.', 'Nay lãi suất thị trường lên 5%. Người mới có thể bỏ $95,2 để nhận $100.', 'Muốn bán được, Ben phải hạ giá còn khoảng **$95,2**.'),
+      p('Nhờ vậy ngân hàng trung ương hạ lãi suất được bằng cách **mua trái phiếu**: họ mua, giá lên, lãi suất xuống, và tiền mới chảy vào ngân hàng. Bán trái phiếu thì ngược lại. Việc này gọi là **nghiệp vụ thị trường mở**. Ngày nay ngân hàng đã có rất nhiều dự trữ, nên Fed lái lãi suất chủ yếu bằng lãi trả cho dự trữ.'),
+    ] },
+    { title: 'In tiền nhiều quá thì sao', idea: 'Tiền tăng nhanh hơn hàng, kéo dài nhiều năm, thì giá phải tăng.', blocks: [
+      ex('Một đảo có $100, mỗi đồng được tiêu 5 lần một năm, và cả năm làm ra 100 con cá. Tổng tiền chi là 100 × 5 = $500, nên mỗi con cá giá **$5**. Tiền tăng lên $200 mà vẫn 100 con cá: tổng chi $1.000, giá **$10**.'),
+      f('Lượng tiền × số lần mỗi đồng được tiêu = giá × lượng hàng', 'sách viết MV = PY; số lần đó gọi là vòng quay tiền'),
+      p('Nếu vòng quay đứng yên thì **lạm phát ≈ tăng tiền − tăng sản lượng**. Tiền tăng 8%, hàng tăng 3%: giá tăng khoảng 5%. Đây là **thuyết số lượng tiền tệ**.'),
+      p('Đức năm 1923 là ví dụ cực đoan. Chính phủ thiếu tiền nên in thêm để chi. Trước Thế chiến I, 1 đô đổi khoảng 4 mark; tới tháng 11/1923 là khoảng **4.200 tỷ** mark. Giá tăng quá nhanh như vậy gọi là **siêu lạm phát**.'),
+      warn('Công thức này đúng về dài hạn và khi tiền tăng rất nhanh. Trong vài năm, vòng quay đổi nhiều: sau 2008 Fed tạo rất nhiều dự trữ mà lạm phát vẫn thấp, vì ngân hàng và dân giữ tiền lại.'),
+    ] },
+  ],
+  quiz: [
+    mcq('Ngân hàng cho Ben vay $20.000 và ghi vào tài khoản của Ben. Lượng tiền trong xã hội:', 'Tăng $20.000', ['Không đổi, vì tiền lấy từ người gửi khác', 'Giảm $20.000, vì Ben mắc nợ', 'Chỉ đổi khi Ben rút tiền mặt'], 'Không tài khoản nào bị trừ. Số dư mới của Ben là tiền mới.'),
+    mcq('Ben trả hết khoản vay $20.000. Lượng tiền trong xã hội:', 'Giảm $20.000', ['Tăng, vì ngân hàng có thêm tiền', 'Không đổi, tiền chỉ đổi chủ', 'Tăng đúng bằng phần tiền lãi'], 'Trả nợ là xoá cả khoản vay lẫn số tiền trong tài khoản.'),
+    num('Ngân hàng có tài sản 200, nợ người gửi 188. Vốn chủ là bao nhiêu?', 200 - 188, 'triệu $', 'Vốn chủ = có trừ nợ.'),
+    num('Ngân hàng có tài sản 200, vốn chủ 10. Tài sản mất giá bao nhiêu phần trăm thì hết sạch vốn?', 10 / 200 * 100, '%', '10 ÷ 200. Đòn bẩy 20 lần thì chỉ cần mất 1/20.'),
+    num('Trái phiếu hứa trả $1.000 sau một năm, đang bán giá $960. Lãi suất? (làm tròn 1 chữ số)', round(40 / 960 * 100), '%', '40 ÷ 960, chia cho số tiền bỏ ra, không chia cho 1.000.', 0.05),
+    dir('Ngân hàng trung ương mua nhiều trái phiếu.', [['Giá trái phiếu', 'up'], ['Lãi suất', 'down'], ['Lượng tiền', 'up']], 'Thêm người mua nên giá lên. Giá lên thì lãi xuống. Tiền trả cho trái phiếu là tiền mới.'),
+    num('Trái phiếu trả $1.000 sau một năm, lãi suất thị trường 4%. Giá? (làm tròn đến đô la)', round(bondPrice(1000, 4, 1), 0), '$', '1.000 ÷ 1,04.', 0.6),
+    mcq('Vì sao ngân hàng khoẻ vẫn có thể chết vì tin đồn?', 'Tiền đã cho vay dài hạn, không đòi về ngay được', ['Vốn chủ của nó lớn hơn tiền gửi', 'Tin đồn làm người vay được xoá nợ', 'Luật cấm ngân hàng trả tiền khi có tin đồn'], 'Người gửi đòi lại bất kỳ lúc nào, còn khoản vay mua nhà thì 30 năm mới trả hết.'),
+    dir('Lãi suất tăng từ 2% lên 5%, thu nhập cả nước như cũ.', [['Lượng tiền người ta muốn giữ', 'down'], ['Giá trái phiếu đang có', 'down'], ['Ham muốn vay của hãng', 'down']], 'Giữ tiền mặt mất nhiều lãi hơn, trái phiếu cũ kém hấp dẫn hơn, vay thì đắt hơn.'),
+    multi('Thứ gì thật sự hạn chế ngân hàng cho vay ở Mỹ ngày nay?', ['Quy định về vốn của chủ', 'Số người đáng tin muốn vay ở mức lãi đó'], ['Tỉ lệ dự trữ bắt buộc 10%', 'Tổng số tờ đô la in ra trong năm'], 'Tỉ lệ dự trữ bắt buộc đã về 0% từ tháng 3/2020. Cho vay cũng không cần tờ tiền giấy.'),
+    mcq('Kinh tế lớn lên, dân cần nhiều tiền hơn. Muốn giữ nguyên lãi suất, ngân hàng trung ương phải:', 'Cấp thêm tiền', ['Rút bớt tiền về', 'Tăng lãi suất dự trữ', 'Không làm gì'], 'Cầu tiền dịch phải. Không cấp thêm thì lãi suất sẽ bị đẩy lên.'),
+    num('Vòng quay tiền không đổi. Lượng tiền tăng 10%, sản lượng tăng 2%. Theo thuyết số lượng tiền tệ, lạm phát khoảng bao nhiêu? (tính nhanh)', 10 - 2, '%', 'Lạm phát ≈ tăng tiền − tăng sản lượng. Có thêm hàng để mua nên giá không tăng đủ 10%.', 0.2),
+    mcq('Nguyên nhân trực tiếp của siêu lạm phát ở Đức năm 1923?', 'Chính phủ in tiền để trả cho phần chi vượt thu', ['Ngân hàng trung ương giữ lãi suất quá cao', 'Dân cả nước cùng để dành quá nhiều tiền', 'Hàng nhập từ nước ngoài bỗng rẻ đi nhiều'], 'Tiền tăng vọt mà hàng không tăng theo. Lãi suất cao, dân bớt tiêu hay hàng nhập rẻ đều kéo giá xuống.'),
+  ],
+  study: { title: 'Ngân hàng Maple', story: 'Số giả định, triệu $. Maple có dự trữ 20 và khoản cho vay 100. Nó nợ người gửi 110. Vốn chủ là 10.', steps: [
+    num('Maple cho vay thêm 40 bằng cách ghi vào tài khoản người vay. Tiền gửi mới?', bank(140, 0).deposits, 'triệu $', '110 + 40.'),
+    num('Tài sản giờ gấp mấy lần vốn chủ?', (20 + 140) / 10, 'lần', '(20 + 140) ÷ 10.'),
+    num('5% khoản vay không trả được. Vốn chủ còn bao nhiêu?', bank(140, 5).equity, 'triệu $', 'Mất 5% × 140 = 7. Người gửi vẫn được nợ đủ, nên phần lỗ trừ hết vào vốn chủ.'),
+    num('Lúc này tài sản gấp mấy lần vốn chủ?', (160 - 7) / 3, 'lần', '153 ÷ 3.'),
+    mcq('Maple muốn giảm rủi ro thật nhanh. Nó sẽ làm gì, và cả nước chịu hậu quả gì?', 'Ngừng cho vay mới, hãng khó vay để đầu tư', ['Cho vay nhiều hơn để gỡ, hãng dễ vay hơn', 'Trả hết tiền gửi ngay, dân có nhiều tiền hơn', 'Tăng lãi tiền gửi, dân bớt để dành'], 'Một ngân hàng co lại thì không sao. Mọi ngân hàng cùng co lại thì thành khủng hoảng, chuyện của chương 13.'),
+  ] },
+  terms: [
+    ['Tiền gửi', 'Deposits', 'Số dư trong tài khoản. Với ngân hàng, đó là khoản nợ.'],
+    ['Dự trữ', 'Reserves', 'Tiền ngân hàng để ở ngân hàng trung ương, dùng trả cho nhau.'],
+    ['Vốn chủ', 'Equity, capital', 'Tài sản trừ nợ. Phần này chịu lỗ trước.'],
+    ['Đòn bẩy', 'Leverage', 'Tài sản gấp bao nhiêu lần vốn chủ.'],
+    ['Rút tiền hàng loạt', 'Bank run', 'Ai cũng tranh rút trước khi ngân hàng hết tiền.'],
+    ['Lãi suất chính sách', 'Policy rate', 'Lãi suất mà ngân hàng trung ương trực tiếp điều khiển.'],
+    ['Thuyết số lượng tiền tệ', 'Quantity theory of money', 'Về dài hạn, tiền tăng nhanh hơn sản lượng bao nhiêu thì giá tăng khoảng bấy nhiêu.'],
+    ['Nghiệp vụ thị trường mở', 'Open market operations', 'Ngân hàng trung ương mua bán trái phiếu để chỉnh lượng tiền.'],
+  ],
+});

@@ -1,0 +1,76 @@
+import { bars, defineModule, dir, ex, f, flow, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { screen } from './model';
+
+export default defineModule({
+  id: 3, title: 'Xác suất có điều kiện và Bayes', refs: 'MIT 14.30 (2009): bài 3–4 (xác suất có điều kiện, độc lập, định lý Bayes) · MIT 18.05 (2022): buổi 3',
+  goal: 'Cập nhật đúng niềm tin khi có thêm một thông tin mới.',
+  lessons: [
+    { title: 'Biết thêm một điều thì thu hẹp đám đông', idea: 'Xác suất có điều kiện là tỉ lệ tính trong một nhóm nhỏ hơn, không phải trong cả đám đông.', blocks: [
+      p('Một công ty có 200 nhân viên (số giả định):'),
+      table(['', 'Làm từ xa', 'Làm tại chỗ', 'Tổng'], ['Kỹ sư', '60', '20', '**80**'], ['Bán hàng', '30', '90', '**120**'], ['Tổng', '**90**', '**110**', '**200**']),
+      p('Gặp một người bất kỳ, xác suất họ làm từ xa là 90/200 = 45%. Nếu bạn biết người đó là **kỹ sư**, hãy che dòng bán hàng đi. Trong 80 kỹ sư có 60 người làm từ xa: 60/80 = **75%**.'),
+      f('P(A | B) = P(A và B) ÷ P(B)', 'Gạch đứng đọc là "biết rằng". Ở đây: (60/200) ÷ (80/200) = 75%.'),
+      p('Chia cho P(B) vì B đã trở thành cả thế giới mới của ta. Mọi tỉ lệ phải tính lại trong thế giới đó.'),
+    ] },
+    { title: 'Đi dọc cây xác suất', idea: 'Đi dọc một nhánh thì nhân. Gom nhiều nhánh cùng kết quả thì cộng.', blocks: [
+      p('Anna mua cốc từ hai xưởng. Xưởng A giao 60% số cốc, 2% bị nứt. Xưởng B giao 40%, 5% bị nứt. Lấy một cốc bất kỳ, khả năng nó nứt là bao nhiêu?'),
+      pic('tree'),
+      steps('Với 1.000 cốc', '600 cốc từ A, nứt 2%: 12 cốc.', '400 cốc từ B, nứt 5%: 20 cốc.', 'Tổng cộng 32 cốc nứt trong 1.000 cốc: **3,2%**.'),
+      f('P(A và B) = P(B) × P(A | B)', 'Đi dọc nhánh: phải tới được B trước, rồi trong số đó mới xét A.'),
+      p('Kết quả 3,2% là trung bình của 2% và 5%, nhưng nghiêng về phía 2% vì xưởng A giao nhiều hơn. Cách tính này gọi là **công thức xác suất toàn phần**.'),
+    ] },
+    { title: 'Độc lập: biết cũng như không', idea: 'Hai việc độc lập nếu biết việc này xảy ra không làm bạn đổi ý về việc kia.', blocks: [
+      p('Tung hai đồng xu. Biết đồng thứ nhất ra ngửa, đồng thứ hai vẫn ngửa 50% số lần. Vậy cả hai cùng ngửa trong một nửa của một nửa: 0,5 × 0,5 = 25%.'),
+      f('A và B độc lập khi P(A | B) = P(A)', 'Khi đó P(A và B) = P(A) × P(B): chỉ việc nhân.'),
+      ex('Đồng xu vừa ra ngửa 5 lần liền. Lần sau ra sấp với xác suất bao nhiêu? Vẫn **50%**. Đồng xu không nhớ gì cả. Tin rằng "sắp tới lượt sấp" gọi là **ngộ nhận của người chơi bạc**.'),
+      p('Trong kinh tế, coi nhầm những việc dính với nhau là độc lập rất nguy hiểm. Mỗi khoản vay nhà có 5% khả năng vỡ nợ. Nếu độc lập, 5 khoản cùng vỡ nợ gần như không thể: 0,05 nhân 5 lần, tức khoảng 1 phần 3 triệu.'),
+      p('Nhưng khi giá nhà cả nước cùng giảm, nhiều người vỡ nợ **cùng lúc**. Trước khủng hoảng 2008, nhiều mô hình định giá các gói vay nhà ở Mỹ đã đánh giá thấp chuyện này.'),
+      warn('**Độc lập** khác **xung khắc**. Xung khắc là hai việc không thể cùng xảy ra: biết việc này xảy ra thì chắc chắn việc kia không, tức là rất phụ thuộc nhau.'),
+    ] },
+    { title: 'Định lý Bayes: đếm người', idea: 'Một bệnh hiếm thì phần lớn kết quả dương tính là báo nhầm, dù xét nghiệm khá tốt.', blocks: [
+      p('Một bệnh có ở 1% dân số. Xét nghiệm phát hiện được 90% người có bệnh, nhưng cũng báo nhầm 9% người khoẻ. Bạn có kết quả **dương tính**. Khả năng bạn có bệnh là bao nhiêu?'),
+      steps('Đếm trong 1.000 người', '10 người có bệnh. Trong đó 9 người dương tính.', '990 người khoẻ. Báo nhầm 9%, tức khoảng 89 người dương tính.', 'Tổng cộng 98 người dương tính, chỉ 9 người có bệnh thật.', '9 ÷ 98 ≈ **9%**.'),
+      lab('bayes'),
+      p('Con số 9% nghe lạ vì ta hay quên **tỉ lệ nền**: người khoẻ đông gấp 99 lần, nên một phần nhỏ của họ vẫn nhiều hơn gần hết số người bệnh.'),
+      m('P(B \\mid +) = \\frac{P(B)\\,P(+ \\mid B)}{P(B)\\,P(+ \\mid B) + P(K)\\,P(+ \\mid K)} = \\frac{0{,}01 \\cdot 0{,}9}{0{,}01 \\cdot 0{,}9 + 0{,}99 \\cdot 0{,}09}', 'B là có bệnh, K là khoẻ, + là dương tính. Tử số là người bệnh dương tính, mẫu số là mọi người dương tính.'),
+    ] },
+    { title: 'Đừng lật ngược điều kiện', idea: 'Phần lớn cá mập là cá, nhưng phần lớn cá không phải cá mập.', blocks: [
+      p('P(A | B) và P(B | A) là hai con số khác nhau, vì chúng chia cho hai nhóm khác nhau.'),
+      table(['Câu nói', 'Con số'], ['Người có bệnh thì 90% dương tính', 'P(dương tính | có bệnh) = 90%'], ['Người dương tính thì 9% có bệnh', 'P(có bệnh | dương tính) ≈ 9%']),
+      ex('Trước toà: "Chỉ 1 trên 10.000 người khớp dấu vết này, vậy bị cáo vô tội với xác suất 1 phần 10.000." Sai. Thành phố một triệu dân có khoảng 100 người khớp. Nếu không có bằng chứng nào khác, bị cáo chỉ là một trong 100 người đó.'),
+      p('Có thêm bằng chứng thì cập nhật tiếp: lấy kết quả vừa tính làm điểm xuất phát mới. Hình dưới coi hai lần xét nghiệm sai độc lập với nhau. Nếu lần hai dễ sai vì cùng một lý do với lần một thì nó thêm được ít hơn.'),
+      bars('Khả năng có bệnh, theo số lần dương tính độc lập', '%', [['Trước xét nghiệm', 1], ['Dương tính 1 lần', 9], ['Dương tính 2 lần', 50]]),
+      flow(['idea', 'Niềm tin ban đầu', 'tỉ lệ nền'], ['search', 'Bằng chứng mới'], ['scale', 'Niềm tin mới'], ['loop', 'Lại gặp bằng chứng', 'làm tiếp']),
+      list('Hỏi **tỉ lệ nền** trước: chuyện này vốn hiếm hay phổ biến?', 'Rồi hỏi: bằng chứng này dễ gặp hơn bao nhiêu lần khi điều đó đúng, so với khi nó sai?'),
+    ] },
+  ],
+  quiz: [
+    num('Trong 50 khách, 20 người là sinh viên, trong đó 15 người gọi trà sữa. Chọn một sinh viên. Xác suất người đó gọi trà sữa là bao nhiêu %?', 75, '%', '15 ÷ 20. Không chia cho 50, vì ta đã biết đây là sinh viên.'),
+    num('P(A và B) = 0,12 và P(B) = 0,3. P(A | B) bằng bao nhiêu?', 0.12 / 0.3, '', '0,12 ÷ 0,3 = 0,4.'),
+    num('70% đơn hàng đi bằng xe tải, trễ 10%. 30% đi bằng tàu, trễ 20%. Bao nhiêu % tổng số đơn bị trễ?', 0.7 * 10 + 0.3 * 20, '%', '0,7 × 10 + 0,3 × 20 = 7 + 6.'),
+    num('Vẫn dữ liệu đó: 70% đơn đi xe tải (trễ 10%), 30% đi tàu (trễ 20%). Một đơn bị trễ. Xác suất nó đi tàu là bao nhiêu %? (làm tròn 1 chữ số)', (100 * 6) / 13, '%', 'Trong 100 đơn có 13 đơn trễ, 6 đơn đi tàu: 6 ÷ 13.', 0.1),
+    num('Hai máy chạy độc lập, mỗi máy hỏng với xác suất 10%. Xác suất cả hai cùng hỏng là bao nhiêu %?', 1, '%', '0,1 × 0,1 = 0,01.'),
+    mcq('Bánh xe roulette vừa ra đỏ 8 lần liền. Lần sau, khả năng ra đỏ thế nào?', 'Vẫn như mọi lần', ['Thấp hơn, vì đã tới lượt đen', 'Cao hơn, vì đỏ đang có đà', 'Bằng 0, vì 9 lần liền là quá hiếm'], 'Các lần quay độc lập. 9 lần đỏ liền đúng là hiếm, nhưng 8 lần đã xảy ra rồi, chỉ còn một lần quay bình thường.'),
+    num('Một bệnh có ở 2% dân số. Xét nghiệm phát hiện mọi người bệnh, và báo nhầm 5% người khoẻ. Người dương tính có bệnh với xác suất bao nhiêu %? (làm tròn 1 chữ số)', 100 * screen(1000, 0.02, 1, 0.05).post, '%', 'Trong 1.000 người: 20 người bệnh đều dương tính, 980 × 5% = 49 người khoẻ báo nhầm. 20 ÷ 69.', 0.1),
+    dir('Một bệnh hiếm bỗng lan rộng. Bản thân xét nghiệm không đổi. Điều gì xảy ra?', [['Khả năng người dương tính có bệnh thật', 'up'], ['Tỉ lệ báo nhầm trong nhóm người khoẻ', 'same']], 'Có nhiều người bệnh hơn nên trong đám dương tính có nhiều ca thật hơn. Báo nhầm trên người khoẻ là đặc điểm của xét nghiệm.'),
+    mcq('"80% triệu phú dậy sớm, vậy dậy sớm thì 80% khả năng thành triệu phú." Sai ở đâu?', 'Lật ngược điều kiện', ['Quên cộng phần trùng nhau', 'Hỏi quá ít triệu phú', 'Coi hai việc xung khắc là độc lập'], 'P(dậy sớm | triệu phú) khác P(triệu phú | dậy sớm). Người dậy sớm rất đông và hầu hết không phải triệu phú.'),
+    multi('Cặp nào có thể coi là độc lập?', ['Kết quả hai lần tung một đồng xu', 'Tháng sinh của hai người lạ'], ['Hai khoản vay nhà trong cùng một thị trấn', 'Giá cổ phiếu của hai hãng bay'], 'Hai khoản vay cùng chịu giá nhà địa phương, hai hãng bay cùng chịu giá dầu.'),
+    mcq('A và B xung khắc, P(A) = 0,3 và P(B) = 0,4. P(A | B) bằng bao nhiêu?', '0', ['0,3', '0,12', '0,75'], 'B đã xảy ra thì A không thể xảy ra. Vì 0 khác 0,3 nên chúng không độc lập.'),
+    num('Trong hộp thư, 40% là thư rác. Chữ "miễn phí" có trong 50% thư rác và 5% thư thường. Một thư có chữ "miễn phí" là thư rác với xác suất bao nhiêu %? (làm tròn 1 chữ số)', 100 * screen(100, 0.4, 0.5, 0.05).post, '%', 'Trong 100 thư: 20 thư rác có chữ đó, 60 × 5% = 3 thư thường có. 20 ÷ 23.', 0.1),
+  ],
+  study: { title: 'Bộ lọc giao dịch gian lận', story: 'Một ngân hàng xử lý 100.000 giao dịch mỗi ngày, 0,2% là gian lận. Bộ lọc chặn được 95% giao dịch gian lận, nhưng cũng chặn nhầm 1% giao dịch bình thường. (Số liệu giả định.)', steps: [
+    num('Mỗi ngày có bao nhiêu giao dịch gian lận?', 100000 * 0.002, 'giao dịch', '100.000 × 0,002.'),
+    num('Bộ lọc chặn đúng bao nhiêu giao dịch gian lận mỗi ngày?', 200 * 0.95, 'giao dịch', '200 × 0,95.'),
+    num('Bộ lọc chặn nhầm bao nhiêu giao dịch bình thường mỗi ngày?', 99800 * 0.01, 'giao dịch', '99.800 giao dịch bình thường × 0,01.', 2),
+    num('Trong số giao dịch bị chặn, bao nhiêu % thật sự gian lận? (làm tròn 1 chữ số)', 100 * screen(100000, 0.002, 0.95, 0.01).post, '%', '190 ÷ (190 + 998).', 0.1),
+    mcq('Ngân hàng muốn khách bớt bực vì bị chặn nhầm. Cách nào giúp nhiều nhất?', 'Giảm tỉ lệ chặn nhầm từ 1% xuống 0,2%', ['Tăng tỉ lệ bắt đúng từ 95% lên 100%', 'Xử lý thêm nhiều giao dịch mỗi ngày', 'Chặn thêm mọi giao dịch trên $100'], 'Hầu hết giao dịch bị chặn đến từ nhóm bình thường rất đông. Bắt đúng 100% chỉ thêm 10 ca, còn chặn nhầm giảm được khoảng 800 ca.'),
+  ] },
+  terms: [
+    ['Xác suất có điều kiện', 'Conditional probability', 'Xác suất của A, tính trong nhóm mà B đã xảy ra.'],
+    ['Độc lập', 'Independent', 'Biết việc này không làm đổi xác suất của việc kia.'],
+    ['Xác suất toàn phần', 'Law of total probability', 'Cộng xác suất qua mọi nhánh dẫn tới cùng kết quả.'],
+    ['Định lý Bayes', "Bayes' theorem", 'Cách đổi từ P(bằng chứng | giả thuyết) sang P(giả thuyết | bằng chứng).'],
+    ['Tỉ lệ nền', 'Base rate', 'Mức phổ biến của điều đó trước khi có bằng chứng.'],
+    ['Báo nhầm', 'False positive', 'Kết quả nói có trong khi thực tế là không.'],
+  ],
+});

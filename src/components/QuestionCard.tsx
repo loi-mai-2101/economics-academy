@@ -6,7 +6,7 @@ import { blank, draftOf, inputOf, saveDrafts, useResume, type Draft } from '../e
 import { Rich } from './Rich';
 
 const DIRS: [Dir, string][] = [['up', '▲ Tăng'], ['same', '= Không đổi'], ['down', '▼ Giảm']];
-const fmtNum = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 3 });
+const fmtNum = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: Math.abs(n) < 1 ? 5 : 3 });
 
 export function answerText(q: Question): string {
   switch (q.kind) {
@@ -44,7 +44,7 @@ export function QuestionCard({ q, n, slot, exam }: { q: Question; n: number; slo
           const right = q.kind === 'mcq' ? o === q.right : q.right.includes(o), on = sel.includes(o);
           const cls = !locked ? (on ? ' on' : '') : right ? ' right' : on ? ' wrong' : ' dim';
           return <button key={o} type="button" className={`opt${cls}`} aria-pressed={on} disabled={locked} onClick={() => pick(o)}>
-            <span className="mark" aria-hidden>{locked && right ? '✓' : locked && on ? '✕' : on ? '●' : ''}</span>{o}{locked && (right || on) && <span className="sr-only">{right ? ' (đúng)' : ' (sai)'}</span>}</button>;
+            <span className="mark" aria-hidden>{locked && right ? '✓' : locked && on ? '✕' : on ? '●' : ''}</span><span><Rich text={o} /></span>{locked && (right || on) && <span className="sr-only">{right ? ' (đúng)' : ' (sai)'}</span>}</button>;
         })}</div>
       )}
       {q.kind === 'num' && (
@@ -54,12 +54,12 @@ export function QuestionCard({ q, n, slot, exam }: { q: Question; n: number; slo
         </form>
       )}
       {q.kind === 'dir' && <div className="dirs">{q.rows.map(([k, want], i) => (
-        <div key={k} className="dir" role="group" aria-label={k}><span>{k}</span><div>{DIRS.map(([v, name]) => (
+        <div key={k} className="dir" role="group" aria-label={k}><span><Rich text={k} /></span><div>{DIRS.map(([v, name]) => (
           <button key={v} type="button" disabled={locked} aria-pressed={dirs[i] === v} className={locked ? (v === want ? 'right' : dirs[i] === v ? 'wrong' : 'dim') : dirs[i] === v ? 'on' : ''} onClick={() => setDir(i, v)}>{name}</button>))}</div></div>))}</div>}
       {!exam && !locked && q.kind !== 'mcq' && <button type="button" className="btn primary" disabled={!ready} onClick={() => submit(q.kind === 'multi' ? sel : q.kind === 'num' ? text : dirs)}>Kiểm tra</button>}
       <div aria-live="polite">{locked && (
         <div className={`why ${result ? 'ok' : 'bad'}`}>
-          <b>{result ? '✓ Đúng' : '✕ Chưa đúng'}</b>{!result && q.kind === 'num' && <> · Đáp số: <b>{answerText(q)}</b></>}
+          <b>{result ? '✓ Đúng' : '✕ Chưa đúng'}</b>{!result && q.kind === 'num' && <> · Đáp số: <b><Rich text={answerText(q)} /></b></>}
           <p><Rich text={q.why} /></p>
           <button type="button" className="link" onClick={retry}>Làm lại</button>
         </div>)}</div>

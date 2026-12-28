@@ -1,0 +1,80 @@
+import { bars, defineModule, dir, ex, f, lab, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { chain, pctChange, round, undo } from './model';
+
+export default defineModule({
+  id: 3, title: 'Phần trăm', refs: 'Warwick Refresher 1.1: phần trăm · OpenLearn Succeed with maths 1: tuần 5, 6',
+  goal: 'Tính tăng, giảm, đi ngược phần trăm mà không bị các con số quảng cáo đánh lừa.',
+  lessons: [
+    { title: 'Phần trăm là phần trên một trăm', idea: '35% nghĩa là cứ 100 thì lấy 35, tức nhân với 0,35.', blocks: [
+      pic('grid35'),
+      p('Vì "phần trăm" là "chia cho 100", nên 35% = 35 ÷ 100 = 0,35. Muốn lấy 35% của một số thì nhân số đó với 0,35.'),
+      steps('8% thuế trên hoá đơn $250', '8% = 8 ÷ 100 = 0,08.', '250 × 0,08 = **$20** tiền thuế.'),
+      p('Nhẩm nhanh: 10% là dời dấu phẩy sang trái một chỗ, nên 10% của 250 là 25. Từ đó 5% là một nửa: 12,5. 20% là gấp đôi: 50.'),
+      warn('8% là 0,08, không phải 0,8. Nhầm chỗ này là sai 10 lần.'),
+    ] },
+    { title: 'Tăng, giảm bao nhiêu phần trăm?', idea: 'Lấy phần thay đổi chia cho số lúc đầu.', blocks: [
+      p('Tiền thuê nhà từ $800 lên $920. Tăng $120. 120 là nhiều hay ít thì phải so với 800, số tiền lúc đầu: 120 ÷ 800 = 0,15 = **15%**.'),
+      f('Phần trăm thay đổi = (mới − cũ) ÷ cũ × 100'),
+      steps('Giá xăng từ $4,00 xuống $3,40', 'Thay đổi: 3,40 − 4,00 = −0,60.', 'Chia cho giá cũ: −0,60 ÷ 4,00 = −0,15.', 'Giá xăng **giảm 15%**. Dấu trừ nghĩa là giảm.'),
+      warn('Luôn chia cho số **cũ**. Từ 50 lên 100 là tăng 100%. Từ 100 về 50 chỉ là giảm 50%, vì lần này số cũ là 100.'),
+    ] },
+    { title: 'Tăng là nhân với một số lớn hơn 1', idea: 'Tăng 15% là giữ 100% rồi thêm 15%, tức nhân với 1,15.', blocks: [
+      p('Lương $2.000 tăng 15%. Cách dài: tính 15% của 2.000 là 300, rồi cộng thành 2.300. Cách ngắn: 2.000 × 1,15 = **$2.300**.'),
+      table(['Chuyện xảy ra', 'Thành mấy % số cũ', 'Nhân với'], ['Tăng 15%', '115%', '1,15'], ['Tăng 3%', '103%', '1,03'], ['Giảm 20%', '80%', '0,80'], ['Giảm 5%', '95%', '0,95'], ['Tăng 100%', '200%', '2']),
+      p('Con số để nhân, như 1,15 hay 0,80, gọi là **hệ số nhân**. Cách ngắn đáng tập, vì nhiều lần thay đổi thì chỉ việc nhân tiếp. Cả môn kinh tế dùng cách này.'),
+      ex('Áo $60 giảm 25%: 60 × 0,75 = **$45**.'),
+    ] },
+    { title: 'Nhiều lần thay đổi', idea: 'Tăng 20% rồi giảm 20% không về chỗ cũ.', blocks: [
+      pic('updown'),
+      p('Có $100, tăng 20% thành 120. Giảm 20% là giảm 20% **của 120**, tức mất 24, còn 96. Lần sau tính trên số tiền đã to lên, nên mất nhiều hơn phần vừa được.'),
+      steps('Giá tăng 10% rồi tăng tiếp 10%', 'Lần một: nhân 1,10.', 'Lần hai: nhân 1,10 nữa.', '1,10 × 1,10 = 1,21, tức tăng tất cả **21%**, không phải 20%.', '1% dư ra là 10% của phần vừa tăng thêm.'),
+      lab('pctchain'),
+      warn('Đừng cộng các phần trăm nối tiếp nhau. Hãy nhân các hệ số nhân với nhau.'),
+    ] },
+    { title: 'Đi ngược về giá gốc', idea: 'Muốn gỡ một lần tăng 25% thì chia cho 1,25, không phải trừ 25%.', blocks: [
+      p('Sau khi giảm 20%, đôi giày còn $72. Giá gốc là bao nhiêu? Giá gốc đã bị **nhân** với 0,80 để thành 72. Gỡ phép nhân bằng phép chia: 72 ÷ 0,80 = **$90**.'),
+      f('Số ban đầu = số sau khi đổi ÷ hệ số nhân'),
+      steps('Hoá đơn $54 đã gồm 8% thuế. Giá trước thuế?', 'Tăng 8% là nhân 1,08.', 'Gỡ ra: 54 ÷ 1,08 = **$50**.', 'Kiểm lại: 50 × 1,08 = 54. Đúng.'),
+      warn('Lấy 72 rồi cộng thêm 20% thì ra $86,40, sai. 20% lúc giảm giá là 20% của giá gốc, không phải 20% của 72.'),
+    ] },
+    { title: 'Phần trăm hay điểm phần trăm?', idea: 'Lãi từ 4% lên 5% là tăng 1 điểm phần trăm, nhưng tăng 25% so với trước.', blocks: [
+      p('Hiệu của hai con số phần trăm gọi là **điểm phần trăm**: 5% − 4% = 1 điểm. Còn nếu so với lúc đầu thì 1 ÷ 4 = 0,25: tiền lãi bạn phải trả tăng 25%.'),
+      bars('Tiền lãi một năm trên khoản vay $100.000', '$', [['Lãi suất 4%', 4000], ['Lãi suất 5%', 5000]]),
+      p('Hai câu "tăng 1 điểm phần trăm" và "tăng 25%" cùng đúng. Người muốn trấn an bạn sẽ nói câu đầu. Người muốn bạn lo sẽ nói câu sau.'),
+      p('Gặp phần trăm nào cũng hãy hỏi: **phần trăm của cái gì?** Một thuốc làm nguy cơ bệnh "giảm một nửa" có thể chỉ là từ 2% xuống 1%.'),
+    ] },
+  ],
+  quiz: [
+    num('6% của $350 là bao nhiêu?', 350 * 0.06, '$', '350 × 0,06 = 21. Nhân với 0,6 sẽ ra 210, sai 10 lần.'),
+    num('Lương từ $2.500 lên $2.700. Tăng bao nhiêu phần trăm?', pctChange(2500, 2700), '%', '200 ÷ 2.500 = 0,08.'),
+    num('Giá từ $80 xuống $68. Giảm bao nhiêu phần trăm? (ghi số dương)', -pctChange(80, 68), '%', '12 ÷ 80 = 0,15. Phải chia cho giá cũ là 80.'),
+    num('Tiền thuê $1.200 tăng 4%. Tiền thuê mới?', chain(1200, 4), '$', '1.200 × 1,04.'),
+    num('Tủ lạnh $650 giảm 30%. Giá sau khi giảm?', chain(650, -30), '$', 'Còn 70%: 650 × 0,70.'),
+    mcq('Muốn tăng một số thêm 7%, nhân nó với bao nhiêu?', '1,07', ['0,07', '1,7', '7'], 'Giữ 100% và thêm 7%: 107% = 1,07. Nhân 0,07 thì chỉ được phần tăng thêm. Nhân 1,7 là tăng 70%.'),
+    num('Cổ phiếu $100 tăng 50% rồi giảm 40%. Giờ còn bao nhiêu?', chain(100, 50, -40), '$', '100 × 1,5 × 0,6 = 90. Cộng 50 − 40 rồi đoán 110 là sai.'),
+    num('Giá tăng 20% năm nay, 5% năm sau. Cả hai năm tăng bao nhiêu phần trăm?', chain(100, 20, 5) - 100, '%', '1,20 × 1,05 = 1,26.'),
+    mcq('Một món tăng giá 20% rồi giảm giá 20%. So với lúc đầu?', 'Rẻ hơn 4%', ['Đúng bằng giá lúc đầu', 'Đắt hơn 4%', 'Rẻ hơn 20%'], '1,2 × 0,8 = 0,96. Lần giảm tính trên giá đã cao lên nên bớt nhiều hơn phần đã thêm.'),
+    num('Sau khi giảm 25%, áo khoác còn $90. Giá gốc?', undo(90, -25), '$', '90 ÷ 0,75 = 120. Cộng thêm 25% của 90 chỉ ra 112,50.'),
+    num('Hoá đơn $132 đã gồm 10% thuế. Giá trước thuế?', undo(132, 10), '$', '132 ÷ 1,10. Trừ đi 10% của 132 ra 118,80, đó là lỗi hay gặp.'),
+    num('Thất nghiệp từ 5% lên 7%. Tăng bao nhiêu điểm phần trăm?', 7 - 5, 'điểm', 'Lấy hiệu hai con số phần trăm.'),
+    num('Thất nghiệp từ 5% lên 7% số người lao động. Tỉ lệ này tăng bao nhiêu phần trăm so với trước?', pctChange(5, 7), '%', '2 ÷ 5 = 0,4. Hai điểm phần trăm, nhưng tăng 40% so với mức cũ.'),
+    mcq('Cửa hàng ghi "giảm 30%, tại quầy giảm thêm 20% trên giá đã giảm". Bạn trả bao nhiêu phần trăm giá gốc?', '56%', ['50%', '44%', '60%'], '0,70 × 0,80 = 0,56. Cộng 30 + 20 rồi trả 50% là lỗi cộng phần trăm. 44% là phần được giảm.'),
+    num('Trong 240 khách có 18 người trả hàng. Tỉ lệ trả hàng là bao nhiêu phần trăm?', (18 / 240) * 100, '%', '18 ÷ 240 = 0,075.'),
+    dir('Lương của Ben tăng 3%, trong khi mọi thứ anh mua đắt lên 5%. Điều gì xảy ra?', [['Số đô trong phong bì lương', 'up'], ['Lượng hàng lương mua được', 'down']], 'Số tiền nhân 1,03 nhưng giá nhân 1,05. 1,03 ÷ 1,05 ≈ 0,98: mua được ít hơn khoảng 2%.'),
+    multi('Câu nào đúng?', ['Giảm 50% rồi phải tăng 100% mới về chỗ cũ', 'Tăng 100% nghĩa là gấp đôi'], ['Tăng 200% nghĩa là gấp đôi', 'Giảm 10% rồi tăng 10% thì về chỗ cũ'], 'Từ 100 xuống 50, muốn lại 100 phải gấp đôi. Tăng 200% là gấp ba. Giảm 10 rồi tăng 10 còn 99.'),
+  ],
+  study: { title: 'Mua xe ngày giảm giá', story: 'Ben xem một chiếc xe niêm yết $12.000. Cửa hàng giảm 15%. Sau đó cộng thuế bán hàng 6% trên giá đã giảm. Mỗi năm xe mất 20% giá trị. Các con số là giả định.', steps: [
+    num('Giá sau khi giảm 15%?', chain(12000, -15), '$', '12.000 × 0,85.'),
+    num('Ben trả tất cả bao nhiêu sau thuế?', chain(12000, -15, 6), '$', '10.200 × 1,06.'),
+    num('So với giá niêm yết, tổng Ben trả thấp hơn bao nhiêu phần trăm?', round(-pctChange(12000, chain(12000, -15, 6)), 1), '%', '0,85 × 1,06 = 0,901, tức giảm 9,9%. Không phải 15 − 6 = 9.', 0.06),
+    num('Coi chiếc xe đáng $10.200 lúc mua. Sau 2 năm nó còn đáng bao nhiêu?', chain(10200, -20, -20), '$', '10.200 × 0,8 × 0,8. Mất 36%, không phải 40%.'),
+    num('Một người khác bán chiếc xe 1 năm tuổi giá $9.600, cũng mất 20% trong năm đó. Lúc mới mua nó đáng bao nhiêu?', undo(9600, -20), '$', '9.600 ÷ 0,80.'),
+  ] },
+  terms: [
+    ['Phần trăm', 'Percentage', 'Số phần trên mỗi 100.'],
+    ['Phần trăm thay đổi', 'Percentage change', 'Phần thay đổi chia cho số cũ.'],
+    ['Hệ số nhân', 'Multiplier', 'Số để nhân: tăng 15% là 1,15, giảm 20% là 0,80.'],
+    ['Phần trăm ngược', 'Reverse percentage', 'Tìm số ban đầu bằng cách chia cho hệ số.'],
+    ['Điểm phần trăm', 'Percentage point', 'Hiệu của hai con số phần trăm.'],
+  ],
+});

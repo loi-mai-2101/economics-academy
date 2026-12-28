@@ -1,0 +1,76 @@
+import { defineModule, lab, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { solveLine } from './model';
+
+export default defineModule({
+  id: 5, title: 'Giải phương trình bậc nhất', refs: 'Warwick Refresher 1.2: giải phương trình · OpenLearn Succeed with maths 2: làm và gỡ, chuyển công thức',
+  goal: 'Tìm ra số chưa biết, và chuyển một công thức để hỏi điều ngược lại.',
+  lessons: [
+    { title: 'Phương trình là cái cân', idea: 'Làm gì với bên này thì làm y hệt với bên kia, cân vẫn thăng bằng.', blocks: [
+      p('Ba hộp bánh như nhau và 4 cái bánh lẻ, cộng lại là 19 cái. Mỗi hộp có mấy cái? Gọi số bánh trong hộp là x, ta có **3x + 4 = 19**.'),
+      p('Dấu = nói hai bên **bằng nhau**, như hai đĩa cân. **Giải phương trình** là tìm con số x làm cho cân thăng bằng thật. Con số đó gọi là **nghiệm**.'),
+      lab('scale'),
+      p('Bớt 4 ở mỗi bên: 3x = 15. Chia mỗi bên cho 3: x = 5. Mỗi hộp có 5 cái.'),
+    ] },
+    { title: 'Gỡ từng lớp, từ ngoài vào', idea: 'x bị nhân rồi mới bị cộng, nên gỡ phép cộng trước, gỡ phép nhân sau.', blocks: [
+      p('Như mang tất rồi mới mang giày: lúc cởi thì cởi giày trước. Trong 5x − 8, x được nhân 5 trước rồi mới bớt 8. Gỡ thì làm ngược lại.'),
+      steps('Giải 5x − 8 = 27', 'Gỡ −8 bằng cách cộng 8 vào hai bên: 5x = 35.', 'Gỡ × 5 bằng cách chia hai bên cho 5: x = 7.', 'Thử lại: 5 × 7 − 8 = 35 − 8 = 27. **Đúng.**'),
+      steps('Giải 20 − 3x = 8', 'Bớt 20 ở hai bên: −3x = −12.', 'Chia hai bên cho −3: x = 4.', 'Thử lại: 20 − 12 = 8. **Đúng.**'),
+      p('Thử lại chỉ tốn vài giây, và cho bạn biết chắc mình đúng mà không cần ai chấm.'),
+      warn('Người ta hay nói "chuyển vế đổi dấu". Thật ra không có gì bay sang bên kia: bạn đang cộng hoặc trừ cùng một thứ ở **cả hai** bên.'),
+    ] },
+    { title: 'x nằm ở cả hai bên', idea: 'Bớt cùng một số x ở hai bên, để x chỉ còn ở một phía.', blocks: [
+      p('Gói điện thoại A: $10 mỗi tháng và $2 mỗi GB. Gói B: $25 và $1 mỗi GB. Dùng bao nhiêu GB thì hai gói tốn bằng nhau? Gọi số GB là x: 10 + 2x = 25 + x.'),
+      steps('Giải 10 + 2x = 25 + x', 'Bớt x ở hai bên: 10 + x = 25.', 'Bớt 10 ở hai bên: **x = 15**.', 'Thử lại: A là 10 + 30 = 40. B là 25 + 15 = 40. Bằng nhau.'),
+      p('Có ngoặc thì mở ngoặc trước, rồi gom cho gọn.'),
+      steps('Giải 4(x − 1) = 2x + 10', 'Mở ngoặc: 4x − 4 = 2x + 10.', 'Bớt 2x ở hai bên: 2x − 4 = 10.', 'Cộng 4: 2x = 14. Chia 2: **x = 7**.', 'Thử lại: 4 × 6 = 24 và 14 + 10 = 24. Đúng.'),
+      warn('Nếu x biến mất cả hai bên thì nhìn phần còn lại. 3 = 5 là vô lý: **không có** nghiệm. 5 = 5 luôn đúng: x là số **nào cũng được**.'),
+    ] },
+    { title: 'Phương trình có phân số', idea: 'Nhân cả hai bên với mẫu số, phân số sẽ biến mất.', blocks: [
+      p('Một nhóm 6 người chia đều hoá đơn, mỗi người trả $14. Hoá đơn là bao nhiêu? `\\frac{x}{6} = 14`. Nhân hai bên với 6: x = 84.'),
+      steps('Giải `\\frac{x}{2} + \\frac{x}{3} = 10`', 'Số chia hết cho cả 2 và 3 là 6. Nhân **từng** hạng tử với 6.', '`6 \\times \\frac{x}{2} = 3x`, `6 \\times \\frac{x}{3} = 2x`, và 6 × 10 = 60.', 'Còn 3x + 2x = 60, tức 5x = 60.', '**x = 12**. Thử lại: 6 + 4 = 10. Đúng.'),
+      p('x nằm dưới mẫu cũng làm vậy: nhân hai bên với x.'),
+      steps('Giải `\\frac{120}{x} = 8`', 'Nhân hai bên với x: 120 = 8x.', 'Chia hai bên cho 8: **x = 15**.'),
+      warn('Không bao giờ được chia cho 0. Nếu tìm ra nghiệm làm mẫu số bằng 0 thì phải bỏ nghiệm đó.'),
+    ] },
+    { title: 'Chuyển công thức', idea: 'Công thức có nhiều chữ cũng gỡ y như vậy, chỉ khác là kết quả vẫn còn chữ.', blocks: [
+      p('Rạp phim biết: giá vé P thì bán được Q = 100 − 5P vé. Chủ rạp lại hỏi: muốn bán Q vé thì đặt giá bao nhiêu? Cần đưa P về một mình một bên.'),
+      steps('Từ Q = 100 − 5P, tìm P', 'Cộng 5P vào hai bên: Q + 5P = 100.', 'Bớt Q ở hai bên: 5P = 100 − Q.', 'Chia **cả vế** cho 5: `P = \\frac{100 - Q}{5} = 20 - \\frac{Q}{5}`.', 'Thử với Q = 60: P = 20 − 12 = 8. Kiểm: 100 − 5 × 8 = 60. Đúng.'),
+      table(['Công thức gốc', 'Hỏi ngược', 'Kết quả'], ['Quãng đường = tốc độ × thời gian', 'Đi mất bao lâu?', 'thời gian = quãng đường ÷ tốc độ'], ['Lãi = (giá bán − giá vốn) × số lượng', 'Cần bán giá nào?', 'giá bán = lãi ÷ số lượng + giá vốn'], ['y = 3x + 6', 'x tính từ y thế nào?', '`x = \\frac{y}{3} - 2`']),
+      warn('Chia thì chia **mọi** hạng tử. (100 − Q) ÷ 5 là 20 − Q/5, không phải 20 − Q.'),
+    ] },
+  ],
+  quiz: [
+    num('Giải x + 9 = 23.', solveLine(1, 9, 0, 23), '', 'Bớt 9 ở hai bên.'),
+    num('Giải 6x = 42.', solveLine(6, 0, 0, 42), '', 'Chia hai bên cho 6. Trừ 6 sẽ ra 36, nhưng 6x là nhân nên phải gỡ bằng chia.'),
+    num('Giải 4x + 7 = 31.', solveLine(4, 7, 0, 31), '', 'Bớt 7: 4x = 24. Chia 4.'),
+    num('Giải 15 − 2x = 1.', solveLine(-2, 15, 0, 1), '', 'Bớt 15: −2x = −14. Chia −2 được 7.'),
+    num('Giải 3x + 20 = 5.', solveLine(3, 20, 0, 5), '', '3x = −15, nên x = −5. Nghiệm âm là chuyện bình thường.'),
+    num('Giải 7x − 4 = 3x + 12.', solveLine(7, -4, 3, 12), '', 'Bớt 3x: 4x − 4 = 12. Cộng 4: 4x = 16.'),
+    num('Giải 5(x + 2) = 45.', solveLine(5, 10, 0, 45), '', '5x + 10 = 45, hoặc chia 5 ngay: x + 2 = 9.'),
+    num('Giải 2(x − 3) = 5x − 21.', solveLine(2, -6, 5, -21), '', '2x − 6 = 5x − 21. Bớt 2x, cộng 21: 15 = 3x.'),
+    num('Giải `\\frac{x}{4} - 3 = 2`.', 20, '', 'Cộng 3: x/4 = 5. Nhân 4.'),
+    num('Giải `\\frac{x}{2} - \\frac{x}{5} = 6`.', 6 / (1 / 2 - 1 / 5), '', 'Nhân mọi thứ với 10: 5x − 2x = 60, nên x = 20. Nhớ nhân cả số 6 bên phải.'),
+    num('Giải `\\frac{90}{x} = 6`.', 90 / 6, '', 'Nhân hai bên với x: 90 = 6x.'),
+    mcq('Muốn giải 3x + 12 = 30 thì nên làm bước nào trước?', 'Bớt 12 ở cả hai bên', ['Bớt 12 ở bên trái thôi', 'Bớt 3 ở cả hai bên', 'Cộng 12 vào bên phải'], 'Làm một bên thì cân lệch. Số 3 đang nhân với x nên phải gỡ bằng chia, và để sau. Bớt 3 ở hai bên chỉ ra 3x + 9 = 27, chưa gỡ được gì.'),
+    mcq('Từ Q = 80 − 4P, viết P theo Q.', '`P = 20 - \\frac{Q}{4}`', ['`P = 80 - \\frac{Q}{4}`', '`P = 20 - Q`', '`P = 20 + \\frac{Q}{4}`'], '4P = 80 − Q, rồi chia cả 80 lẫn Q cho 4. Quên chia một trong hai là lỗi hay gặp.'),
+    num('Lương sau thuế = 0,8 × lương trước thuế. Muốn nhận về $2.400 thì lương trước thuế phải là bao nhiêu?', 2400 / 0.8, '$', 'Gỡ phép nhân: 2.400 ÷ 0,8. Nhân thêm 1,2 sẽ ra 2.880, thiếu.'),
+    mcq('Phương trình 2x + 5 = 2x + 9 có mấy nghiệm?', 'Không có nghiệm nào', ['Một nghiệm là x = 4', 'Một nghiệm là x = 0', 'Mọi số đều là nghiệm'], 'Bớt 2x ở hai bên còn 5 = 9, vô lý. Không số x nào làm nó đúng.'),
+    num('Phòng gym A lấy $30 mỗi tháng và $4 mỗi buổi. Phòng gym B lấy $6 mỗi tháng và $7 mỗi buổi. Tập bao nhiêu buổi thì hai nơi tốn như nhau?', solveLine(4, 30, 7, 6), 'buổi', '30 + 4x = 6 + 7x → 24 = 3x.'),
+    multi('Phương trình nào có nghiệm x = 3?', ['2x + 1 = 7', '10 − x = 2x + 1'], ['x + 3 = 0', '3x = 6'], 'Thay 3 vào: 7 = 7, và 7 = 7. Còn 3 + 3 = 6 chứ không phải 0, và 3 × 3 = 9 chứ không phải 6.'),
+  ],
+  study: { title: 'Anna mở lớp vẽ', story: 'Anna thuê phòng $240 một buổi, màu và giấy hết $8 mỗi học viên. Cô thu học phí $20 mỗi người. Gọi n là số học viên.', steps: [
+    mcq('Phương trình nào cho biết khi nào Anna hoà vốn (thu bằng chi)?', '20n = 240 + 8n', ['20n = 240 + 8', '20 = 240 + 8n', '20n + 8n = 240'], 'Thu 20n. Chi gồm tiền phòng cố định và 8 cho mỗi người. Hai bên bằng nhau.'),
+    num('Cần bao nhiêu học viên để hoà vốn?', solveLine(20, 0, 8, 240), 'người', 'Bớt 8n ở hai bên: 12n = 240.'),
+    num('Anna muốn lãi $180 mỗi buổi. Cần bao nhiêu học viên?', (240 + 180) / 12, 'người', '12n − 240 = 180 → 12n = 420.'),
+    num('Phòng chỉ chứa 24 người. Muốn lãi $180 với đúng 24 người thì học phí phải là bao nhiêu? (2 chữ số lẻ)', (180 + 240 + 8 * 24) / 24, '$', '24p = 180 + 240 + 192 = 612 → p = 25,50.'),
+    mcq('Với 24 người, lãi L = 24p − 432. Viết học phí p theo L.', '`p = \\frac{L}{24} + 18`', ['`p = \\frac{L}{24} + 432`', '`p = 24L + 18`', '`p = \\frac{L}{24} - 18`'], 'Cộng 432 rồi chia cả vế cho 24: 432 ÷ 24 = 18. Đó là học phí để vừa hoà vốn khi đủ 24 người.'),
+  ] },
+  terms: [
+    ['Phương trình', 'Equation', 'Hai biểu thức nối nhau bằng dấu =.'],
+    ['Nghiệm', 'Solution', 'Con số làm cho phương trình đúng.'],
+    ['Vế', 'Side of an equation', 'Phần bên trái hoặc bên phải dấu =.'],
+    ['Phương trình bậc nhất', 'Linear equation', 'Chữ chỉ có mũ 1: không có x², không nằm dưới mẫu.'],
+    ['Chuyển công thức', 'Rearrange a formula', 'Biến đổi để chữ cần tìm đứng một mình.'],
+    ['Hoà vốn', 'Break even', 'Tiền thu vừa bằng tiền chi.'],
+  ],
+});

@@ -1,0 +1,73 @@
+import { defineModule, dir, ex, flow, lab, list, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+
+export default defineModule({
+  id: 5, title: 'Đọc một bảng hồi quy', refs: 'LSE EC1C1 (2026/27): diễn giải kết quả, sai số chuẩn, kiểm định · Mastering ’Metrics: chương 2 · Huntington-Klein, The Effect: chương 13',
+  goal: 'Mở một bài báo kinh tế, nhìn bảng kết quả và nói được nó đang nói gì.',
+  lessons: [
+    { title: 'Giải phẫu một cột', idea: 'Mỗi cột là một hồi quy. Mỗi ô có hai số: hệ số, và ngay dưới là sai số chuẩn.', blocks: [
+      p('Máy tính nhả ra hàng chục con số cho mỗi hồi quy. Bài báo chỉ giữ lại vài số quan trọng, xếp theo một kiểu gần như giống nhau ở mọi tạp chí.'),
+      pic('anatomy'),
+      steps('Đọc theo thứ tự từ 1 tới 6', 'Kết quả là **lương giờ, tính bằng $**. Mọi hệ số bên dưới đều có đơn vị "$ trên một đơn vị X".', 'So hai người hơn nhau **1 năm học**: lương cao hơn trung bình $1,36.', 'SE là 0,17, vậy khoảng 95% là 1,36 ± 0,33, tức từ $1,03 tới $1,69.', 'Hai người đó có **cùng kinh nghiệm** (chương 6 nói rõ "giữ cố định" là gì).', 'Có 400 người, và đường đoán được 42% dao động của lương.'),
+      warn('Số trong ngoặc thường là SE, nhưng có bài ghi t hoặc P-value. Luôn đọc dòng chú thích dưới bảng trước.'),
+    ] },
+    { title: 'Đọc ngang: hệ số đổi ra sao', idea: 'Các cột kể một câu chuyện: thêm biến vào thì con số ta quan tâm có đứng vững không?', blocks: [
+      p('Đây là bảng đầy đủ từ 400 nhân viên giả định của Anna. Kết quả: lương giờ ($). Trong ngoặc là sai số chuẩn, loại vững (chương 10).'),
+      table(['', '(1)', '(2)', '(3)', '(4)'],
+        ['**Số năm học**', '1,73∗∗∗ (0,17)', '1,66∗∗∗ (0,16)', '1,36∗∗∗ (0,17)', '1,24∗∗∗ (0,16)'],
+        ['Kinh nghiệm (năm)', '', '0,28∗∗∗ (0,03)', '0,28∗∗∗ (0,03)', '0,27∗∗∗ (0,03)'],
+        ['Điểm thi (thang 100)', '', '', '0,14∗∗∗ (0,03)', '0,15∗∗∗ (0,02)'],
+        ['Nữ', '', '', '', '−2,54∗∗∗ (0,50)'],
+        ['Thành phố lớn', '', '', '', '2,50∗∗∗ (0,57)'],
+        ['Hằng số', '−2,04 (2,32)', '−5,40∗∗ (2,11)', '−9,57∗∗∗ (2,16)', '−7,91∗∗∗ (2,06)'],
+        ['R²', '0,23', '0,37', '0,42', '0,48'], ['Số quan sát', '400', '400', '400', '400']),
+      p('Nhìn dòng đầu: 1,73 → 1,66 → 1,36 → 1,24. Thêm kinh nghiệm hầu như không đổi gì. Thêm **điểm thi** thì tụt hẳn: một phần của 1,73 thật ra là do người học lâu vốn thi giỏi.'),
+      p('Ô trống nghĩa là biến đó không có trong hồi quy của cột ấy. Hằng số thường bị bỏ qua khi đọc: "lương của người 0 năm học, 0 điểm" không có ai cả.'),
+    ] },
+    { title: 'Dấu sao', idea: 'Sao chỉ nói con số cách số 0 xa tới đâu. Sao không nói con số lớn hay quan trọng.', blocks: [
+      table(['Dấu', 'P-value', '|t| với mẫu lớn'], ['∗', 'dưới 10%', 'trên 1,64'], ['∗∗', 'dưới 5%', 'trên 1,96'], ['∗∗∗', 'dưới 1%', 'trên 2,58']),
+      lab('sig'),
+      p('Quy ước sao khác nhau tuỳ tạp chí, và có tạp chí đã bỏ hẳn. Đừng coi 5% là vách đá: P-value 4,9% và 5,1% nói gần như cùng một điều.'),
+      warn('Không có sao **không** có nghĩa là tác dụng bằng 0. Nhìn khoảng: từ −0,1 tới +0,1 là "gần như không có gì", còn từ −5 tới +9 là "chưa biết gì cả".'),
+    ] },
+    { title: 'Con số đó lớn hay nhỏ?', idea: 'Một hệ số chỉ có nghĩa khi đặt cạnh thứ bạn hiểu: mức trung bình, chi phí, hoặc độ lệch chuẩn.', blocks: [
+      p('$1,36 mỗi giờ là nhiều hay ít? Có ba cách đặt nó lên cân.'),
+      list('**So với trung bình**: lương trung bình trong mẫu là $21,63. Vậy 1,36 là khoảng 6,3%.', '**Đổi ra thứ đời thường**: làm 2.000 giờ một năm thì $1,36 thành $2.720 mỗi năm.', '**So với độ lệch chuẩn của Y**: hợp khi Y không có đơn vị quen thuộc, như điểm thi.'),
+      steps('West Point (chương 2): −0,18 độ lệch chuẩn là bao nhiêu điểm?', 'Ở bài thi cuối kỳ đó, độ lệch chuẩn là 9,2 điểm trên thang 100.', '0,18 × 9,2 ≈ **1,7 điểm**.', 'Với người đứng giữa lớp, tụt 0,18 độ lệch chuẩn nghĩa là: đang hơn 50% số bạn, giờ chỉ hơn khoảng 43% (nếu điểm có hình chuông).'),
+      ex('Một chương trình tăng điểm 0,02 độ lệch chuẩn, ba sao, tốn $5.000 mỗi học sinh. Có ý nghĩa thống kê, nhưng khó mà đáng tiền.'),
+    ] },
+    { title: 'Những gì bảng không nói', idea: 'Bảng cho biết con số và độ chắc. Vì sao con số có nghĩa nhân quả thì phải đọc phần chữ.', blocks: [
+      flow(['ask', 'Kết quả gì?', 'đơn vị gì'], ['search', 'Dòng nào là chính?', 'thường ở trên cùng'], ['scale', 'Lớn cỡ nào?', 'so với trung bình'], ['dice', 'Chắc cỡ nào?', 'khoảng 95%'], ['people', 'So ai với ai?', 'X từ đâu mà khác nhau']),
+      table(['Thấy trong bảng', 'Dễ tưởng nhầm', 'Thật ra'], ['Ba sao', 'Tác dụng mạnh', 'Khó do may rủi, có thể vẫn bé'], ['R² cao', 'Mô hình đúng', 'Đường khớp, có thể vẫn sai người so sánh'], ['Nhiều biến', 'Đã công bằng', 'Biến quan trọng nhất có thể vẫn thiếu'], ['Hệ số của biến phụ', 'Cũng là tác dụng', 'Thường chỉ để giữ cố định, đừng đọc nhân quả']),
+      p('Dòng cuối hay bị quên. Trong bảng của Anna, "thành phố lớn +2,50" không có nghĩa là chuyển nhà lên phố thì được thêm $2,50. Người ở phố có thể khác ở nhiều mặt mà bảng không có.'),
+    ] },
+  ],
+  quiz: [
+    num('Trong bảng: số giờ học thêm có hệ số 2,4 (0,6). t bằng bao nhiêu?', 2.4 / 0.6, '', '2,4 ÷ 0,6. Số trong ngoặc là SE.'),
+    num('Hệ số 2,4, SE 0,6, mẫu lớn. Cận dưới của khoảng 95% là bao nhiêu? (dùng 1,96, làm tròn 2 chữ số)', 2.4 - 1.96 * 0.6, '', '2,4 − 1,18 = 1,22.'),
+    mcq('Kết quả là tiền thuê nhà ($/tháng). Dòng "Có thang máy" ghi 85∗∗ (40). Đọc thế nào?', 'Căn có thang máy được thuê đắt hơn trung bình $85, khó do may rủi', ['Căn có thang máy được thuê đắt hơn 85%, có hai lớp kiểm định', 'Có 85 căn có thang máy trong mẫu, thiếu 40 căn', 'Lắp thang máy chắc chắn làm tiền thuê tăng đúng $85'], 'Hệ số có đơn vị của Y. Hai sao là P-value dưới 5%. Câu nhân quả thì cần thêm lý lẽ.'),
+    mcq('Hệ số của "số năm học" đi từ 1,73 xuống 1,36 khi thêm điểm thi vào hồi quy. Điều đó nói gì?', 'Một phần của 1,73 là do người học lâu vốn thi giỏi hơn', ['Hồi quy đầu tiên bị máy tính sai', 'Điểm thi làm cho số năm học của mọi người giảm đi', '1,36 là tác dụng nhân quả chính xác của việc học'], 'Khi so những người cùng điểm thi, khoảng cách hẹp lại. Còn biến nào thiếu nữa thì vẫn chưa biết.'),
+    num('Hệ số là 1,36 $ mỗi giờ, lương trung bình $21,63. Hệ số bằng bao nhiêu % mức trung bình? (làm tròn 1 chữ số)', (100 * 1.36) / 21.63, '%', '1,36 ÷ 21,63.', 0.05),
+    dir('Hệ số giữ nguyên nhưng SE giảm một nửa. Điều gì xảy ra?', [['t', 'up'], ['P-value', 'down'], ['Cỡ tác động', 'same']], 't gấp đôi. Tác động vẫn là hệ số đó, chỉ chắc hơn.'),
+    mcq('Nghiên cứu A: 0,3 (0,02). Nghiên cứu B: 5,0 (3,1). Cùng thang đo. Câu nào hợp lý?', 'A nhỏ nhưng chắc, B chưa cho biết nhiều', ['A quan trọng hơn B vì A có ba sao', 'B chứng minh là không có tác động', 'B lớn hơn A nên tác động thật của B chắc chắn lớn hơn'], 'B có khoảng từ −1,1 tới 11,1: có thể rất lớn, có thể bằng 0.'),
+    multi('Chỉ nhìn bảng hồi quy, ta biết chắc được điều nào?', ['Hệ số cách số 0 mấy sai số chuẩn', 'Có bao nhiêu quan sát được dùng'], ['X có gây ra Y hay không', 'Đã đủ biến cần giữ cố định hay chưa'], 'Hai điều sau phải lý luận từ cách dữ liệu được sinh ra.'),
+    num('Một chương trình tăng điểm 0,2 độ lệch chuẩn. Bài thi có độ lệch chuẩn 15 điểm. Tương đương bao nhiêu điểm?', 0.2 * 15, 'điểm', '0,2 × 15.'),
+    mcq('Bài báo có 30 hệ số, tác giả chỉ bàn đúng hệ số có hai sao. Bạn nên nghĩ gì?', '30 lần thử thì 1–2 lần có sao do may rủi là bình thường', ['Hệ số đó chắc chắn đúng vì có tới hai sao', '29 hệ số còn lại chắc chắn đều bằng 0', 'Bài báo sai vì hồi quy không được có quá 10 biến'], '30 × 5% = 1,5. Đây là chuyện thử nhiều giả thuyết ở môn Thống kê.'),
+    num('Khoảng 95% của một hệ số là từ 0,5 tới 2,5. Hệ số trong bảng là bao nhiêu?', 1.5, '', 'Ở giữa khoảng: (0,5 + 2,5) ÷ 2.'),
+    num('Khoảng 95% của một hệ số là từ 0,54 tới 2,50, tính bằng hệ số ± 1,96 × SE. SE là bao nhiêu?', (2.5 - 0.54) / 2 / 1.96, '', 'Nửa độ rộng là 0,98, chia 1,96.'),
+  ],
+  study: { title: 'Bảng của một bài báo giả định', story: 'Kết quả: số ngày nghỉ ốm mỗi năm (trung bình 6,0). Cột (1), chỉ có biến "làm từ xa": −1,8∗∗∗ (0,4). Cột (2), thêm tuổi, bệnh nền và loại công việc: −0,6∗ (0,35). Mẫu 1.200 nhân viên, không bốc thăm. (Số liệu giả định.)', steps: [
+    num('Theo cột (1), người làm từ xa nghỉ ốm ít hơn bao nhiêu % so với mức trung bình?', (100 * 1.8) / 6, '%', '1,8 ÷ 6,0.'),
+    num('t ở cột (2)? (ghi cả dấu, làm tròn 2 chữ số)', -0.6 / 0.35, '', '−0,6 ÷ 0,35. Vượt 1,64 nhưng chưa tới 1,96, nên một sao.'),
+    num('Bao nhiêu phần của con số −1,8 biến mất khi thêm ba biến? (tính bằng %, làm tròn số nguyên)', (100 * (1.8 - 0.6)) / 1.8, '%', '1,2 ÷ 1,8. Phần lớn chênh lệch ban đầu là do hai nhóm khác nhau sẵn.', 0.5),
+    num('Cận trên khoảng 95% ở cột (2)? (dùng 1,96, làm tròn 2 chữ số)', -0.6 + 1.96 * 0.35, '', '−0,6 + 0,69. Vừa chạm qua số 0.'),
+    mcq('Báo giật tít "Làm từ xa giảm 30% ngày nghỉ ốm". Góp ý nào đúng nhất?', 'Đó là số ở cột chưa so những người giống nhau', ['Con số đúng, vì cột (1) có nhiều sao hơn cột (2)', 'Con số sai, vì cột (2) chứng minh tác động bằng 0', 'Con số đúng, vì 1.200 người là mẫu đủ lớn'], 'Cột (2) còn 10%, chưa chắc khác 0. Nó cũng không chứng minh bằng 0.'),
+  ] },
+  terms: [
+    ['Bảng hồi quy', 'Regression table', 'Bảng trình bày kết quả, mỗi cột là một hồi quy.'],
+    ['Biến kết quả', 'Dependent variable, outcome', 'Thứ ta muốn giải thích, đứng bên trái phương trình.'],
+    ['Biến giải thích', 'Regressor, independent variable', 'Thứ đứng bên phải phương trình.'],
+    ['Biến kiểm soát', 'Control variable', 'Biến đưa vào để so những người giống nhau, không phải để đọc tác dụng của nó.'],
+    ['Có ý nghĩa thống kê', 'Statistically significant', 'Khó xảy ra nếu hệ số thật bằng 0.'],
+    ['Cỡ tác động', 'Effect size', 'Tác động lớn hay nhỏ theo thước đo người thường hiểu được.'],
+  ],
+});

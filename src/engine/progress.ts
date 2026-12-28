@@ -7,9 +7,10 @@ const GAPS = [1, 3, 7, 21];
 export interface Answer { ok: boolean; tries: number; box: number; due: string }
 export interface Progress {
   answers: Record<string, Answer>;
-  lessons: Record<string, true>; // "3-1" = chương 3, bài 1
+  lessons: Record<string, true>; // "3-1" = Vi mô 1 chương 3 bài 1; môn khác có tiền tố "macro1/3-1"
   days: string[];
-  exam?: { score: number; total: number; date: string };
+  exams: Record<string, { score: number; total: number; date: string }>; // theo mã môn
+  last?: string; // địa chỉ bài đang học dở
 }
 
 export const dayKey = (d = new Date()) =>
@@ -33,7 +34,7 @@ export function streak(days: string[], today: string) {
   return n;
 }
 
-const empty = (): Progress => ({ answers: {}, lessons: {}, days: [] });
+const empty = (): Progress => ({ answers: {}, lessons: {}, days: [], exams: {} });
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Đọc phòng thủ: dữ liệu hỏng thì vá, không làm sập app. */
@@ -45,8 +46,10 @@ export function coerce(raw: unknown): Progress {
       out.answers[k] = { ok: v.ok, due: v.due, tries: Number(v.tries) || 1, box: Number(v.box) || 0 };
   if (isObj(raw.lessons)) for (const k of Object.keys(raw.lessons)) out.lessons[k] = true;
   if (Array.isArray(raw.days)) out.days = raw.days.filter((d): d is string => typeof d === 'string');
-  if (isObj(raw.exam) && typeof raw.exam.score === 'number' && typeof raw.exam.total === 'number')
-    out.exam = { score: raw.exam.score, total: raw.exam.total, date: String(raw.exam.date ?? '') };
+  // Bản đầu chỉ có một môn, lưu ở `exam`.
+  for (const [k, v] of Object.entries({ ...(isObj(raw.exam) ? { micro1: raw.exam } : {}), ...(isObj(raw.exams) ? raw.exams : {}) }))
+    if (isObj(v) && typeof v.score === 'number' && typeof v.total === 'number') out.exams[k] = { score: v.score, total: v.total, date: String(v.date ?? '') };
+  if (typeof raw.last === 'string') out.last = raw.last;
   return out;
 }
 
@@ -68,4 +71,11 @@ export const useProgress = () => useSyncExternalStore((s) => { subs.add(s); retu
 export const recordAnswer = (id: string, ok: boolean) =>
   set({ ...get(), answers: { ...get().answers, [id]: nextAnswer(get().answers[id], ok, dayKey()) } });
 export const finishLesson = (id: string) => set({ ...get(), lessons: { ...get().lessons, [id]: true } });
-export const recordExam = (score: number, total: number) => set({ ...get(), exam: { score, total, date: dayKey() } });
+export const recordExam = (course: string, score: number, total: number) => set({ ...get(), exams: { ...get().exams, [course]: { score, total, date: dayKey() } } });
+/** Ghi nhớ chỗ đang học; mở xem không tính là một ngày học. */
+export function visit(path: string) {
+  if (get().last === path) return;
+  state = { ...get(), last: path };
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* bỏ qua */ }
+  subs.forEach((s) => s());
+}

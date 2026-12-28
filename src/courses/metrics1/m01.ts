@@ -1,0 +1,76 @@
+import { defineModule, dir, ex, f, flow, lab, list, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+
+export default defineModule({
+  id: 1, title: 'Câu hỏi "nếu không thì sao?"', refs: 'LSE EC1C1 (2026/27): dùng thống kê trả lời câu hỏi nhân quả · MIT 14.32 (2022): ghi chú bài giảng 4 · Mastering ’Metrics: chương 1',
+  goal: 'Tách được một chênh lệch nhìn thấy thành hai phần: tác dụng thật và khác biệt có sẵn.',
+  lessons: [
+    { title: 'Ba loại câu hỏi', idea: 'Biết hai thứ đi cùng nhau chưa đủ để biết đổi thứ này thì thứ kia có đổi không.', blocks: [
+      p('Người học thêm một khoá kỹ năng kiếm được nhiều hơn người không học. Với cùng con số đó, có ba câu hỏi rất khác nhau.'),
+      table(['Loại', 'Câu hỏi', 'Cần gì để trả lời'], ['Mô tả', 'Hai nhóm chênh nhau bao nhiêu?', 'Một phép trừ'], ['Dự báo', 'Gặp một người đã học, đoán lương họ bao nhiêu?', 'Quan hệ ổn định là đủ'], ['Nhân quả', 'Nếu Ben đi học, lương Ben **đổi** bao nhiêu?', 'Biết chuyện gì xảy ra nếu Ben không học']),
+      ex('Thấy nhiều người cầm ô thì đoán được trời sắp mưa. Dự báo tốt. Nhưng phát ô cho cả phố không làm trời mưa.'),
+      p('Người ra quyết định cần câu thứ ba: có nên bỏ tiền đi học, có nên tăng lương tối thiểu không. **Kinh tế lượng** là nghề trả lời câu đó bằng dữ liệu.'),
+    ] },
+    { title: 'Hai tương lai của cùng một người', idea: 'Tác dụng là khoảng cách giữa hai tương lai, mà mỗi người chỉ sống một tương lai.', blocks: [
+      pic('potential'),
+      p('Gọi **Y(1)** là thu nhập của Ben nếu đi học, **Y(0)** là thu nhập của chính Ben nếu không học. Cả hai đều có nghĩa trước khi Ben quyết định. Chúng được gọi là **kết quả tiềm năng**.'),
+      f('Tác dụng lên Ben = Y(1) − Y(0) = 52 − 47 = 5 nghìn $'),
+      p('Ben đã đi học, nên ta thấy 52. Con số 47 không bao giờ hiện ra. Phần thiếu đó gọi là **đối chứng giả định**: chuyện đã xảy ra nếu Ben chọn khác đi.'),
+      warn('Đây không phải do thiếu dữ liệu. Có dữ liệu của cả nước thì vẫn chỉ thấy một tương lai cho mỗi người.'),
+    ] },
+    { title: 'So người này với người kia', idea: 'Chênh lệch giữa hai nhóm gồm tác dụng thật cộng với khác biệt vốn có từ trước.', blocks: [
+      p('Giả sử ta có quyền năng nhìn thấy cả hai tương lai của bốn người (nghìn $, giả định). Khoá học giúp ai cũng đúng 5.'),
+      table(['', 'Y(0): không học', 'Y(1): có học', 'Thực tế đã chọn', 'Ta thấy'], ['Anna', '55', '60', 'học', '**60**'], ['Ben', '47', '52', 'học', '**52**'], ['Chloe', '40', '45', 'không', '**40**'], ['Dan', '36', '41', 'không', '**36**']),
+      steps('Lấy trung bình hai nhóm rồi trừ', 'Nhóm học: (60 + 52) ÷ 2 = 56. Nhóm không học: (40 + 36) ÷ 2 = 38.', 'Chênh lệch nhìn thấy: 56 − 38 = **18**. Mà tác dụng thật chỉ là 5.', 'Nếu Anna và Ben không học, họ vẫn kiếm (55 + 47) ÷ 2 = 51, hơn nhóm kia 51 − 38 = **13**.', '18 = 5 + 13.'),
+      f('Chênh lệch nhìn thấy = tác dụng thật + lệch do chọn lọc', 'Lệch do chọn lọc: hai nhóm sẽ khác nhau bao nhiêu dù không ai đi học.'),
+      p('Vì sao có số 13? Vì Anna và Ben **tự chọn** đi học, và người chịu đi học vốn đã kiếm khá hơn.'),
+    ] },
+    { title: 'Tự tạo ra một ảo giác', idea: 'Khi người ta tự chọn, một khoá học vô dụng vẫn có thể trông rất hiệu quả.', blocks: [
+      lab('select'),
+      p('Thử kéo số âm: người yếu hay đi học hơn. Lúc này khoá học tốt lại trông có hại. Chuyện này có thật ngoài đời: người nằm viện yếu hơn người ở nhà, nhưng bệnh viện không làm họ yếu đi.'),
+      warn('Lấy mẫu lớn hơn không cứu được. Thêm người chỉ làm con số **sai** hiện ra rõ hơn, vì hai nhóm vẫn khác nhau từ đầu.'),
+    ] },
+    { title: 'Một ví dụ thật: bảo hiểm y tế ở Mỹ', idea: 'Trước khi tin một chênh lệch, hãy xem hai nhóm còn khác nhau ở những gì.', blocks: [
+      p('Năm 2009, khảo sát sức khoẻ quốc gia Mỹ (NHIS) hỏi các cặp vợ chồng 26–59 tuổi. Họ tự chấm sức khoẻ từ 1 (kém) tới 5 (rất tốt). Đây là các ông chồng:'),
+      table(['Có bảo hiểm hơn không có', 'Chênh lệch'], ['Sức khoẻ tự chấm', 'khoảng +0,3 điểm'], ['Số năm đi học', 'gần +3 năm'], ['Thu nhập gia đình', 'khoảng +$60.000']),
+      p('Bảo hiểm làm người ta khoẻ hơn? Có thể. Nhưng nhóm có bảo hiểm còn học nhiều hơn gần 3 năm và thu nhập hơn khoảng 60 nghìn $. Hai thứ này tự nó cũng đi cùng sức khoẻ tốt.'),
+      flow(['ask', 'So ai với ai?'], ['people', 'Hai nhóm khác nhau sẵn ở đâu?'], ['scale', 'Khác biệt đó kéo kết quả lên hay xuống?']),
+      p('Ba câu hỏi trên theo bạn suốt môn này. Cách trả lời sạch nhất là bốc thăm, ở chương sau.'),
+    ] },
+    { title: 'Tác dụng lên ai?', idea: 'Mỗi người hưởng một mức khác nhau, nên phải nói rõ đang lấy trung bình của ai.', blocks: [
+      p('Đổi giả định: khoá học giúp mỗi người một khác. Anna +2, Ben +4 (hai người đã học), Chloe +8, Dan +10 (hai người không học).'),
+      steps('Hai câu trả lời, câu nào cũng đúng', 'Trung bình của cả bốn: (2 + 4 + 8 + 10) ÷ 4 = **6**. Đây là câu trả lời nếu định cho mọi người đi học.', 'Trung bình của hai người đã học: (2 + 4) ÷ 2 = **3**. Đây là câu trả lời nếu hỏi khoá học đã giúp học viên của nó ra sao.'),
+      list('**Tác dụng trung bình** (tiếng Anh viết tắt ATE): lấy trên tất cả mọi người.', '**Tác dụng lên nhóm được can thiệp** (ATT): chỉ lấy trên những người đã nhận.'),
+      p('Phép tách ở bài 3 vẫn đúng, chỉ cần gọi tên cho rõ: chênh lệch nhìn thấy = tác dụng lên nhóm **đã học** (ATT) + lệch do chọn lọc.'),
+      p('Muốn mở rộng khoá học cho người chưa học thì con số 3 đánh giá thấp lợi ích. Vì vậy câu "có tác dụng không" luôn cần thêm vế "với ai".'),
+    ] },
+  ],
+  quiz: [
+    mcq('Câu nào là câu hỏi nhân quả?', 'Giảm sĩ số lớp thì điểm thi đổi bao nhiêu?', ['Lớp đông và lớp vắng chênh nhau mấy điểm thi?', 'Biết sĩ số một lớp thì đoán điểm lớp đó ra sao?', 'Bao nhiêu phần trăm lớp học có trên 30 học sinh?'], 'Câu nhân quả hỏi chuyện gì xảy ra khi ta **đổi** một thứ. Ba câu kia chỉ mô tả hoặc dự báo.'),
+    num('Không uống thuốc, Dan nằm viện 9 ngày. Uống thuốc, Dan nằm 6 ngày. Thuốc làm số ngày nằm viện của Dan đổi bao nhiêu? (giảm thì ghi số âm)', 6 - 9, 'ngày', 'Y(1) − Y(0) = 6 − 9.'),
+    mcq('Vì sao không bao giờ đo được trực tiếp tác dụng lên một người?', 'Mỗi người chỉ sống một trong hai tương lai', ['Vì các khảo sát luôn có quá ít người trả lời', 'Vì tác dụng lên một người luôn bằng 0', 'Vì người ta hay khai sai thu nhập của mình'], 'Tương lai kia không xảy ra nên không có gì để đo, dù dữ liệu tốt tới đâu.'),
+    num('Người học kiếm trung bình 70, người không học kiếm 52 (nghìn $). Nếu không học, nhóm đầu vẫn kiếm 64. Lệch do chọn lọc là bao nhiêu?', 64 - 52, 'nghìn $', 'So hai nhóm trong cùng tình huống không học: 64 − 52. Phần còn lại, 6, mới là tác dụng.'),
+    num('Người học kiếm trung bình 70, người không học kiếm 52 (nghìn $). Nếu không học, nhóm đầu vẫn kiếm 64. Khoá học giúp người đã học bao nhiêu?', 70 - 64, 'nghìn $', 'So nhóm đi học với chính họ nếu không học: 70 − 64.'),
+    dir('Người bị bệnh nặng hay vào bệnh viện lớn. Bệnh viện lớn chữa giỏi hơn thật. So tỉ lệ khỏi bệnh ở bệnh viện lớn với bệnh viện nhỏ thì lệch do chọn lọc kéo con số đi đâu?', [['Tỉ lệ khỏi nhìn thấy ở bệnh viện lớn, so với khi bệnh nhân giống nhau', 'down']], 'Bệnh viện lớn nhận ca nặng, nên dù giỏi hơn, nó vẫn trông kém đi.'),
+    mcq('Một nghiên cứu tự chọn có 500 người, kết quả bị lệch do chọn lọc. Tăng lên 5 triệu người, vẫn tự chọn, thì sao?', 'Vẫn lệch như cũ, chỉ bớt dao động', ['Lệch giảm dần về 0 vì mẫu rất lớn', 'Lệch tăng lên tỉ lệ với số người', 'Hết lệch, vì 5 triệu người gần bằng cả nước'], 'Mẫu lớn chỉ dẹp may rủi. Hai nhóm vẫn khác nhau sẵn nên con số vẫn sai.'),
+    num('Khoá học giúp bốn người lần lượt 1, 3, 6 và 10 nghìn $. Tác dụng trung bình của cả bốn là bao nhiêu?', (1 + 3 + 6 + 10) / 4, 'nghìn $', '20 ÷ 4.'),
+    num('Khoá học giúp bốn người lần lượt 1, 3, 6 và 10 nghìn $. Chỉ hai người đầu đi học. Tác dụng trung bình lên nhóm đã học là bao nhiêu?', (1 + 3) / 2, 'nghìn $', '(1 + 3) ÷ 2. Người chưa học lại là người hưởng nhiều nhất.'),
+    multi('So người đi phòng gym với người không đi: nhóm đi gym ít bệnh tim hơn. Điều nào có thể gây lệch do chọn lọc?', ['Người khoẻ sẵn mới thích đi gym', 'Người đi gym thường có thu nhập cao hơn'], ['Tập gym làm tim khoẻ lên', 'Mẫu chỉ có vài nghìn người'], 'Hai ý đầu là khác biệt có sẵn. "Tập làm tim khoẻ" chính là tác dụng, còn cỡ mẫu chỉ liên quan tới may rủi.'),
+    mcq('Khoá học giúp thật 4 nghìn $, nhưng nhóm đi học lại kiếm ít hơn nhóm không học 3 nghìn $. Giải thích nào hợp lý?', 'Người đi học vốn kiếm ít hơn 7 nghìn $', ['Khoá học thật ra làm giảm thu nhập 3 nghìn $', 'Người đi học vốn kiếm nhiều hơn 7 nghìn $', 'Người đi học vốn kiếm ít hơn 1 nghìn $'], '−3 = 4 + lệch, nên lệch = −7: nhóm đi học xuất phát thấp hơn.'),
+    mcq('Muốn dự báo doanh số kem ngày mai, ta dùng số người đeo kính râm hôm nay. Làm vậy được không?', 'Được, dự báo chỉ cần quan hệ ổn định', ['Không, vì kính râm không gây ra việc ăn kem', 'Không, vì kính râm và kem chẳng liên quan gì', 'Được, và phát kính râm sẽ bán thêm được kem'], 'Nắng làm cả hai tăng nên kính râm vẫn báo trước được. Chỉ khi muốn **tác động** thì mới cần nhân quả.'),
+  ],
+  study: { title: 'Lớp gia sư miễn phí', story: 'Một trường mở lớp gia sư miễn phí, ai thích thì vào. Cuối năm, 40 học sinh đi gia sư được trung bình 62 điểm, 160 học sinh khác được 70 điểm. Hiệu trưởng định đóng lớp vì "gia sư làm điểm thấp đi". (Số liệu giả định.)', steps: [
+    num('Chênh lệch nhìn thấy, lấy nhóm gia sư trừ nhóm còn lại?', 62 - 70, 'điểm', '62 − 70.'),
+    mcq('Vì sao chưa kết luận được là gia sư có hại?', 'Học sinh đang yếu mới hay tìm tới gia sư', ['40 học sinh là quá ít để tính trung bình', 'Điểm trung bình không nói được gì về học sinh', 'Hai nhóm phải có số người bằng nhau mới so được'], 'Nhóm đi gia sư vốn có điểm thấp hơn trước khi học.'),
+    num('Đầu năm, nhóm gia sư chỉ được 55, nhóm kia 68. Giả sử không có gia sư, mỗi nhóm đều sẽ tăng 2 điểm. Nhóm gia sư khi đó sẽ được bao nhiêu?', 55 + 2, 'điểm', '55 + 2. Đây là đối chứng giả định, ta phải đoán bằng một giả sử.'),
+    num('Theo giả sử đó, gia sư giúp bao nhiêu điểm?', 62 - (55 + 2), 'điểm', '62 − 57.'),
+    num('Và lệch do chọn lọc cuối năm là bao nhiêu? (57 so với 70)', 57 - 70, 'điểm', '−8 = 5 + (−13). Lớp gia sư có ích mà trông như có hại.'),
+  ] },
+  terms: [
+    ['Kết quả tiềm năng', 'Potential outcomes', 'Kết quả của cùng một người trong từng tình huống có thể xảy ra.'],
+    ['Đối chứng giả định', 'Counterfactual', 'Chuyện đã xảy ra nếu chọn khác đi, không ai nhìn thấy được.'],
+    ['Lệch do chọn lọc', 'Selection bias', 'Hai nhóm vốn đã khác nhau trước khi có can thiệp.'],
+    ['Can thiệp', 'Treatment', 'Thứ mà ta muốn biết tác dụng: khoá học, thuốc, chính sách.'],
+    ['Tác dụng trung bình', 'Average treatment effect (ATE)', 'Trung bình của tác dụng trên tất cả mọi người.'],
+    ['Tác dụng lên nhóm được can thiệp', 'Average treatment effect on the treated (ATT)', 'Trung bình của tác dụng, chỉ tính người đã nhận.'],
+  ],
+});

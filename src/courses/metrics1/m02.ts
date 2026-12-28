@@ -1,0 +1,76 @@
+import { defineModule, dir, ex, f, flow, lab, list, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+
+export default defineModule({
+  id: 2, title: 'Bốc thăm: thước đo chuẩn', refs: 'LSE EC1C1 (2026/27): thí nghiệm ngẫu nhiên · MIT 14.32 (2022): ghi chú bài giảng 4 · Mastering ’Metrics: chương 1 · Carter, Greenberg & Walker (2017) · LaLonde (1986)',
+  goal: 'Hiểu vì sao bốc thăm cho câu trả lời nhân quả, và biết một thí nghiệm có thể hỏng ở đâu.',
+  lessons: [
+    { title: 'Bốc thăm làm được gì', idea: 'Nếu đồng xu quyết định ai đi học, người giỏi và người kém rơi đều vào hai nhóm.', blocks: [
+      p('Ở chương trước, lệch do chọn lọc là 13 nghìn $ vì người kiếm khá hay tự đi học. Giờ để đồng xu chọn. Đồng xu không biết ai giỏi, ai chăm, ai giàu.'),
+      flow(['people', 'Một đám đông', 'đủ kiểu người'], ['dice', 'Bốc thăm'], ['scale', 'Hai nhóm giống nhau', 'về trung bình'], ['target', 'Chỉ một nhóm được can thiệp']),
+      p('Vậy nếu không ai được can thiệp, hai nhóm sẽ có kết quả trung bình như nhau. Lệch do chọn lọc bằng 0, trừ phần may rủi. Chênh lệch còn lại là tác dụng.'),
+      f('Có bốc thăm: chênh lệch nhìn thấy = tác dụng trung bình + may rủi'),
+      p('Điều hay nhất: nó cân bằng cả những thứ bạn **không đo được**, như động lực hay may mắn trong đời.'),
+      warn('Chọn ngẫu nhiên **người vào mẫu** giúp mẫu giống cả nước. Chia nhóm ngẫu nhiên giúp **hai nhóm giống nhau**. Hai việc khác nhau, và môn này nói về việc thứ hai.'),
+    ] },
+    { title: 'Phải đủ đông', idea: 'Bốc thăm với 20 người vẫn dễ lệch. Với 2.000 người thì hai nhóm gần như giống hệt.', blocks: [
+      lab('balance'),
+      p('Đơn vị ở trục ngang là **độ lệch chuẩn**, để so được tuổi với thu nhập trên cùng một thước. Lệch 0,5 là nhiều, lệch 0,05 là không đáng kể.'),
+      p('Vùng tô hẹp lại theo căn bậc hai của số người: đông gấp 4 thì lệch còn một nửa. Đây chính là sai số chuẩn bạn đã gặp ở môn Thống kê.'),
+    ] },
+    { title: 'Kiểm tra trước khi tin', idea: 'Bảng đầu tiên của một thí nghiệm thường cho thấy hai nhóm giống nhau lúc xuất phát.', blocks: [
+      p('Ở Học viện Quân sự West Point (Mỹ), ba nhà nghiên cứu chia lớp kinh tế học nhập môn: có lớp **cấm** laptop, có lớp cho dùng thoải mái. Lớp nào thuộc loại nào thì bốc thăm. Đây là lúc đầu học kỳ:'),
+      table(['', 'Lớp cấm máy (270 người)', 'Lớp cho dùng (248 người)'], ['Nữ', '17%', '20%'], ['Tuổi', '20,12', '20,15'], ['Điểm trung bình tích luỹ', '2,87', '2,82'], ['Điểm thi ACT đầu vào', '28,78', '28,30']),
+      p('Các dòng gần như nhau. Kiểm định gộp mọi đặc điểm cho P-value 0,53: khác biệt cỡ này rất thường gặp dù chỉ do may rủi.'),
+      p('Cuối kỳ, nhóm được dùng máy (kể cả máy tính bảng) thi **thấp hơn 0,18 độ lệch chuẩn**. Vì hai nhóm giống nhau từ đầu, ta được nói "cho dùng máy **làm** điểm giảm". Chương 13 sẽ đọc cả bảng kết quả của bài này.'),
+    ] },
+    { title: 'Bảo hiểm miễn phí có làm ta khoẻ hơn?', idea: 'Thí nghiệm RAND: người được chữa miễn phí đi khám nhiều hơn, nhưng không khoẻ hơn rõ rệt.', blocks: [
+      p('Từ 1971 tới 1982, viện RAND ở Mỹ **bốc thăm** gói bảo hiểm cho các gia đình. Có gói miễn phí hoàn toàn, có gói phải tự trả 95% tiền khám, tới một mức trần mỗi năm. So với gói tự trả gần hết, gói miễn phí cho kết quả:'),
+      table(['Kết quả', 'Nhóm tự trả gần hết', 'Miễn phí hơn bao nhiêu', 'SE'], ['Tổng chi khám chữa ($/năm)', '636', '+285', '72'], ['Chỉ số sức khoẻ chung (thang 100)', '68,5', '−0,78', '0,87']),
+      steps('Chia cho sai số chuẩn, như ở môn Thống kê', 'Chi tiêu: t = 285 ÷ 72 = **3,96**. Vượt xa 2, khó do may rủi. Tăng 285 ÷ 636 = 45%.', 'Sức khoẻ: t = −0,78 ÷ 0,87 = **−0,9**. Không phân biệt được với 0.', 'Khoảng 95% cho sức khoẻ: −0,78 ± 1,96 × 0,87, từ −2,5 tới +0,9.'),
+      p('So với chênh lệch ở bảng NHIS chương trước: khi người ta tự chọn thì bảo hiểm trông rất có lợi cho sức khoẻ. Khi bốc thăm thì lợi ích đó không hiện ra. Nhưng nhóm RAND "đối chứng" vẫn có bảo hiểm cho ca nặng, nên đây không phải là so có với không.'),
+      p('Trung bình còn che mất một nhóm: người vừa nghèo vừa yếu nhất có khá hơn ở vài mặt khi được chữa miễn phí, như kiểm soát huyết áp.'),
+    ] },
+    { title: 'Thống kê khéo có thay được bốc thăm?', idea: 'LaLonde lấy một thí nghiệm có sẵn đáp án rồi xem các cách không bốc thăm có đoán trúng không.', blocks: [
+      p('Một chương trình của Mỹ giữa thập niên 1970 tạo việc làm có hướng dẫn cho người khó tìm việc, chọn người bằng bốc thăm. Robert LaLonde (1986) giả vờ không có nhóm đối chứng và thay bằng người lấy từ khảo sát chung.'),
+      table(['So học viên nam với ai', 'Chênh lệch thu nhập năm 1978'], ['Nhóm trượt bốc thăm (đáp án đúng)', '**+$886**'], ['Người trong khảo sát PSID', '−$15.578'], ['Người trong khảo sát CPS', '−$8.870']),
+      p('Người trong khảo sát chung có việc ổn định hơn học viên rất nhiều, nên chương trình trông như phá hoại thu nhập. Hiệu chỉnh theo tuổi, học vấn và chủng tộc đưa con số PSID về −$8.067, vẫn sai xa.'),
+      p('Bài này làm cả ngành thận trọng hơn. Nó không nói mọi cách ngoài thí nghiệm đều hỏng, mà nói: chọn sai nhóm so sánh thì kỹ thuật khéo mấy cũng khó cứu.'),
+    ] },
+    { title: 'Thí nghiệm hỏng ở đâu', idea: 'Bốc thăm chỉ bảo vệ lúc xuất phát. Sau đó con người vẫn có thể làm hai nhóm lệch đi.', blocks: [
+      table(['Chuyện gì xảy ra', 'Vì sao hỏng', 'Làm gì'], ['**Bỏ cuộc**: người thấy vô ích thì bỏ khảo sát', 'Nhóm còn lại không còn ngẫu nhiên', 'So tỉ lệ bỏ cuộc của hai nhóm'], ['**Không theo thăm**: trúng mà không nhận, trượt mà tìm cách có', 'Người chịu theo là người khác biệt', 'Vẫn so theo **lá thăm**'], ['**Lây sang nhau**: người học chỉ lại cho bạn không học', 'Nhóm đối chứng cũng hưởng', 'Bốc thăm cả lớp, cả làng'], ['**Khác nơi khác lúc**', 'Đúng ở West Point chưa chắc đúng ở trường nghề', 'Làm lại ở nơi khác']),
+      ex('Năm 2008, bang Oregon bốc thăm quyền nộp đơn xin bảo hiểm y tế công. Nhiều người trúng mà không nộp. Nhóm trúng chỉ có bảo hiểm nhiều hơn nhóm trượt khoảng 25 điểm %.'),
+      p('Nếu chỉ lấy người trúng **và** có nộp đơn đem so, ta lại rơi vào tự chọn. So theo lá thăm cho biết tác dụng của việc **được mời**, gọi là tác dụng theo dự định can thiệp.'),
+      p('Có những điều không bốc thăm được: không ai được phép bốc thăm cho người khác thất nghiệp hay nghỉ học. Phần còn lại của môn này là để làm việc khi không có đồng xu.'),
+      list('Với mọi nghiên cứu không bốc thăm, hãy hỏi: "Thí nghiệm lý tưởng cho câu này trông thế nào, và dữ liệu này cách nó bao xa?"'),
+    ] },
+  ],
+  quiz: [
+    mcq('Vì sao bốc thăm loại được lệch do chọn lọc?', 'Lá thăm không dính gì tới đặc điểm của mỗi người', ['Lá thăm chọn ra những người đại diện cho cả nước', 'Lá thăm làm cho mọi người hưởng tác dụng như nhau', 'Lá thăm giúp chọn đúng người cần can thiệp nhất'], 'Người giỏi, kém, giàu, nghèo có cùng khả năng trúng, nên hai nhóm giống nhau về trung bình. Đại diện cho cả nước là chuyện chọn mẫu.'),
+    num('Thí nghiệm: nhóm học kiếm trung bình 43,2 nghìn $, nhóm đối chứng 41,0. SE của chênh lệch là 0,8. t bằng bao nhiêu?', (43.2 - 41) / 0.8, '', '2,2 ÷ 0,8. Vượt 1,96.'),
+    num('Với 100 người bốc thăm, chênh lệch giữa hai nhóm thường cỡ 0,2 độ lệch chuẩn. Muốn còn 0,05 thì cần bao nhiêu người?', 100 * 16, 'người', 'Giảm 4 lần thì cần 4² = 16 lần số người.'),
+    mcq('Bảng cân bằng có 20 đặc điểm. Một đặc điểm khác nhau với P-value 4%. Nên nghĩ gì?', 'Bình thường: thử 20 lần thì hay có một lần kêu', ['Bốc thăm đã bị gian lận, phải bỏ toàn bộ thí nghiệm', 'Can thiệp đã làm thay đổi đặc điểm đó từ trước', 'Phải bốc thăm lại tới khi cả 20 đặc điểm giống hệt'], '20 × 5% = 1 lần báo động giả là chuyện thường. Nên xem kiểm định gộp, và có thể đưa đặc điểm đó vào hồi quy.'),
+    multi('Điều nào làm hỏng một thí nghiệm dù bốc thăm đúng cách?', ['Người ở nhóm đối chứng bỏ khảo sát nhiều hơn hẳn', 'Học viên dạy lại bài cho bạn ở nhóm đối chứng'], ['Hai nhóm có số người không bằng nhau', 'Có người ở nhóm can thiệp không khá lên'], 'Bỏ cuộc lệch và lây lan phá sự giống nhau hoặc phá nhóm đối chứng. Cỡ nhóm khác nhau vẫn so trung bình được.'),
+    num('Trúng thăm thì được mời học. Nhóm trúng kiếm hơn nhóm trượt 1,2 nghìn $, dù chỉ một phần người trúng đi học. Tác dụng của việc được mời là bao nhiêu?', 1.2, 'nghìn $', 'So theo lá thăm, không theo ai thật sự đi học.'),
+    mcq('Trong 500 người trúng thăm chỉ 200 người đi học. Vì sao không nên so 200 người này với nhóm trượt?', '200 người đó tự chọn đi học, nên có thể vốn chăm hơn', ['200 người là quá ít để tính một trung bình có nghĩa', 'Nhóm trượt không hề biết là có khoá học', 'Phải so 200 người này với 300 người không đi'], 'Lá thăm chỉ bảo đảm cả 500 người giống nhóm trượt. So với 300 người kia cũng là tự chọn.'),
+    dir('Trong một thí nghiệm thuốc, bệnh nhân nặng ở nhóm giả dược bỏ cuộc và không được đo nữa. Thuốc thật ra có ích. Kết quả nhìn thấy đổi thế nào?', [['Sức khoẻ trung bình còn đo được của nhóm giả dược', 'up'], ['Tác dụng của thuốc nhìn thấy được', 'down']], 'Mất người nặng nhất nên nhóm giả dược trông khoẻ lên, khoảng cách với nhóm thuốc hẹp lại.'),
+    num('Gói miễn phí tăng chi khám chữa $285, từ mức $636. Tăng bao nhiêu phần trăm? (làm tròn 1 chữ số)', (100 * 285) / 636, '%', '285 ÷ 636 = 44,8%.', 0.1),
+    num('Hệ số là −0,78, SE là 0,87. Cận trên của khoảng tin cậy 95% là bao nhiêu? (dùng 1,96, làm tròn 2 chữ số)', -0.78 + 1.96 * 0.87, '', '−0,78 + 1,71 = 0,93. Khoảng chứa 0, nhưng cũng loại được những lợi ích lớn hơn 1 điểm.'),
+    mcq('Bài học của LaLonde (1986) là gì?', 'Nhóm so sánh chọn sai có thể cho kết quả sai hẳn dấu', ['Chương trình đào tạo của Mỹ làm giảm thu nhập học viên', 'Không bao giờ được dùng dữ liệu khảo sát để nghiên cứu', 'Thí nghiệm bốc thăm cho kết quả kém hơn khảo sát lớn'], 'Đáp án thí nghiệm là +$886, còn so với người trong khảo sát ra âm hàng nghìn đô.'),
+    mcq('Thí nghiệm phân bón ở Kenya cho kết quả tốt. Đem kết luận sang nông trại ở Iowa thì vướng ở đâu?', 'Đất, khí hậu, cách làm khác nhau, tác dụng có thể khác', ['Bốc thăm chỉ có giá trị khi làm ở nước giàu', 'Thí nghiệm ở Kenya chắc chắn bị lệch do chọn lọc', 'Không vướng gì, vì bốc thăm đúng thì đúng ở mọi nơi'], 'Bốc thăm bảo đảm kết luận đúng **cho những người trong thí nghiệm**. Mang đi nơi khác là một giả định thêm.'),
+  ],
+  study: { title: 'Tin nhắn nhắc nộp thuế', story: 'Một thành phố bốc thăm 8.000 người trễ thuế: 4.000 người nhận tin nhắn nhắc, 4.000 người không. Sau một tháng, 1.640 người được nhắn đã nộp, so với 1.480 người không được nhắn. (Số liệu giả định.)', steps: [
+    num('Tỉ lệ nộp của nhóm được nhắn là bao nhiêu %?', 100 * 1640 / 4000, '%', '1.640 ÷ 4.000.'),
+    num('Tin nhắn làm tỉ lệ nộp tăng bao nhiêu điểm %?', 100 * (1640 - 1480) / 4000, 'điểm %', '41 − 37.'),
+    num('SE của chênh lệch là 1,09 điểm %. t bằng bao nhiêu? (làm tròn 1 chữ số)', 4 / 1.09, '', '4 ÷ 1,09 = 3,7. Khó do may rủi.', 0.05),
+    mcq('Có 600 người đổi số điện thoại nên không nhận được tin. Nên xử lý thế nào?', 'Vẫn tính họ trong nhóm được bốc thăm gửi tin', ['Bỏ họ đi, vì họ không hề nhận được tin nào', 'Chuyển họ sang nhóm không được nhắn', 'Gọi điện nhắc riêng 600 người này cho đủ số lượng'], 'Người hay đổi số có thể cũng hay trễ thuế. Bỏ họ khỏi một bên thì hai nhóm hết giống nhau.'),
+    num('Mỗi người nộp mang về $500, mỗi tin nhắn tốn $0,10. Gửi 4.000 tin thu thêm ròng bao nhiêu $?', 160 * 500 - 4000 * 0.1, '$', 'Thêm 160 người × 500 = 80.000, trừ 400 tiền tin nhắn. Coi như những người này nếu không nhắc thì không nộp.'),
+  ] },
+  terms: [
+    ['Phân ngẫu nhiên', 'Random assignment', 'Để may rủi quyết định ai được can thiệp.'],
+    ['Nhóm đối chứng', 'Control group', 'Nhóm không được can thiệp, dùng để biết chuyện gì xảy ra nếu không có nó.'],
+    ['Bảng cân bằng', 'Balance table', 'Bảng cho thấy hai nhóm giống nhau trước khi can thiệp.'],
+    ['Tác dụng theo dự định can thiệp', 'Intention-to-treat effect (ITT)', 'So theo lá thăm, bất kể ai thật sự nhận.'],
+    ['Bỏ cuộc giữa chừng', 'Attrition', 'Người tham gia biến mất khỏi dữ liệu trước khi đo kết quả.'],
+    ['Lan sang nhóm khác', 'Spillover', 'Can thiệp ảnh hưởng cả người không được nhận.'],
+  ],
+});

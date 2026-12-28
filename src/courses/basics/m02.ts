@@ -1,0 +1,86 @@
+import { defineModule, ex, f, lab, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { addFrac, round } from './model';
+
+const val = ([a, b]: [number, number]) => a / b;
+export default defineModule({
+  id: 2, title: 'Phân số, số thập phân và tỉ lệ', refs: 'Warwick Refresher 1.1: phân số · OpenLearn Succeed with maths 1: tuần 2–4, 6',
+  goal: 'Cộng trừ nhân chia phân số, và dùng tỉ lệ để chia tiền, so giá.',
+  lessons: [
+    { title: 'Phân số là một phép chia', idea: '3/4 là 3 chia cho 4, cũng là 3 phần khi cắt thành 4 phần bằng nhau.', blocks: [
+      p('Ba cái pizza chia đều cho 4 người. Mỗi người được 3 ÷ 4 cái, viết là `\\frac{3}{4}`. Số trên là **tử số**: có mấy phần. Số dưới là **mẫu số**: cả cái cắt thành mấy phần.'),
+      table(['Phân số', 'Bấm máy', 'Số thập phân'], ['`\\frac{1}{2}`', '1 ÷ 2', '0,5'], ['`\\frac{1}{4}`', '1 ÷ 4', '0,25'], ['`\\frac{3}{4}`', '3 ÷ 4', '0,75'], ['`\\frac{1}{5}`', '1 ÷ 5', '0,2'], ['`\\frac{1}{3}`', '1 ÷ 3', '0,333… không dừng']),
+      p('Phân số lớn hơn 1 khi tử lớn hơn mẫu: `\\frac{7}{4}` = 1,75, tức một cái nguyên và ba phần tư.'),
+      warn('Mẫu càng lớn thì mỗi phần càng nhỏ. `\\frac{1}{8}` cái bánh nhỏ hơn `\\frac{1}{4}` cái bánh, dù 8 lớn hơn 4.'),
+    ] },
+    { title: 'Cùng một phần, nhiều cách viết', idea: 'Nhân cả tử và mẫu với cùng một số thì phân số không đổi.', blocks: [
+      p('Cắt đôi cái bánh rồi lấy một nửa. Cắt mỗi nửa ra làm đôi nữa: bánh thành 4 phần, bạn vẫn cầm 2 phần. Lượng bánh không đổi: `\\frac{1}{2} = \\frac{2}{4}`.'),
+      pic('halves'),
+      p('Đi ngược lại là **rút gọn**: chia cả tử và mẫu cho cùng một số, tới khi không chia được nữa.'),
+      steps('Rút gọn `\\frac{18}{24}`', 'Cả hai chia hết cho 2: `\\frac{9}{12}`.', 'Cả hai chia hết cho 3: `\\frac{3}{4}`.', '3 và 4 không còn số chung nào để chia. Xong: **3/4**.'),
+      warn('Chỉ nhân và chia mới giữ nguyên phân số. Cộng cùng một số vào tử và mẫu thì đổi: `\\frac{1}{2}` thành `\\frac{1+1}{2+1} = \\frac{2}{3}`.'),
+    ] },
+    { title: 'Cộng và trừ: cắt cho cùng cỡ đã', idea: 'Chỉ cộng được khi các phần to bằng nhau, tức là cùng mẫu số.', blocks: [
+      p('Một phần tư giờ cộng hai phần tư giờ là ba phần tư giờ. Mẫu giống nhau thì chỉ đếm số phần: 1 + 2 = 3.'),
+      p('Nửa giờ cộng một phần ba giờ thì chưa đếm được, vì hai loại phần to nhỏ khác nhau. Hãy cắt cả hai thành phần sáu.'),
+      steps('Tính `\\frac{1}{2} + \\frac{1}{3}`', 'Tìm số chia hết cho cả 2 và 3: số 6.', 'Đổi về phần sáu: `\\frac{1}{2} = \\frac{3}{6}` và `\\frac{1}{3} = \\frac{2}{6}`.', 'Cộng tử, giữ mẫu: `\\frac{3+2}{6} = \\frac{5}{6}`.', 'Kiểm bằng đồng hồ: 30 phút + 20 phút = 50 phút, đúng là 5/6 giờ.'),
+      lab('fraction'),
+      warn('Đừng cộng mẫu với mẫu. `\\frac{1}{2} + \\frac{1}{3}` không phải `\\frac{2}{5}`: hai phần năm còn nhỏ hơn một nửa, trong khi bạn vừa thêm vào một nửa.'),
+    ] },
+    { title: 'Nhân và chia phân số', idea: '"Của" nghĩa là nhân. Chia cho một phân số là hỏi nó nằm vừa được mấy lần.', blocks: [
+      p('Ben ăn một nửa **của** `\\frac{3}{4}` cái bánh còn lại. Cắt đôi từng phần tư thì được phần tám, Ben ăn 3 phần tám. Nhân thì tử nhân tử, mẫu nhân mẫu:'),
+      m('\\frac{1}{2} \\times \\frac{3}{4} = \\frac{1 \\times 3}{2 \\times 4} = \\frac{3}{8}'),
+      p('Còn nửa lít sữa, mỗi ly `\\frac{1}{8}` lít. Rót được mấy ly? Một lít rót được 8 ly, nửa lít rót được 4 ly. Vậy chia cho `\\frac{1}{8}` chính là nhân với 8.'),
+      m('\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}', 'Lật phân số đứng sau rồi nhân. a, b, c, d đứng thay cho các con số bất kỳ.'),
+      steps('Tính `\\frac{3}{4} \\div \\frac{2}{5}`', 'Vì sao lật? 1 lít rót vào ly `\\frac{2}{5}` lít được 2 ly rưỡi, tức `\\frac{5}{2}` ly. Có bao nhiêu lít thì nhân bấy nhiêu lần.', 'Lật phân số đứng sau: `\\frac{2}{5}` thành `\\frac{5}{2}`.', 'Nhân: `\\frac{3 \\times 5}{4 \\times 2} = \\frac{15}{8}`.', 'Bằng 1,875. Hợp lý: 0,4 nằm trong 0,75 gần hai lần.'),
+      warn('Chia cho số nhỏ hơn 1 thì kết quả **to lên**. 6 ÷ `\\frac{1}{2}` = 12, vì 6 cái bánh có 12 nửa.'),
+    ] },
+    { title: 'Tỉ lệ: chia theo phần', idea: 'Tỉ lệ 2 : 3 nghĩa là chia làm 5 phần, người này 2, người kia 3.', blocks: [
+      p('Anna làm 2 buổi, Ben làm 3 buổi, cả hai được $400. Chia theo công thì tỉ lệ là 2 : 3.'),
+      steps('Chia $400 theo tỉ lệ 2 : 3', 'Đếm tổng số phần: 2 + 3 = 5.', 'Một phần đáng 400 ÷ 5 = $80.', 'Anna 2 phần: 2 × 80 = **$160**. Ben 3 phần: 3 × 80 = **$240**.', 'Cộng thử: 160 + 240 = 400. Đủ.'),
+      p('Tỉ lệ cũng rút gọn được như phân số: 20 : 30 và 2 : 3 là một.'),
+      warn('Tỉ lệ 2 : 3 không có nghĩa là Anna được `\\frac{2}{3}` số tiền. Cô được 2 trên tổng 5 phần, là `\\frac{2}{5}`.'),
+    ] },
+    { title: 'Giá của một đơn vị', idea: 'Muốn so sánh hay đoán số khác, hãy đưa về giá của một cái.', blocks: [
+      p('Gói 6 cục pin giá $9, gói 10 cục giá $13. Gói nào rẻ hơn? Tính giá một cục: 9 ÷ 6 = $1,50 và 13 ÷ 10 = $1,30. Gói to rẻ hơn.'),
+      f('Giá một đơn vị = tổng tiền ÷ số lượng'),
+      steps('5 kg gạo giá $12. Mua 8 kg hết bao nhiêu?', 'Giá 1 kg: 12 ÷ 5 = $2,40.', 'Giá 8 kg: 8 × 2,40 = **$19,20**.'),
+      p('Khi thứ này gấp đôi thì thứ kia cũng gấp đôi, người ta gọi là **tỉ lệ thuận**. Cách làm luôn là: tìm cho một, rồi nhân lên.'),
+      ex('Có chuyện đi ngược: 4 thợ sơn nhà xong trong 6 ngày. Đó là 24 ngày công. Nếu có 8 thợ thì chỉ cần 24 ÷ 8 = 3 ngày. Càng đông càng nhanh, nên phải chia. Đây là **tỉ lệ nghịch**.'),
+    ] },
+  ],
+  quiz: [
+    num('Đổi `\\frac{3}{5}` ra số thập phân.', 3 / 5, '', '3 ÷ 5 = 0,6. Đừng ghi 3,5: gạch phân số là phép chia, không phải dấu phẩy.', 0.001),
+    num('Rút gọn `\\frac{20}{35}`. Tử số còn lại là mấy?', 20 / 5, '', 'Cả hai chia cho 5, được 4/7.'),
+    num('`\\frac{2}{3} = \\frac{?}{12}`. Dấu hỏi là số mấy?', 2 * 4, '', 'Mẫu 3 nhân 4 thành 12, nên tử cũng nhân 4.'),
+    mcq('`\\frac{1}{4} + \\frac{1}{2}` bằng?', '`\\frac{3}{4}`', ['`\\frac{2}{6}`', '`\\frac{1}{6}`', '`\\frac{2}{4}`'], 'Đổi 1/2 thành 2/4 rồi cộng: 3/4. Cộng cả tử lẫn mẫu cho 2/6, còn nhỏ hơn 1/2.'),
+    num('Tính `\\frac{2}{5} + \\frac{1}{4}`. (ghi số thập phân)', val(addFrac([2, 5], [1, 4])), '', 'Mẫu chung 20: 8/20 + 5/20 = 13/20 = 0,65.', 0.001),
+    num('Tính `\\frac{5}{6} - \\frac{1}{3}`. (ghi số thập phân)', val(addFrac([5, 6], [-1, 3])), '', '1/3 = 2/6. Vậy 5/6 − 2/6 = 3/6 = 0,5.', 0.001),
+    num('Một lớp có 28 người, `\\frac{3}{7}` là nữ. Có mấy người nữ?', (28 * 3) / 7, 'người', '"Của" là nhân: 28 ÷ 7 = 4 người mỗi phần, lấy 3 phần.'),
+    num('Tính `\\frac{2}{3} \\times \\frac{9}{4}`. (ghi số thập phân)', 1.5, '', 'Tử 18, mẫu 12. 18 ÷ 12 = 1,5.', 0.001),
+    num('Tính `3 \\div \\frac{1}{4}`.', 3 * 4, '', 'Trong 3 cái bánh có 12 phần tư. Chia cho 1/4 là nhân 4.'),
+    num('Tính `\\frac{5}{8} \\div \\frac{1}{2}`. (ghi số thập phân)', 0.625 * 2, '', 'Lật 1/2 thành 2 rồi nhân: 10/8 = 1,25.', 0.001),
+    num('Chia $630 cho Anna và Ben theo tỉ lệ 4 : 5. Ben được bao nhiêu?', (630 / 9) * 5, '$', 'Tổng 9 phần, mỗi phần $70. Ben 5 phần.'),
+    mcq('Trong hộp, bi đỏ và bi xanh có tỉ lệ 1 : 3. Bi đỏ chiếm bao nhiêu cả hộp?', '`\\frac{1}{4}`', ['`\\frac{1}{3}`', '`\\frac{3}{4}`', '`\\frac{1}{2}`'], 'Cả hộp có 1 + 3 = 4 phần. 1/3 là so bi đỏ với bi xanh, không phải với cả hộp.'),
+    num('3 kg táo giá $7,50. 7 kg táo giá bao nhiêu?', (7.5 / 3) * 7, '$', '1 kg giá $2,50. Nhân 7.'),
+    num('Chai 0,75 lít giá $6. Giá một lít là bao nhiêu?', 6 / 0.75, '$', '6 ÷ 0,75 = 8. Chia cho số nhỏ hơn 1 nên kết quả to lên.'),
+    num('6 thợ làm xong việc trong 10 ngày. 4 thợ làm việc đó trong bao nhiêu ngày? (ai cũng làm nhanh như nhau)', (6 * 10) / 4, 'ngày', 'Cả việc là 60 ngày công. Ít thợ hơn thì lâu hơn: 60 ÷ 4.'),
+    multi('Những phân số nào bằng `\\frac{2}{3}`?', ['`\\frac{8}{12}`', '`\\frac{10}{15}`'], ['`\\frac{4}{5}`', '`\\frac{3}{2}`'], 'Nhân cả tử và mẫu với 4 và với 5. Còn 4/5 là cộng 2 vào cả hai, 3/2 là lật ngược.'),
+    num('Tính `\\frac{1}{3} + \\frac{1}{4} + \\frac{1}{6}`. (ghi số thập phân)', val(addFrac(addFrac([1, 3], [1, 4]), [1, 6])), '', 'Mẫu chung 12: 4/12 + 3/12 + 2/12 = 9/12 = 0,75.', 0.001),
+  ],
+  study: { title: 'Ba người thuê chung nhà', story: 'Anna, Ben và Chloe thuê chung nhà $1.800 mỗi tháng. Phòng của Anna, Ben, Chloe rộng 20, 15 và 10 mét vuông. Họ chia tiền theo diện tích phòng.', steps: [
+    mcq('Tỉ lệ diện tích Anna : Ben : Chloe viết bằng những số nguyên nhỏ nhất là?', '4 : 3 : 2', ['2 : 1,5 : 1', '20 : 15 : 10', '5 : 4 : 3'], 'Chia cả ba cho 5. Cách 20 : 15 : 10 đúng tỉ lệ nhưng chưa gọn. 2 : 1,5 : 1 cũng đúng tỉ lệ nhưng có số lẻ.'),
+    num('Một phần đáng bao nhiêu tiền?', 1800 / 9, '$', '4 + 3 + 2 = 9 phần. 1.800 ÷ 9.'),
+    num('Anna trả bao nhiêu?', 4 * 200, '$', '4 phần × $200.'),
+    num('Ben trả bao nhiêu phần của cả tiền nhà? (ghi số thập phân, 2 chữ số lẻ)', round(3 / 9, 2), '', '3 trên 9 phần, rút gọn là 1/3 ≈ 0,33.', 0.005),
+    num('Chloe đi vắng nửa tháng nên chỉ trả một nửa phần của mình. Hai người kia chia đều chỗ thiếu. Anna phải trả tất cả bao nhiêu?', 800 + 400 / 2 / 2, '$', 'Phần Chloe là $400, thiếu $200, chia đôi mỗi người thêm $100. 800 + 100.'),
+  ] },
+  terms: [
+    ['Tử số', 'Numerator', 'Số ở trên: lấy mấy phần.'],
+    ['Mẫu số', 'Denominator', 'Số ở dưới: cả cái cắt thành mấy phần.'],
+    ['Rút gọn', 'Simplify', 'Chia cả tử và mẫu cho cùng một số.'],
+    ['Quy đồng mẫu số', 'Common denominator', 'Đổi các phân số về cùng một mẫu để cộng, trừ.'],
+    ['Tỉ lệ', 'Ratio', 'So sánh các phần với nhau, như 2 : 3.'],
+    ['Tỉ lệ thuận', 'Direct proportion', 'Cái này gấp mấy lần thì cái kia gấp bấy nhiêu lần.'],
+    ['Tỉ lệ nghịch', 'Inverse proportion', 'Cái này gấp mấy lần thì cái kia chia đi bấy nhiêu lần.'],
+  ],
+});

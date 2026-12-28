@@ -16,7 +16,14 @@ export function grade(q: Question, input: Input): boolean {
   switch (q.kind) {
     case 'mcq': return input === q.right;
     case 'multi': return Array.isArray(input) && input.length === q.right.length && q.right.every((r) => (input as string[]).includes(r));
-    case 'num': return typeof input === 'string' && Math.abs(parseNum(input) - q.answer) <= q.tol + 1e-9;
+    case 'num': {
+      if (typeof input !== 'string') return false;
+      // "66.667" có thể là 66667 (kiểu Việt) hoặc 66,667 (kiểu Anh): khớp cách nào cũng nhận.
+      const plain = /^-?\d+\.\d+$/.test(input.trim()) ? Number(input.trim()) : NaN;
+      // Ngược lại, "1,250" có thể là 1,25 (kiểu Việt) hoặc 1250 (kiểu Anh).
+      const eng = /^-?[1-9]\d{0,2}(,\d{3})+$/.test(input.trim()) ? Number(input.trim().replace(/,/g, '')) : NaN;
+      return [parseNum(input), plain, eng].some((v) => Math.abs(v - q.answer) <= q.tol + 1e-9);
+    }
     case 'dir': return Array.isArray(input) && q.rows.every(([, d], i) => input[i] === d);
   }
 }

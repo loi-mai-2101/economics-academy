@@ -1,0 +1,83 @@
+import { bars, defineModule, dir, f, flow, lab, list, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { anova, chi2Stat } from './model';
+
+export default defineModule({
+  id: 13, title: 'So sánh các nhóm và thí nghiệm ngẫu nhiên', refs: 'MIT 14.30 (2009): bài 21–23 · MIT 18.05 (2022): buổi 18–19 (t hai mẫu, chi bình phương, ANOVA) · LSE ST110: kiểm định, ANOVA',
+  goal: 'Trả lời được câu hỏi "A có hơn B không", và biết khi nào khác biệt đó là do A gây ra.',
+  lessons: [
+    { title: 'So hai trung bình', idea: 'Chênh lệch giữa hai mẫu cũng dao động, và sai số của hai bên cộng dồn vào nhau.', blocks: [
+      p('Anna thử cách bày quán mới. 36 khách với cách mới tiêu trung bình $52, s = 12. 36 khách với cách cũ tiêu $46, s = 9. Chênh $6 là thật hay may rủi?'),
+      steps('Tính', 'Phương sai của trung bình nhóm mới: 144 ÷ 36 = 4. Nhóm cũ: 81 ÷ 36 = 2,25.', 'Hai nhóm độc lập nên cộng hai phương sai: SE = √(4 + 2,25) = $2,50.', 't = 6 ÷ 2,5 = **2,4**, vượt ngưỡng khoảng 2. P-value ≈ 2%.', 'Khoảng 95% cho chênh lệch: 6 ± 2 × 2,5, tức từ $1 tới $11.'),
+      m('SE = \\sqrt{\\frac{s_1^2}{n_1} + \\frac{s_2^2}{n_2}}', 'Phương sai của hiệu hai thứ độc lập là **tổng** hai phương sai, như bạn đã thấy ở chương 7.'),
+      p('H₀ ở đây là "hai trung bình thật bằng nhau", nên ta so chênh lệch với 0. Khoảng tin cậy không chứa 0, cùng một kết luận.'),
+      warn('Nhìn kỹ khoảng $1 tới $11: ta khá chắc cách mới **tốt hơn**, nhưng chưa biết rõ tốt hơn **bao nhiêu**.'),
+    ] },
+    { title: 'Đo cùng một người hai lần', idea: 'Khi so mỗi người với chính họ trước đó, khác biệt giữa người với người biến mất khỏi phép tính.', blocks: [
+      p('Năm nhân viên thử phần mềm mới. Số đơn xử lý mỗi giờ, trước và sau:'),
+      table(['Nhân viên', '1', '2', '3', '4', '5'], ['Trước', '10', '20', '15', '30', '25'], ['Sau', '12', '23', '16', '34', '25'], ['**Chênh**', '**2**', '**3**', '**1**', '**4**', '**0**']),
+      steps('Chỉ làm việc với dòng chênh lệch', 'Trung bình chênh: 10 ÷ 5 = 2 đơn.', 'Độ lệch chuẩn của năm số chênh: √(10 ÷ 4) = 1,58.', 'SE = 1,58 ÷ √5 = 0,707. t = 2 ÷ 0,707 = **2,83**.', '4 bậc tự do, ngưỡng 2,776. Vừa đủ để bác bỏ "trước và sau như nhau".'),
+      p('Nếu coi như hai nhóm người khác nhau, SE sẽ là khoảng 5 đơn vì có người làm 10, người làm 30. Chênh lệch 2 đơn sẽ chìm mất. Cách này gọi là so sánh **bắt cặp**.'),
+      warn('"Sau khác trước" chưa phải là "nhờ phần mềm". Có thể họ quen việc hơn, hoặc tuần sau ít đơn khó hơn. Và với chỉ 5 cặp, phép tính còn cần các số chênh gần giống đường chuông.'),
+    ] },
+    { title: 'Vì sao phải bốc thăm', idea: 'Bốc thăm làm hai nhóm giống nhau về mọi mặt, kể cả những mặt bạn không nghĩ tới.', blocks: [
+      p('Người học thêm khoá kỹ năng kiếm được nhiều hơn người không học. Khoá học giúp, hay những người chịu đi học vốn đã chăm và tham vọng hơn?'),
+      table(['', 'Tự chọn đi học', 'Bốc thăm đi học'], ['Hai nhóm ban đầu', 'Khác nhau về động lực, thời gian, tiền', 'Giống nhau, chỉ sai khác do may rủi'], ['Chênh lệch lương sau đó', 'Tác dụng khoá học **cộng** khác biệt có sẵn', 'Tác dụng khoá học **cộng** may rủi']),
+      p('Phần "may rủi" ta tính được bằng kiểm định. Phần "khác biệt có sẵn" thì không, vì ta không đo hết được. Đó là sức mạnh của **thí nghiệm ngẫu nhiên có đối chứng** (viết tắt RCT).'),
+      p('Có thể tự thấy phần may rủi mà không cần công thức nào: nếu nhãn "mới" và "cũ" chẳng có ý nghĩa gì, thì xáo nhãn lung tung cũng cho chênh lệch cỡ đó.'),
+      lab('shuffle'),
+      list('Có những câu hỏi không bốc thăm được, vì tốn kém hoặc trái đạo đức: không thể bốc thăm cho ai đó thất nghiệp. Khi đó nhà kinh tế tìm những tình huống **gần như** bốc thăm trong đời thật, chủ đề của Kinh tế lượng.'),
+    ] },
+    { title: 'So hai tỉ lệ', idea: 'Cùng một bộ hồ sơ, chỉ đổi cái tên, mà số cuộc gọi phỏng vấn đã khác.', blocks: [
+      p('Hai nhà kinh tế Marianne Bertrand và Sendhil Mullainathan gửi gần 5.000 hồ sơ giả tới các tin tuyển dụng ở Boston và Chicago (công bố năm 2004). Tên trên hồ sơ được **bốc thăm**: một nửa nghe như tên người da trắng, một nửa nghe như tên người Mỹ gốc Phi.'),
+      bars('Tỉ lệ hồ sơ được gọi lại', '%', [['Tên nghe như da trắng', 9.65], ['Tên nghe như gốc Phi', 6.45]]),
+      steps('Có phải do may rủi? Mỗi nhóm 2.435 hồ sơ', 'H₀: hai tỉ lệ thật bằng nhau. Khi đó gộp chung lại: 8,05% được gọi.', 'SE = √(0,0805 × 0,9195 × (1/2.435 + 1/2.435)) ≈ 0,78 điểm %.', 'z = (9,65 − 6,45) ÷ 0,78 ≈ **4,1**. Gần như không thể do may rủi.'),
+      p('Vì tên được bốc thăm, hồ sơ hai nhóm giống nhau về trình độ. Khác biệt còn lại, ngoài may rủi, là do **cái tên**. Tên nghe như da trắng được gọi nhiều hơn khoảng 50%. Nhà tuyển dụng nghĩ tới chủng tộc, hay cả tầng lớp xã hội, khi đọc cái tên thì còn được bàn tiếp.'),
+    ] },
+    { title: 'Chi bình phương: so cả một bảng đếm', idea: 'So số đếm thật với số đếm lẽ ra phải có nếu không có gì đặc biệt.', blocks: [
+      p('Quán có ba vị bánh. Trong 90 khách, 40 chọn vani, 28 chọn dâu, 22 chọn trà xanh. Khách có thật sự thích vị này hơn vị kia không? Nếu ba vị như nhau, mỗi vị lẽ ra khoảng 30.'),
+      steps('Ba vị bánh: lấy (thật − lẽ ra)², chia cho số lẽ ra', '(40 − 30)² ÷ 30 = 3,33. (28 − 30)² ÷ 30 = 0,13. (22 − 30)² ÷ 30 = 2,13.', 'Cộng lại được **5,6**. Con số này gọi là χ² (đọc là "khi bình phương").', 'Bậc tự do: 3 vị trừ 1 bằng 2. Ngưỡng 5% là 5,99.', '5,6 chưa vượt. Chưa đủ bằng chứng để nói khách thích khác nhau.'),
+      m('\\chi^2 = \\sum \\frac{(\\text{thật} - \\text{lẽ ra})^2}{\\text{lẽ ra}}', 'Chia cho số lẽ ra vì lệch 10 trên 30 đáng kể hơn lệch 10 trên 3.000. Dùng được khi mỗi ô có số lẽ ra từ khoảng 5 trở lên.'),
+      p('Cũng dùng được để hỏi **hai biến phân loại có độc lập không**. Số lẽ ra của mỗi ô bằng tổng dòng nhân tổng cột, chia tổng chung, đúng như điều kiện độc lập ở chương 7.'),
+      table(['Quay lại lần sau?', 'Có', 'Không', 'Tổng'], ['Có thẻ thành viên', '50 (lẽ ra 40)', '50 (lẽ ra 60)', '100'], ['Không có thẻ', '30 (lẽ ra 40)', '70 (lẽ ra 60)', '100']),
+      p('χ² = 2,5 + 1,67 + 2,5 + 1,67 = **8,33**, vượt ngưỡng 3,84 của 1 bậc tự do. Có thẻ và quay lại có liên quan. Nhưng thẻ có **làm** họ quay lại không thì chưa biết, vì khách tự chọn làm thẻ.'),
+    ] },
+    { title: 'Nhiều hơn hai nhóm: ANOVA', idea: 'So độ khác giữa các nhóm với độ khác vốn có bên trong mỗi nhóm.', blocks: [
+      p('Ba chi nhánh, mỗi nơi đo ba ngày (trăm đơn). So từng cặp thì phải làm nhiều phép thử, dễ báo động giả. **ANOVA** (phân tích phương sai) hỏi một câu duy nhất: có nhóm nào khác không?'),
+      table(['Chi nhánh', 'Ba ngày', 'Trung bình', 'Phương sai trong nhóm'], ['A', '4 · 5 · 6', '5', '1'], ['B', '6 · 7 · 8', '7', '1'], ['C', '8 · 9 · 10', '9', '1']),
+      steps('Tỉ số F', 'Khác biệt **giữa** các nhóm: phương sai của ba số 5, 7, 9 là 4. Nhân 3 vì mỗi trung bình gộp 3 ngày: được 12.', 'Khác biệt **trong** nhóm: trung bình là 1.', 'F = 12 ÷ 1 = **12**. Ngưỡng 5% ở đây là 5,14. Bác bỏ "ba nơi như nhau".'),
+      p('Vì sao phải nhân 3? Nếu ba nơi như nhau, trung bình của 3 ngày có phương sai bằng một phần ba phương sai từng ngày. Nhân 3 đưa nó về cùng thang, nên F sẽ quanh 1.'),
+      f('F = khác biệt giữa các nhóm ÷ khác biệt trong nhóm', 'F quanh 1: khớp với "chỉ là nhiễu". F lớn: khó tin rằng mọi nhóm như nhau. Cần các quan sát độc lập, độ trải trong các nhóm gần bằng nhau, và dữ liệu gần hình chuông nếu mẫu nhỏ.'),
+      flow(['people', 'Hai nhóm: t'], ['shuffle', 'Nhiều nhóm: F', 'ANOVA'], ['data', 'Bảng đếm: χ²']),
+    ] },
+  ],
+  quiz: [
+    num('Nhóm 1: s² = 50, n = 25. Nhóm 2: s² = 70, n = 35. Sai số chuẩn của chênh lệch hai trung bình là bao nhiêu?', 2, '', '√(50/25 + 70/35) = √(2 + 2).'),
+    num('Trung bình hai nhóm là 84 và 79, sai số chuẩn của chênh lệch là 2. t bằng bao nhiêu?', 2.5, '', '(84 − 79) ÷ 2.'),
+    mcq('Muốn thử giày chạy mới, cách nào tận dụng so sánh bắt cặp?', 'Mỗi người chạy cả giày cũ lẫn giày mới, thứ tự bốc thăm', ['Nhóm 1 chạy giày cũ, nhóm 2 chạy giày mới', 'Ai thích giày mới thì chạy giày mới', 'Cho mọi người chạy giày mới rồi hỏi cảm nhận'], 'Mỗi người làm đối chứng cho chính mình nên khác biệt về sức chạy bị loại bỏ. Bốc thăm thứ tự để khỏi lẫn với chuyện mệt.'),
+    mcq('Vì sao bốc thăm giúp kết luận nhân quả?', 'Hai nhóm chỉ khác nhau do may rủi và do can thiệp', ['Vì nó làm cho mẫu đại diện cho cả nước', 'Vì nó làm hiệu ứng lớn hơn và dễ thấy hơn', 'Vì nó loại bỏ hoàn toàn mọi may rủi'], 'Chọn ngẫu nhiên **vào mẫu** mới giúp đại diện. Chia nhóm ngẫu nhiên giúp hai nhóm giống nhau. May rủi vẫn còn, nhưng tính được.'),
+    num('Tung xúc xắc 60 lần. Mặt 6 lẽ ra xuất hiện bao nhiêu lần nếu xúc xắc cân?', 10, 'lần', '60 ÷ 6.'),
+    num('Trong 100 khách, 60 người chọn cửa trái, 40 người chọn cửa phải. H₀: hai cửa như nhau. χ² bằng bao nhiêu?', 4, '', '(60 − 50)² ÷ 50 + (40 − 50)² ÷ 50 = 2 + 2. Vượt ngưỡng 3,84.'),
+    num('Bảng 2 × 2: nhóm A có 20 có, 30 không; nhóm B có 30 có, 20 không. Ô "nhóm A, có" lẽ ra là bao nhiêu nếu độc lập?', 25, '', 'Tổng dòng 50 × tổng cột 50 ÷ 100.'),
+    num('Vẫn bảng: nhóm A có 20 có, 30 không; nhóm B có 30 có, 20 không. χ² bằng bao nhiêu?', chi2Stat([[20, 30], [30, 20]]), '', 'Mỗi ô lệch 5 so với 25: 25 ÷ 25 = 1, có bốn ô.'),
+    dir('Trong ANOVA, trung bình của các nhóm giữ nguyên nhưng dữ liệu trong mỗi nhóm bớt dao động. Điều gì xảy ra?', [['F', 'up'], ['P-value', 'down']], 'Mẫu số của F nhỏ đi. Cùng một khác biệt giữa các nhóm mà nền ít nhiễu hơn thì rõ hơn.'),
+    num('Ba nhóm: (1, 2, 3), (2, 3, 4), (3, 4, 5). F bằng bao nhiêu?', anova([[1, 2, 3], [2, 3, 4], [3, 4, 5]]).F, '', 'Trung bình 2, 3, 4 có phương sai 1, nhân 3 được 3. Trong nhóm là 1. F = 3 ÷ 1.'),
+    multi('Trường hợp nào chênh lệch có thể do khác biệt có sẵn, không phải do can thiệp?', ['Người tự đăng ký tập gym khoẻ hơn người không tập', 'Trường tư có điểm thi cao hơn trường công'], ['Người được bốc thăm nhận học bổng học lâu hơn người không trúng', 'Trang web hiện ngẫu nhiên hai kiểu nút và đếm lượt mua'], 'Hai trường hợp đầu là tự chọn. Hai trường hợp sau có bốc thăm nên hai nhóm vốn giống nhau.'),
+    mcq('Có 5 nhóm. Vì sao không làm kiểm định t cho cả 10 cặp?', 'Càng nhiều phép thử thì càng dễ có báo động giả', ['Kiểm định t chỉ dùng được khi có đúng 5 nhóm', 'Tính 10 cặp thì năng lực của mỗi phép thử bằng 0', 'Kiểm định t cần các nhóm có trung bình bằng nhau'], 'Mỗi phép thử có 5% báo động giả, 10 phép thử thì khả năng có ít nhất một lần cao hơn nhiều.'),
+    mcq('Cả 30 nhân viên dùng phần mềm mới. Tháng sau, so từng người với chính họ, năng suất tăng, P-value = 0,01. Kết luận nào đúng mức?', 'Năng suất đã tăng, nhưng chưa rõ có phải nhờ phần mềm', ['Phần mềm làm năng suất tăng, vì so từng người với chính họ', 'Có 99% khả năng phần mềm có tác dụng với các nhân viên này', 'Chưa có gì thay đổi, vì 30 người là quá ít để kết luận'], 'So bắt cặp loại bỏ khác biệt giữa người với người, không loại bỏ những thứ khác cũng đổi trong tháng đó. Muốn nói "nhờ" thì cần một nhóm đối chứng.'),
+  ],
+  study: { title: 'Nút "Mua ngay" màu gì?', story: 'Một trang web bốc thăm cho khách thấy nút xanh hoặc nút cam. Nút xanh: 5.000 khách, 200 người mua. Nút cam: 5.000 khách, 250 người mua. (Số liệu giả định.)', steps: [
+    num('Tỉ lệ mua của nhóm nút cam là bao nhiêu %?', 5, '%', '250 ÷ 5.000. Nhóm xanh là 4%.'),
+    num('Gộp hai nhóm, tỉ lệ mua chung là bao nhiêu %?', 4.5, '%', '450 ÷ 10.000.'),
+    num('Sai số chuẩn của chênh lệch hai tỉ lệ là bao nhiêu điểm %? (làm tròn 2 chữ số)', 100 * Math.sqrt(0.045 * 0.955 * (2 / 5000)), 'điểm %', '√(0,045 × 0,955 × 2/5.000) = 0,00415.', 0.01),
+    num('z bằng bao nhiêu? (làm tròn 1 chữ số)', 1 / (100 * Math.sqrt(0.045 * 0.955 * (2 / 5000))), '', '1 ÷ 0,415. Vượt 1,96.', 0.05),
+    mcq('Kết luận nào vững nhất?', 'Màu cam làm tăng tỉ lệ mua, ước lượng khoảng 1 điểm %', ['Màu cam tăng tỉ lệ mua đúng 25% ở mọi trang web', 'Hai màu có liên quan tới việc mua, nhưng không rõ cái nào gây ra', 'Khách thích màu cam vốn hay mua hàng hơn'], 'Màu được bốc thăm nên nói "làm tăng" được. Khoảng 95% là 0,2 tới 1,8 điểm, và chỉ đúng cho trang này, loại khách này.'),
+  ] },
+  terms: [
+    ['Kiểm định t hai mẫu', 'Two-sample t-test', 'So trung bình của hai nhóm độc lập.'],
+    ['So sánh bắt cặp', 'Paired comparison', 'Đo cùng một đối tượng hai lần rồi xét chênh lệch.'],
+    ['Thí nghiệm ngẫu nhiên có đối chứng', 'Randomised controlled trial (RCT)', 'Bốc thăm ai nhận can thiệp, ai không.'],
+    ['Kiểm định hoán vị', 'Permutation test', 'Xáo nhãn nhóm nhiều lần để xem may rủi tạo ra chênh lệch cỡ nào.'],
+    ['Kiểm định chi bình phương', 'Chi-square test', 'So số đếm thật với số đếm lẽ ra phải có.'],
+    ['Phân tích phương sai', 'Analysis of variance (ANOVA)', 'So khác biệt giữa các nhóm với khác biệt trong nhóm.'],
+  ],
+});

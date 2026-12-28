@@ -1,0 +1,77 @@
+import { defineModule, dir, f, lab, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { slope } from './model';
+
+export default defineModule({
+  id: 7, title: 'Toạ độ và đường thẳng', refs: 'Warwick Refresher 1.3: đồ thị phương trình bậc nhất · OpenLearn Succeed with maths 2: đọc và vẽ đồ thị',
+  goal: 'Nhìn một đường thẳng là viết được công thức, và nhìn công thức là hình dung được đường.',
+  lessons: [
+    { title: 'Hai con số chỉ một điểm', idea: 'Số thứ nhất đi ngang, số thứ hai đi dọc.', blocks: [
+      pic('coords'),
+      p('Điểm (3, 2): từ gốc O đi sang phải 3, rồi đi lên 2. Trục ngang gọi là **trục x**, trục đứng là **trục y**. Số âm thì đi sang trái hoặc đi xuống.'),
+      p('Đồ thị là cách kể chuyện bằng điểm. Taxi lấy $4 mở cửa và $2 mỗi km: đi 1 km hết $6 là điểm (1, 6), đi 3 km hết $10 là điểm (3, 10).'),
+      table(['Số km (x)', '0', '1', '2', '3'], ['Số tiền (y)', '4', '6', '8', '10']),
+      p('Chấm các điểm này lên giấy, chúng nằm **thẳng hàng**. Lý do: mỗi km thêm luôn cộng đúng $2.'),
+      warn('(3, 2) và (2, 3) là hai điểm khác nhau. Luôn viết x trước, y sau. (Sách phổ thông Việt Nam viết (3; 2) với dấu chấm phẩy.)'),
+    ] },
+    { title: 'Độ dốc: thêm 1 bên này, thêm mấy bên kia', idea: 'Độ dốc là y tăng bao nhiêu mỗi khi x tăng 1.', blocks: [
+      p('Làm 2 giờ được $30, làm 6 giờ được $90. Thêm 4 giờ thì thêm $60, vậy mỗi giờ thêm $15. Con số 15 đó là **độ dốc**, thường gọi là m.'),
+      m('m = \\frac{y_2 - y_1}{x_2 - x_1}', 'Phần y thay đổi chia cho phần x thay đổi. Số nhỏ 1 và 2 ở chân chỉ là tên: điểm thứ nhất, điểm thứ hai.'),
+      lab('rise'),
+      table(['Độ dốc', 'Đường đi', 'Chuyện'], ['Dương', 'Lên khi sang phải', 'Làm nhiều hơn thì lương nhiều hơn'], ['Bằng 0', 'Nằm ngang', 'Phí thuê bao, dùng bao nhiêu cũng vậy'], ['Âm', 'Xuống khi sang phải', 'Giá càng cao, bán càng ít'], ['Không có', 'Đứng thẳng', 'x không đổi nên phải chia cho 0, mà không ai chia cho 0 được']),
+      warn('Trừ theo cùng một thứ tự ở trên và ở dưới. Lấy 90 − 30 ở trên thì phải lấy 6 − 2 ở dưới, không phải 2 − 6.'),
+    ] },
+    { title: 'y = mx + b', idea: 'Biết chỗ bắt đầu và độ dốc là biết cả đường thẳng.', blocks: [
+      p('Taxi: y = 2x + 4. Số **2** là độ dốc: mỗi km thêm $2. Số **4** là chỗ bắt đầu: khi x = 0 thì y = 4, nên đường cắt trục đứng tại 4.'),
+      f('y = mx + b', 'm là độ dốc. b là tung độ gốc: độ cao của đường tại x = 0.'),
+      p('Có thể bạn từng học y = ax + b, với a là "hệ số góc". Cùng một thứ: sách Anh – Mỹ dùng chữ m, và ở đây gọi là độ dốc.'),
+      steps('Vẽ y = −2x + 10 không cần bảng', 'Chấm chỗ bắt đầu: (0, 10).', 'Độ dốc −2: đi phải 1 thì xuống 2. Tới (1, 8), rồi (2, 6).', 'Nối lại và kéo dài.', 'Đường chạm trục ngang khi y = 0: 0 = −2x + 10, tức x = 5.'),
+      p('Hai đường có cùng độ dốc thì **song song**: chúng tăng nhanh như nhau, chỉ khác chỗ bắt đầu.'),
+      warn('Độ dốc đọc trực tiếp chỉ khi y đứng một mình. Với 2y = 6x + 8 phải chia 2 trước: y = 3x + 4, độ dốc là 3, không phải 6.'),
+    ] },
+    { title: 'Viết công thức từ hai điểm', idea: 'Tìm độ dốc trước, rồi thay một điểm vào để tìm chỗ bắt đầu.', blocks: [
+      steps('Bán ở giá $5 được 70 vé, ở giá $8 được 40 vé. Tìm công thức', 'Gọi x là giá, y là số vé. Hai điểm: (5, 70) và (8, 40).', 'Độ dốc: (40 − 70) ÷ (8 − 5) = −30 ÷ 3 = −10. Mỗi đô tăng thêm làm mất 10 khách.', 'Công thức có dạng y = −10x + b. Thay điểm (5, 70): 70 = −50 + b, nên b = 120.', 'Được **y = −10x + 120**.', 'Thử với điểm kia: −10 × 8 + 120 = 40. Đúng.'),
+      p('Có công thức rồi, bạn đoán được những giá chưa thử: ở giá $6 thì −60 + 120 = 60 vé.'),
+      warn('Đừng đoán quá xa các điểm đã biết. Ở giá $15 công thức cho −30 vé, vô lý. Đường thẳng chỉ đáng tin quanh vùng có số liệu.'),
+    ] },
+    { title: 'Đường ngân sách', idea: 'Phương trình có cả x và y cũng là một đường thẳng: mọi cách tiêu hết cùng số tiền.', blocks: [
+      p('Có $40, cà phê $4 một ly, bánh $5 một cái. Mua x ly và y bánh, tiêu hết tiền: **4x + 5y = 40**.'),
+      steps('Vẽ 4x + 5y = 40 bằng hai điểm', 'Không mua cà phê, x = 0: 5y = 40, y = 8. Điểm (0, 8).', 'Không mua bánh, y = 0: 4x = 40, x = 10. Điểm (10, 0).', 'Nối hai điểm. Mọi điểm trên đường là một cách tiêu hết $40.', 'Đưa y về một mình: y = 8 − 0,8x. Một ly cà phê $4 đáng bằng 0,8 cái bánh $5, nên thêm một ly là bớt ngần ấy bánh.'),
+      pic('budget'),
+      p('Vùng dưới đường là 4x + 5y < 40: mua được mà còn dư tiền. Vùng trên đường là 4x + 5y > 40: không đủ tiền.'),
+      warn('Trong đồ thị cung cầu, nhà kinh tế đặt **giá ở trục đứng** và lượng ở trục ngang. Luôn đọc tên trục trước khi đọc độ dốc.'),
+    ] },
+  ],
+  quiz: [
+    num('Độ dốc của đường đi qua (1, 3) và (4, 15)?', slope(1, 3, 4, 15), '', '(15 − 3) ÷ (4 − 1) = 12 ÷ 3.'),
+    num('Độ dốc của đường đi qua (2, 20) và (6, 8)?', slope(2, 20, 6, 8), '', '(8 − 20) ÷ (6 − 2) = −12 ÷ 4. Đường đi xuống nên độ dốc âm.'),
+    num('Đường y = 5x − 7 cắt trục đứng ở độ cao nào?', -7, '', 'Tại x = 0 thì y = −7. Số 5 là độ dốc.'),
+    num('Đường y = −4x + 20 chạm trục ngang tại x bằng mấy?', 5, '', 'Cho y = 0: 4x = 20. Lấy luôn số 20 là đang đọc nhầm chỗ cắt trục đứng.'),
+    num('Độ dốc của đường 3y = 12x + 6?', 12 / 3, '', 'Chia 3 trước: y = 4x + 2. Chưa chia mà đọc ngay sẽ ra 12.'),
+    mcq('Đường nào song song với y = 3x + 1?', 'y = 3x − 8', ['y = −3x + 1', 'y = x + 3', 'y = 2x + 1'], 'Song song là cùng độ dốc 3, chỗ bắt đầu khác nhau. Cùng số 1 chỉ có nghĩa là cùng cắt trục đứng một chỗ.'),
+    mcq('Thợ điện lấy y = 45x + 60 đô cho x giờ làm. Số 60 là gì?', 'Phí tới nhà, chưa làm giờ nào đã tính', ['Tiền công của mỗi giờ làm việc', 'Tổng tiền phải trả cho một giờ làm', 'Số phút tối thiểu cho mỗi lần gọi'], 'Tại x = 0 thì y = 60. Mỗi giờ là $45, và một giờ đầu tiên hết tất cả $105.'),
+    num('Đường có độ dốc 3 và đi qua (2, 11). Tung độ gốc b là mấy?', 11 - 6, '', '11 = 3 × 2 + b.'),
+    num('Đường đi qua (10, 50) và (20, 30). Khi x = 15 thì y bằng mấy?', 50 + slope(10, 50, 20, 30) * 5, '', 'Độ dốc −2. Từ x = 10 đi thêm 5 thì y giảm 10.'),
+    num('Bán giá $10 được 90 áo, bán giá $16 được 60 áo. Mỗi đô tăng giá làm số áo thay đổi bao nhiêu? (giảm thì ghi dấu trừ)', slope(10, 90, 16, 60), 'áo', '(60 − 90) ÷ (16 − 10) = −30 ÷ 6.'),
+    num('Có $60, vé phim $12, bắp rang $6. Phương trình tiêu hết tiền là 12x + 6y = 60. Không mua vé nào thì mua được mấy bắp?', 60 / 6, 'phần', 'x = 0 thì 6y = 60.'),
+    num('Với ngân sách 12x + 6y = 60 (x vé phim $12, y phần bắp $6), mua thêm 1 vé thì phải bớt mấy phần bắp?', 12 / 6, 'phần', 'y = 10 − 2x: độ dốc −2. Một vé đắt bằng hai phần bắp.'),
+    multi('Điểm nào nằm trên đường y = 2x + 1?', ['(3, 7)', '(−1, −1)'], ['(7, 3)', '(1, 2)'], 'Thay x vào: 2 × 3 + 1 = 7, và 2 × (−1) + 1 = −1. Điểm (7, 3) là viết ngược thứ tự.'),
+    mcq('Đường nằm ngang ở độ cao 6 có phương trình nào?', 'y = 6', ['x = 6', 'y = 6x', 'y = x + 6'], 'Đi ngang thì y luôn là 6 với mọi x, độ dốc bằng 0. x = 6 là đường **đứng**.'),
+    dir('Phí taxi là y = 2x + 4. Hãng bỏ phí mở cửa từ $4 xuống $0 nhưng tăng giá mỗi km. Đường thẳng thay đổi thế nào?', [['Độ dốc', 'up'], ['Chỗ cắt trục đứng', 'down']], 'Giá mỗi km là độ dốc. Phí mở cửa là tung độ gốc.'),
+    mcq('Trên đồ thị, giá ở trục đứng và lượng ở trục ngang. Đường P = 50 − 2Q có độ dốc −2. Đọc thế nào?', 'Muốn bán thêm 1 món phải hạ giá $2', ['Tăng giá $1 thì bán ít đi 2 món', 'Mỗi món bán ra lỗ $2', 'Khi giá là $50 thì bán được 2 món'], 'Trục ngang là Q nên độ dốc trả lời: Q thêm 1 thì P đổi bao nhiêu. Tăng giá $1 chỉ làm mất nửa món.'),
+  ],
+  study: { title: 'Chọn chỗ thuê xe', story: 'Hãng A: $30 mỗi ngày cộng $0,20 mỗi km. Hãng B chỉ gửi hai hoá đơn cũ, đều cho một ngày thuê: đi 100 km hết $60, đi 200 km hết $70. Giá của B cũng là một đường thẳng. Gọi x là số km, y là tiền thuê một ngày.', steps: [
+    num('Thuê hãng A đi 150 km hết bao nhiêu?', 30 + 0.2 * 150, '$', '30 + 0,20 × 150.'),
+    num('Hãng B lấy bao nhiêu tiền mỗi km?', slope(100, 60, 200, 70), '$', '(70 − 60) ÷ (200 − 100) = 0,10.', 0.001),
+    num('Phí cố định mỗi ngày của hãng B?', 60 - 0.1 * 100, '$', 'Thay điểm (100, 60): 60 = 0,10 × 100 + b.'),
+    mcq('Trên đồ thị, hai đường trông thế nào?', 'A bắt đầu thấp hơn nhưng dốc hơn', ['A bắt đầu cao hơn và dốc hơn', 'Hai đường song song với nhau', 'B bắt đầu thấp hơn nhưng dốc hơn'], 'A: 30 và 0,20. B: 50 và 0,10. Vậy A rẻ khi đi ít, B rẻ khi đi nhiều.'),
+    num('Đi bao nhiêu km thì hai hãng tốn bằng nhau?', (50 - 30) / (0.2 - 0.1), 'km', '30 + 0,2x = 50 + 0,1x → 0,1x = 20.', 0.1),
+  ] },
+  terms: [
+    ['Toạ độ', 'Coordinates', 'Cặp số (x, y) chỉ vị trí một điểm.'],
+    ['Độ dốc', 'Slope (gradient)', 'y đổi bao nhiêu khi x tăng 1.'],
+    ['Tung độ gốc', 'Intercept', 'Độ cao của đường tại x = 0.'],
+    ['Đường thẳng', 'Straight line', 'Đồ thị của y = mx + b.'],
+    ['Song song', 'Parallel', 'Cùng độ dốc, không bao giờ cắt nhau.'],
+    ['Đường ngân sách', 'Budget line', 'Mọi cách tiêu hết cùng một số tiền.'],
+  ],
+});

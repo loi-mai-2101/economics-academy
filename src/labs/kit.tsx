@@ -1,6 +1,6 @@
 // Đồ chơi dựng đồ thị: khung trục, đường, vùng, điểm, thanh trượt, số đọc, thử thách.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { useKept } from '../engine/resume';
+import { keep, keptOf, useKept } from '../engine/resume';
 
 const W = 560, H = 360, M = { l: 48, r: 98, t: 26, b: 42 };
 interface Scale { x: (v: number) => number; y: (v: number) => number; xMax: number; yMax: number }
@@ -110,25 +110,41 @@ export function Dot({ x, y, label, tone = 'mute', guide = true }: { x: number; y
   );
 }
 
+/** Mã đồ thị ("micro1.ppf"), để thanh trượt, nút chọn và thử thách nhớ giá trị khi rời trang mà đồ thị không phải làm gì. */
+export const LabId = createContext('');
+/** Lúc mở lại: đặt về giá trị đã nhớ. Vài thanh chung một mảng thì `set` đè nhau, nên thử lại qua vài lần vẽ. */
+function useRestore<T extends number | string>(label: string, value: T, set: (v: T) => void, valid: (v: T) => boolean) {
+  const lab = useContext(LabId), key = useRef(`${lab}/${label}`).current, tries = useRef(10); // giữ nhãn lúc mở: có nhãn đổi theo giá trị
+  useLayoutEffect(() => {
+    if (!tries.current) return;
+    const old = keptOf(key) as T | undefined;
+    if (typeof old !== typeof value || !valid(old!) || old === value) { tries.current = 0; return; }
+    tries.current--; set(old!);
+  });
+  return (v: T) => { tries.current = 0; keep(key, v); set(v); };
+}
+
 export function Slider({ label, value, set, min, max, step = 1, unit = '' }: { label: string; value: number; set: (v: number) => void; min: number; max: number; step?: number; unit?: string }) {
+  const put = useRestore(label, value, set, (v) => v >= min && v <= max);
   return (
     <label className="slider">
       <span>{label}<b>{fmt(value, 2)}{unit && ` ${unit}`}</b></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => put(Number(e.target.value))} />
     </label>
   );
 }
 export function Choice<T extends string>({ options, value, set, label }: { options: [T, string][]; value: T; set: (v: T) => void; label: string }) {
-  return <div className="choice" role="group" aria-label={label}>{options.map(([k, name]) => <button key={k} type="button" aria-pressed={k === value} onClick={() => set(k)}>{name}</button>)}</div>;
+  const put = useRestore(label, value, set, (v) => options.some(([k]) => k === v));
+  return <div className="choice" role="group" aria-label={label}>{options.map(([k, name]) => <button key={k} type="button" aria-pressed={k === value} onClick={() => put(k)}>{name}</button>)}</div>;
 }
 export const Stats = ({ items }: { items: [string, string, Tone?][] }) => (
   <dl className="stats" aria-live="polite">{items.map(([k, v, tone]) => <div key={k}><dt>{tone && <i className={`key ${tone}`} />}{k}</dt><dd>{v}</dd></div>)}</dl>
 );
 /** Thử thách tự đánh dấu khi đạt, và giữ dấu dù kéo tiếp. */
-export function Goals({ id, items }: { id: string; items: [string, boolean][] }) {
-  const [done, setDone] = useKept<Record<number, true>>(`goals.${id}`, {});
+export function Goals({ items }: { items: [string, boolean][] }) {
+  const [won, setWon] = useKept<string>(`${useContext(LabId)}/goals`, ''), done = Object.fromEntries(won.split(',').filter(Boolean).map((i) => [i, true])) as Record<number, true>;
   const hit = items.map(([, ok], i) => (ok ? i : -1)).filter((i) => i >= 0 && !done[i]).join();
-  useEffect(() => { if (hit) setDone({ ...done, ...Object.fromEntries(hit.split(',').map((i) => [i, true])) }); }, [hit]);
+  useEffect(() => { if (hit) setWon([won, hit].filter(Boolean).join()); }, [hit]);
   return (
     <div className="goals"><b>Thử thách</b>
       <ul>{items.map(([text], i) => <li key={text} className={done[i] ? 'done' : ''}><span aria-hidden>{done[i] ? '✓' : '○'}</span> {text}{done[i] && <span className="sr-only"> (đã đạt)</span>}</li>)}</ul>
@@ -143,7 +159,7 @@ export function Lab({ title, hint, plot, controls, stats, goals, children }: { t
       <div className="lab-side">
         <div className="controls">{controls}</div>
         {stats && <Stats items={stats} />}
-        <Goals id={title} items={goals} />
+        <Goals items={goals} />
       </div>
     </section>
   );

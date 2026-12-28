@@ -1,0 +1,82 @@
+import { defineModule, dir, ex, flow, lab, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { ben, curvedCS, leftSum, round } from './model';
+
+export default defineModule({
+  id: 7, title: 'Tích phân: cộng dồn những phần rất nhỏ', refs: 'MIT 18.01 (2006): buổi 15, 18–20, 30 · LSE MA108: tích phân',
+  goal: 'Từ một đại lượng biên, tính lại được tổng: tổng chi phí, thặng dư, giá trị một dòng tiền.',
+  lessons: [
+    { title: 'Diện tích là tổng cộng dồn', idea: 'Cộng chi phí của từng mẩu sản xuất nhỏ, bạn được diện tích dưới đường chi phí biên.', blocks: [
+      p('Biết chi phí biên của Ben là MC = 40 + 20Q. Làm 4 bàn thì tốn tổng cộng bao nhiêu, chưa kể tiền thuê? Bàn sau tốn hơn bàn trước, nên không thể lấy một con số nhân với 4.'),
+      steps('Cắt thành 4 đoạn, mỗi đoạn 1 bàn', 'Coi như chi phí biên không đổi trong mỗi đoạn, lấy mức ở đầu đoạn: 40, 60, 80, 100.', 'Cộng lại: 40 + 60 + 80 + 100 = $280.', 'Con số này hơi thiếu, vì trong mỗi đoạn chi phí còn tăng. Cắt mỏng hơn thì thiếu ít hơn.'),
+      lab('riemann'),
+      p('Cắt mỏng vô hạn thì tổng tiến về đúng **$320**: diện tích dưới đường MC. Giới hạn đó gọi là **tích phân**.'),
+      m('\\int_0^4 (40+20Q)\\,dQ = 320', 'Dấu ∫ là chữ S kéo dài, viết tắt của "tổng". dQ là bề rộng rất nhỏ của mỗi mẩu. 0 và 4 là chỗ bắt đầu và kết thúc.'),
+    ] },
+    { title: 'Tích phân là đi ngược đạo hàm', idea: 'Muốn cộng dồn một độ dốc, hãy tìm hàm có đúng độ dốc đó.', blocks: [
+      p('Hàm nào có đạo hàm là 40 + 20Q? Đi ngược quy tắc luỹ thừa: 40Q + 10Q². Đó chính là phần chi phí biến đổi của Ben. Tại Q = 4: 160 + 160 = 320, khớp với diện tích.'),
+      flow(['chart', 'Tổng chi phí', 'C(Q)'], ['down', 'Lấy đạo hàm', 'ra chi phí biên'], ['up', 'Lấy tích phân', 'về lại tổng']),
+      m("\\int_a^b F'(x)\\,dx = F(b) - F(a)", 'Đây là **định lý cơ bản của giải tích**. F gọi là nguyên hàm. Cộng mọi thay đổi nhỏ thì được thay đổi tổng.'),
+      table(['Hàm cần cộng dồn', 'Một nguyên hàm'], ['`x^n` (n khác −1)', '`\\frac{x^{n+1}}{n+1}`'], ['`\\frac{1}{x}`', '`\\ln x` (khi x > 0)'], ['`e^{rx}`', '`\\frac{1}{r}e^{rx}`'], ['hằng số k', '`kx`']),
+      p('Thử một bài: tính `\\int_1^3 (6x^2 + 4)\\,dx`.'),
+      steps('Ba bước', 'Nguyên hàm: `2x^3 + 4x`. Thử lại bằng đạo hàm: `6x^2 + 4`, đúng.', 'Tại 3: 54 + 12 = 66. Tại 1: 2 + 4 = 6.', 'Trừ: **60**.'),
+      warn('Đạo hàm làm mất hằng số, nên nguyên hàm phải cộng thêm một hằng số chưa biết, viết là + C. Với chi phí, hằng số đó là **chi phí cố định**: biết MC không cho bạn biết tiền thuê.'),
+    ] },
+    { title: 'Thặng dư khi đường cầu cong', idea: 'Phần lời của người mua là diện tích dưới đường cầu, trừ đi số tiền đã trả.', blocks: [
+      p('Trong Vi mô 1, thặng dư là một tam giác vì đường cầu thẳng. Cầu cong thì công thức tam giác sai, phải cộng từng mẩu.'),
+      lab('cs'),
+      steps('Cầu P = 100 − Q², giá vé $64', 'Lượng mua: 64 = 100 − Q², nên Q = 6 (nghìn vé).', 'Tổng mức sẵn lòng trả: `\\int_0^6 (100 - Q^2)\\,dQ = \\left[100Q - \\frac{Q^3}{3}\\right]_0^6 = 600 - 72 = 528`.', 'Tiền thật trả: 64 × 6 = 384.', 'Thặng dư tiêu dùng CS = 528 − 384 = **144** nghìn $. Công thức tam giác chỉ cho 108.'),
+      p('Ngoặc vuông với hai số bên cạnh nghĩa là: thay số trên, trừ đi thay số dưới.'),
+      ex('**Thặng dư sản xuất** làm ngược lại: tiền thu được trừ diện tích dưới đường cung. Cung P = 10 + 1,5Q² cũng cho 6 nghìn vé ở giá $64. Diện tích dưới cung là 60 + 108 = 168, nên người bán lời 384 − 168 = **216** nghìn $.'),
+    ] },
+    { title: 'Từ dòng chảy tới kho chứa', idea: 'Dòng chảy đo trong mỗi năm. Cộng dồn theo thời gian thì được kho.', blocks: [
+      table(['Dòng chảy (mỗi năm)', 'Kho (tại một lúc)'], ['Đầu tư', 'Vốn, máy móc'], ['Thâm hụt ngân sách', 'Nợ công'], ['Tiết kiệm', 'Tài sản']),
+      ex('Một nước đầu tư 20 + 3t tỉ đô mỗi năm, t tính từ hôm nay. Sau 4 năm, vốn tăng `\\int_0^4 (20+3t)\\,dt = 80 + 24` = **104 tỉ**, nếu máy móc không hao mòn.'),
+      p('Tiền đến đều từng ngày thì sao? Mỗi mẩu tiền tại lúc t được quy về hôm nay bằng cách nhân `e^{-rt}`, rồi cộng hết lại.'),
+      steps('Cửa hàng thu đều $1.000 mỗi năm trong 10 năm, lãi 5% nhập liên tục', 'Giá trị hôm nay: `PV = \\int_0^{10} 1000\\,e^{-0{,}05t}\\,dt`.', 'Nguyên hàm của `e^{-0{,}05t}` là `\\frac{1}{-0{,}05}e^{-0{,}05t} = -20\\,e^{-0{,}05t}`.', 'Thay số: 1.000 × 20 × `(1 - e^{-0{,}5})` = 20.000 × 0,3935.', 'Được **$7.869**, ít hơn $10.000 vì phần lớn tiền đến muộn.'),
+    ] },
+    { title: 'Đổi biến: quy tắc chuỗi đi ngược', idea: 'Nếu thấy một cụm và đạo hàm của cụm đó đứng cạnh, hãy gọi cả cụm là một chữ.', blocks: [
+      p('Trang bán vé đón `\\frac{2x}{x^2+1}` nghìn khách mỗi giờ vào lúc x giờ sau khi mở bán. Ba giờ đầu có bao nhiêu khách?'),
+      steps('Cộng dồn khách từ giờ 0 tới giờ 3', 'Cần tính `\\int_0^3 \\frac{2x}{x^2+1}\\,dx`.', 'Mẫu là cụm `x^2+1`, và tử `2x` đúng là đạo hàm của nó. Đặt `u = x^2+1`, thì `du = 2x\\,dx`.', 'Đổi luôn hai đầu: x = 0 thì u = 1, x = 3 thì u = 10.', 'Bài toán thành `\\int_1^{10} \\frac{1}{u}\\,du = \\ln 10 - \\ln 1`.', 'Bằng **2,303** nghìn khách.'),
+      p('Vì sao được phép? Vì quy tắc chuỗi nhân thêm đạo hàm của ruột. Đi ngược lại thì phần đạo hàm đó phải có mặt sẵn để "nuốt" vào du.'),
+      warn('Thiếu một hằng số thì bù được: `\\int x\\,e^{x^2}dx = \\frac{1}{2}\\int 2x\\,e^{x^2}dx`. Thiếu hẳn chữ x thì không bù được, cách này không dùng được.'),
+    ] },
+    { title: 'Từng phần: quy tắc tích đi ngược', idea: 'Gặp tích của hai thứ khác loại, đổi nó thành một tích phân dễ hơn.', blocks: [
+      p('Một mỏ mới mở có thu nhập tăng đều: năm thứ t thu t triệu đô mỗi năm. Lãi 10%. Giá trị hôm nay của 10 năm đầu là `\\int_0^{10} t\\,e^{-0{,}1t}\\,dt`. Có t nhân với một hàm mũ, đổi biến không giúp được.'),
+      m("\\int u\\,v'\\,dx = u\\,v - \\int u'\\,v\\,dx", 'Lấy quy tắc tích, tích phân hai vế rồi chuyển một phần sang bên kia.'),
+      steps('Áp dụng cho mỏ', "Chọn u = t vì đạo hàm của nó gọn lại: u' = 1. Còn `v' = e^{-0{,}1t}`, nên `v = -10e^{-0{,}1t}`.", "Phần uv từ 0 tới 10: `-10 \\cdot 10\\,e^{-1} - 0 = -100e^{-1}`.", "Phần còn lại: `+\\int_0^{10} 10\\,e^{-0{,}1t}dt = 100(1 - e^{-1})`.", 'Cộng: `100 - 200e^{-1}` = 100 − 73,58 = **26,42** triệu đô.'),
+      p('Mẹo chọn: lấy u là phần **đơn giản đi** khi đạo hàm (t, ln t). Lấy v\' là phần dễ tìm nguyên hàm (hàm mũ).'),
+    ] },
+  ],
+  quiz: [
+    num('MC = 10 + 6Q. Chi phí biến đổi khi làm từ 0 tới 5 đơn vị?', 50 + 75, '$', 'Nguyên hàm 10Q + 3Q², tại 5: 50 + 75.'),
+    num('MC của Ben là 40 + 20Q. Tăng từ 4 lên 6 bàn thì tốn thêm bao nhiêu?', ben.C(6) - ben.C(4), '$', '(240 + 360) − (160 + 160).'),
+    num('Ước lượng diện tích dưới MC = 40 + 20Q từ 0 tới 4 bằng 2 cột, lấy chiều cao ở mép trái.', leftSum(ben.MC, 4, 2), '$', 'Hai cột rộng 2, cao 40 và 80: 80 + 160. Diện tích thật là 320.'),
+    mcq('Biết MC = 5 + 2Q. Điều gì **chưa** tính được?', 'Chi phí cố định', ['Chi phí tăng thêm khi đi từ Q = 2 tới Q = 7', 'Tổng chi phí biến đổi tại Q = 10', 'Chi phí của mẩu sản xuất tiếp theo tại Q = 4'], 'Đạo hàm làm mất hằng số. Tích phân chỉ cho lại phần thay đổi.'),
+    num('Tính `\\int_0^2 (3x^2 + 2x)\\,dx`.', 8 + 4, '', 'Nguyên hàm x³ + x². Tại 2: 8 + 4.'),
+    num('Tính `\\int_1^{e} \\frac{4}{x}\\,dx`.', 4, '', '4 ln e − 4 ln 1 = 4 − 0.'),
+    num('Cầu P = 100 − Q², giá $19. Thặng dư tiêu dùng? (nghìn $)', curvedCS(19).cs, 'nghìn $', 'Q = 9. Diện tích 900 − 243 = 657, trừ tiền trả 19 × 9 = 171.', 0.5),
+    mcq('Đâu là một dòng chảy, không phải kho?', 'Số tiền thâm hụt trong năm 2025', ['Tổng nợ công cuối năm 2025', 'Số nhà máy hiện có của một nước', 'Số dư tài khoản vào sáng nay'], 'Dòng chảy đo trong một khoảng thời gian. Ba thứ kia đo tại một thời điểm.'),
+    dir('Dòng tiền $1.000 mỗi năm trong 10 năm, chảy đều. Lãi suất tăng. Điều gì xảy ra?', [['Tổng số đô nhận được', 'same'], ['Giá trị quy về hôm nay', 'down']], 'Vẫn nhận $10.000, nhưng mỗi mẩu tiền bị chiết khấu mạnh hơn.'),
+    num('Đầu tư mỗi năm là 6t tỉ đô. Vốn tăng bao nhiêu từ năm t = 1 tới t = 3?', 27 - 3, 'tỉ $', 'Nguyên hàm 3t²: 27 − 3.'),
+    mcq('Để tính `\\int 3x^2\\sqrt{x^3+1}\\,dx`, nên đặt u là gì?', '`x^3 + 1`', ['`3x^2`', '`\\sqrt{x}`', '`x^2`'], 'Đạo hàm của x³ + 1 là 3x², có sẵn bên ngoài căn.'),
+    num('Tính `\\int_0^1 2x\\,e^{x^2}\\,dx`. (2 chữ số lẻ)', round(Math.E - 1, 2), '', 'Đặt u = x²: tích phân từ 0 tới 1 của e mũ u, bằng e − 1.'),
+    multi('Những điều nào đúng về tích phân?', ['Tích phân của MC cho phần chi phí tăng thêm', 'Tích phân từ a tới a bằng 0'], ['Tích phân của tích bằng tích các tích phân', 'Mỗi hàm chỉ có đúng một nguyên hàm'], 'Không có chút bề rộng nào thì diện tích bằng 0. Nguyên hàm còn sai khác nhau một hằng số.'),
+    num('Tính `\\int_0^1 x\\,e^x\\,dx` bằng tích phân từng phần.', 1, '', 'Chọn u = x, v = e mũ x. Phần uv từ 0 tới 1 là e. Trừ tích phân của e mũ x là e − 1. Còn lại 1.'),
+    num('Cung `P = 10 + 3Q^2`, giá $22. Thặng dư sản xuất là bao nhiêu?', 22 * 2 - (10 * 2 + 2 ** 3), '$', 'Q = 2, thu 44. Diện tích dưới đường cung: 10Q + Q³ = 28. Còn 44 − 28.'),
+  ],
+  study: { title: 'Dự án nước sạch', story: 'Một thị trấn bán nước với cầu `P = 27 - 3Q^2` ($ mỗi khối, Q nghìn khối mỗi ngày). Chi phí biên không đổi, $15 mỗi khối. Thị trấn đặt giá bằng chi phí biên.', steps: [
+    num('Mỗi ngày bán bao nhiêu nghìn khối?', 2, 'nghìn khối', '27 − 3Q² = 15, nên Q² = 4.'),
+    num('Tổng mức sẵn lòng trả, tức diện tích dưới đường cầu từ 0 tới 2?', 54 - 8, 'nghìn $', 'Nguyên hàm 27Q − Q³: 54 − 8.'),
+    num('Thặng dư tiêu dùng mỗi ngày?', 46 - 30, 'nghìn $', '46 − 15 × 2.'),
+    num('Nếu lấy công thức tam giác ½ × 2 × (27 − 15) thì ra bao nhiêu?', 0.5 * 2 * 12, 'nghìn $', 'Thấp hơn 16, vì đường cầu phồng lên trên đoạn thẳng.'),
+    mcq('Hệ thống ống tốn $5 triệu. Thặng dư 16 nghìn $ mỗi ngày là khoảng 5,8 triệu mỗi năm. Kết luận nào hợp lý?', 'Lợi ích mỗi năm đã vượt chi phí xây, đáng cân nhắc làm', ['Không đáng làm, vì bán nước không có lãi', 'Không đáng làm, vì 16 nghìn nhỏ hơn 5 triệu', 'Chỉ nên làm nếu đặt giá cao hơn $15'], 'Thị trấn không lãi đồng nào khi bán bằng chi phí biên, nhưng người dân được lợi. So 16 nghìn mỗi **ngày** với 5 triệu một lần là so lệch thời gian.'),
+  ] },
+  terms: [
+    ['Tích phân xác định', 'Definite integral', 'Tổng của vô số mẩu rất nhỏ giữa hai đầu mút.'],
+    ['Nguyên hàm', 'Antiderivative', 'Hàm có đạo hàm bằng hàm đã cho.'],
+    ['Định lý cơ bản của giải tích', 'Fundamental theorem of calculus', 'Tích phân của đạo hàm bằng thay đổi tổng.'],
+    ['Đổi biến', 'Substitution', 'Gọi cả một cụm là u để bài gọn lại.'],
+    ['Tích phân từng phần', 'Integration by parts', 'Quy tắc tích đi ngược.'],
+    ['Dòng chảy và kho', 'Flow and stock', 'Đo trong một khoảng thời gian, và đo tại một thời điểm.'],
+  ],
+});

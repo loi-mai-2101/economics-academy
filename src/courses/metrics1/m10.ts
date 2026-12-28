@@ -1,0 +1,78 @@
+import { bars, defineModule, dir, ex, flow, lab, list, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { moulton } from './model';
+
+export default defineModule({
+  id: 10, title: 'Khi sai số chuẩn nói sai', refs: 'LSE EC1C1 (2026/27): sai số chuẩn · MIT 14.32 (2022): ghi chú bài giảng 10 (vấn đề của sai số chuẩn) · MIT 14.32 (2007): mục 7, 13a, 13b · Krueger (1999) · Cameron & Miller (2015)',
+  goal: 'Biết hồi quy cần những giả định nào, và chọn đúng loại sai số chuẩn.',
+  lessons: [
+    { title: 'Hồi quy cần những gì?', idea: 'Một số giả định giữ cho hệ số đúng. Một số khác chỉ giữ cho sai số chuẩn đúng.', blocks: [
+      table(['Giả định', 'Nói bằng lời', 'Nếu sai thì hỏng gì'],
+        ['E(u | X) = 0', 'Thứ bị bỏ ngoài không đi cùng X', '**Hệ số** lệch. Nặng nhất'],
+        ['Lấy mẫu ngẫu nhiên', 'Người này không kéo theo người kia', 'Sai số chuẩn sai. Mẫu chọn lệch thì hệ số cũng lệch'],
+        ['X không trùng nhau hoàn toàn', 'Không biến nào suy ra được từ các biến khác', 'Không tính được'],
+        ['Ít điểm quá cực đoan', 'Không một người kéo cả đường', 'Kết quả bấp bênh'],
+        ['Nhiễu đều', 'u lớn nhỏ như nhau ở mọi mức X', 'Chỉ sai số chuẩn sai. Dễ sửa']),
+      p('Khi thêm cả giả định cuối, OLS là cách chính xác nhất trong nhóm "không chệch và tính bằng cách cộng có trọng số các Y". Đó là **định lý Gauss–Markov**.'),
+      p('Không cần Y có hình chuông. Với mẫu đủ lớn, định lý giới hạn trung tâm lo cho hệ số, như nó đã lo cho trung bình ở môn Thống kê.'),
+      warn('Giả định đầu không kiểm được bằng dữ liệu. Phần dư luôn không tương quan với X **do phép tính**, nên nhìn phần dư không biết được u có dính X hay không.'),
+    ] },
+    { title: 'Đám mây hình quạt', idea: 'Nhiễu lớn dần theo X thì công thức SE kiểu cũ hay báo quá nhỏ.', blocks: [
+      p('Nhà nghèo chi cho ăn uống gần giống nhau, vì chẳng có mấy lựa chọn. Nhà giàu thì có nhà ăn ngoài mỗi tối, có nhà tự nấu. Thu nhập càng cao, chi tiêu càng tản.'),
+      lab('fan'),
+      p('Nhiễu tản đều gọi là **phương sai đều**, tản không đều gọi là **phương sai thay đổi**. Công thức cũ lấy một mức nhiễu chung cho mọi người. Nhưng những điểm ở rìa, chỗ có sức kéo mạnh nhất, lại đang nhiễu hơn mức chung đó.'),
+      warn('Hệ số vẫn **không** lệch. Chỉ SE sai. Nhưng SE quá nhỏ thì t quá lớn, và bạn sẽ báo "có ý nghĩa thống kê" cho thứ chỉ là may rủi. Nếu nhiễu lớn ở **giữa** thay vì ở rìa thì ngược lại: SE cũ báo quá lớn.'),
+    ] },
+    { title: 'Sai số chuẩn vững', idea: 'Dùng phần dư của chính từng điểm, thay vì một mức nhiễu chung.', blocks: [
+      m('SE_{\\text{vững}} = \\frac{\\sqrt{\\sum (X_i - \\bar{X})^2\\, \\hat u_i^2}}{\\sum (X_i - \\bar{X})^2}', 'Điểm vừa ở xa trung bình vừa có phần dư lớn thì bị tính nặng. Phần mềm còn nhân thêm một hệ số nhỏ để bù cho mẫu ít.'),
+      steps('Năm nhân viên của Anna', 'X − 2 là −2, −1, 0, 1, 2. Phần dư là 0, 0, 1, −2, 1.', 'Nhân từng cặp rồi bình phương: 0, 0, 0, 4, 4. Cộng: **8**.', 'SE vững = √8 ÷ 10 = **0,28**.', 'Bù cho mẫu ít, nhân √(5 ÷ 3) = 1,29: ra **0,37**. Công thức cũ cho 0,45.'),
+      p('SE vững đúng cả khi nhiễu đều lẫn không đều, miễn là mẫu đủ lớn. Vì vậy các bài báo kinh tế dùng nó làm mặc định. Mẫu tí hon như trên thì cả hai đều không đáng tin lắm.'),
+      p('Y là 0/1 (chương 8) thì nhiễu gần như chắc chắn không đều: xác suất gần 50% dao động mạnh hơn xác suất gần 0% hay 100%. Vì vậy mô hình xác suất tuyến tính luôn đi kèm SE vững.'),
+      p('Trong phần mềm, thường chỉ thêm một chữ: "robust" ở Stata, "HC1" hoặc "HC3" ở Python.'),
+    ] },
+    { title: 'Học cùng lớp thì giống nhau', idea: 'Can thiệp chia theo lớp thì số lớp mới đáng kể, không phải số học sinh.', blocks: [
+      p('Bốc thăm 20 lớp: 10 lớp học kiểu mới, 10 lớp kiểu cũ, mỗi lớp 30 học sinh. Có 600 học sinh, nhưng bạn cùng lớp chung thầy, chung ồn ào, chung hôm mất điện. Họ không phải 30 mẩu tin độc lập.'),
+      lab('cluster'),
+      ex('Thí nghiệm lớp nhỏ ở bang Tennessee (Mỹ, từ năm 1985) bốc thăm khoảng 11.600 học sinh vào các lớp. Alan Krueger (1999) thấy lớp 13–17 bạn giúp điểm tăng khoảng 4 bậc trên thang xếp hạng 100 bậc trong năm đầu. Đếm học sinh thì nhiều, nhưng can thiệp đi theo **lớp**.'),
+      m('\\frac{SE_{\\text{đúng}}}{SE_{\\text{thường}}} \\approx \\sqrt{1 + (m - 1)\\rho}', 'm là số người mỗi cụm. ρ (đọc là "rô") là tương quan giữa hai người cùng cụm.'),
+      steps('30 học sinh mỗi lớp, tương quan chỉ 0,1', '1 + 29 × 0,1 = 3,9.', '√3,9 = **1,97**. SE thật gần gấp đôi SE thường.', 'Một t = 3 tưởng chắc chắn thật ra chỉ khoảng 1,5.'),
+      p('Cách sửa: **sai số chuẩn theo cụm**. Nó gộp phần dư theo từng lớp trước, rồi mới bình phương. Nguyên tắc: gom cụm ở cấp mà can thiệp được chia.'),
+      warn('Cách này cần nhiều cụm. Ít cụm thì SE theo cụm cũng hay quá nhỏ, phải dùng cách khác. Thế nào là ít thì không có ranh giới chung: Cameron và Miller (2015) nói tuỳ tình huống, từ dưới 20 tới dưới 50 cụm.'),
+    ] },
+    { title: 'Hôm nay giống hôm qua', idea: 'Dữ liệu theo thời gian cũng là một kiểu cụm: các ngày gần nhau giống nhau.', blocks: [
+      p('Thất nghiệp tháng này cao thì tháng sau thường vẫn cao. 120 tháng liên tiếp không phải 120 mẩu tin độc lập. Hiện tượng này gọi là **tương quan chuỗi**.'),
+      ex('Theo dõi 50 bang qua 20 năm có 1.000 dòng dữ liệu. Nhưng luật đổi theo bang và kéo dài nhiều năm, nên gom cụm theo **bang**: 50 cụm.'),
+      flow(['ask', 'Dữ liệu một thời điểm, chọn từng người?', 'SE vững'], ['people', 'Can thiệp chia theo nhóm?', 'SE theo cụm'], ['calendar', 'Một chuỗi theo thời gian?', 'SE cho tương quan chuỗi (Newey–West)']),
+      bars('Cùng một hệ số 1,2, ba loại SE (giả định)', '', [['t với SE thường', 4], ['t với SE vững', 3.2], ['t theo cụm', 1.6]], ['ngưỡng', 1.96]),
+      list('Hệ số không đổi khi đổi loại SE. Chỉ mức chắc chắn đổi.', 'Chọn loại SE theo **cách dữ liệu được tạo ra**, trước khi xem kết quả nào đẹp.'),
+    ] },
+  ],
+  quiz: [
+    mcq('Điều nào làm chính hệ số OLS bị lệch, chứ không chỉ sai số chuẩn?', 'Một biến bị quên vừa đi cùng X vừa ảnh hưởng Y', ['Nhiễu tản rộng dần khi X tăng', 'Học sinh cùng lớp có kết quả giống nhau hơn bình thường', 'Phần dư không có hình chuông'], 'Ba điều kia chỉ ảnh hưởng tới SE, hoặc không đáng lo khi mẫu lớn.'),
+    dir('Dữ liệu có phương sai thay đổi, độ tản lớn ở hai rìa của X. Đổi từ SE kiểu cũ sang SE vững. Điều gì xảy ra?', [['Hệ số', 'same'], ['SE', 'up'], ['Độ lớn của t', 'down']], 'Đổi SE không đụng tới đường. Điểm ở rìa kéo mạnh mà lại nhiễu hơn, nên SE đúng phải lớn hơn.'),
+    num('X lệch khỏi trung bình: −1, 0, 1. Phần dư: 1, −2, 1. SE vững theo công thức √(tổng (lệch × phần dư)²) ÷ tổng lệch², chưa nhân bù mẫu ít, là bao nhiêu? (làm tròn 2 chữ số)', Math.sqrt(2) / 2, '', 'Tích: −1, 0, 1. Bình phương cộng lại: 2. √2 ÷ 2.'),
+    num('Mỗi cụm 26 người, tương quan trong cụm 0,12. SE thường phải nhân bao nhiêu lần?', moulton(26, 0.12), 'lần', '√(1 + 25 × 0,12) = √4.'),
+    num('SE thường là 0,5, hệ số là 1,5. SE theo cụm gấp 2 lần. t đúng là bao nhiêu?', 1.5 / (0.5 * 2), '', 'Từ t = 3 xuống 1,5: hết có ý nghĩa thống kê.'),
+    num('Mỗi cụm 11 người, tương quan 0,3. 440 người đáng giá bằng bao nhiêu người độc lập?', 440 / (1 + 10 * 0.3), 'người', '440 ÷ (1 + 10 × 0,3). Chia cho **bình phương** của số lần SE tăng.'),
+    mcq('Bốc thăm 40 làng nhận nước sạch, đo sức khoẻ 8.000 người. Gom cụm theo gì?', 'Theo làng, vì can thiệp được chia theo làng', ['Theo từng người, vì đo sức khoẻ từng người', 'Không cần gom, vì đã có bốc thăm', 'Theo giới tính, vì nam nữ có sức khoẻ khác nhau'], 'Bốc thăm lo cho hệ số. Nhưng thật ra chỉ có 40 lần bốc, không phải 8.000.'),
+    mcq('Khi đủ các giả định, định lý Gauss–Markov nói gì?', 'OLS ít dao động nhất trong nhóm tuyến tính không chệch', ['OLS luôn cho hệ số nhân quả đúng, miễn là mẫu lớn', 'Phần dư của OLS luôn có hình chuông khi mẫu lớn', 'OLS là cách duy nhất tính được một độ dốc không chệch từ mẫu'], 'Nó nói về độ chính xác, trong một nhóm cách làm, và chỉ khi các giả định đúng.'),
+    multi('Dữ liệu nào nên lo về các quan sát dính nhau?', ['Lạm phát hằng tháng của Anh trong 30 năm', 'Điểm của học sinh trong 25 lớp học'], ['Lương của 2.000 người chọn ngẫu nhiên cả nước', 'Chiều cao của 500 người lạ bốc từ danh bạ'], 'Tháng gần nhau và bạn cùng lớp chia sẻ nhiều thứ chung.'),
+    mcq('Tác giả thử ba loại SE rồi báo loại cho nhiều sao nhất. Vấn đề là gì?', 'Loại SE phải theo cách dữ liệu sinh ra, không theo kết quả', ['Ba loại SE sẽ cho ra ba hệ số khác nhau', 'Chỉ được dùng SE kiểu cũ trong bài báo', 'Không sao cả, vì hệ số vẫn y nguyên ở cả ba loại SE được thử'], 'Chọn theo kết quả là tự nâng khả năng báo động giả.'),
+    mcq('Nhìn phần dư thấy không tương quan gì với X. Có kết luận được E(u | X) = 0 không?', 'Không, vì OLS làm phần dư như vậy trong mọi trường hợp', ['Có, đó chính là cách kiểm tra giả định này', 'Có, nếu mẫu có trên 100 quan sát', 'Không, vì phải nhìn phần dư với Y mới đúng'], 'Phần dư không tương quan với X là do phép tính. u thật thì không ai thấy.'),
+    num('30 học sinh mỗi lớp, tương quan 0. SE theo công thức cụm gấp mấy lần SE thường?', moulton(30, 0), 'lần', '√(1 + 29 × 0) = 1. Bạn cùng lớp không giống nhau thì gom hay không cũng thế.'),
+  ],
+  study: { title: 'Bữa sáng miễn phí', story: 'Bốc thăm 36 trường, 18 trường có bữa sáng miễn phí. Mỗi trường khảo sát 50 học sinh, tổng 1.800. Bữa sáng đi cùng điểm cao hơn 3,0. SE thường là 0,8. Tương quan điểm trong cùng trường là 0,1. (Số liệu giả định.)', steps: [
+    num('t theo SE thường?', 3 / 0.8, '', '3 ÷ 0,8. Trông rất chắc.'),
+    num('SE phải nhân lên bao nhiêu lần? (làm tròn 2 chữ số)', moulton(50, 0.1), 'lần', '√(1 + 49 × 0,1) = √5,9.'),
+    num('t sau khi sửa? (làm tròn 2 chữ số)', 3 / (0.8 * moulton(50, 0.1)), '', '3,75 ÷ 2,43. Chưa tới 1,96.', 0.02),
+    mcq('Muốn chắc hơn mà chỉ đủ tiền khảo sát 1.800 học sinh, nên làm gì?', 'Khảo sát 90 trường, mỗi trường 20 học sinh', ['Khảo sát 18 trường, mỗi trường 100 học sinh', 'Vẫn 36 trường, nhưng chỉ chọn học sinh giỏi', 'Vẫn 36 trường, và dùng SE thường cho gọn'], 'Thêm cụm có lợi hơn thêm người trong cụm: √(1 + 19 × 0,1) chỉ là 1,70.'),
+    mcq('Nói gì với hiệu trưởng?', 'Ước lượng tốt nhất là +3 điểm, nhưng chưa loại được may rủi', ['Bữa sáng không có tác dụng, vì t dưới 1,96', 'Bữa sáng chắc chắn tăng 3 điểm, vì có bốc thăm', 'Hệ số 3 điểm bị sai vì học sinh cùng trường giống nhau'], 'Không đủ chắc không phải là bằng 0. Và gom cụm không đụng tới con số 3.'),
+  ] },
+  terms: [
+    ['Phương sai đều', 'Homoskedasticity', 'Nhiễu tản như nhau ở mọi mức X.'],
+    ['Phương sai thay đổi', 'Heteroskedasticity', 'Nhiễu tản rộng hẹp khác nhau theo X.'],
+    ['Sai số chuẩn vững', 'Robust standard errors', 'Đúng cả khi nhiễu không đều, nếu mẫu đủ lớn.'],
+    ['Sai số chuẩn theo cụm', 'Clustered standard errors', 'Cho phép người cùng nhóm giống nhau.'],
+    ['Tương quan chuỗi', 'Serial correlation', 'Nhiễu của kỳ này dính với kỳ trước.'],
+    ['Định lý Gauss–Markov', 'Gauss–Markov theorem', 'Khi đủ giả định, OLS chính xác nhất trong các cách tuyến tính không chệch.'],
+  ],
+});
