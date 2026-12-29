@@ -4,10 +4,10 @@ import type { Question } from '../../src/types';
 
 const APP = new URL('../../dist-single/index.html', import.meta.url).href;
 /** Mở app ở một trang và gom lỗi của trình duyệt. */
-export async function open(page: Page, route = '') {
+export async function open(page: Page, route = '', app = APP) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${APP}#/${route}`); await expect(page.locator('main')).toBeVisible();
+  await page.goto(`${app}#/${route}`); await expect(page.locator('main')).toBeVisible();
   return errors;
 }
 export const goto = (page: Page, route: string) => page.evaluate((r) => { location.hash = `#/${r}`; }, route);

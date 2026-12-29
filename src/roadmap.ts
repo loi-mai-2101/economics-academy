@@ -1,6 +1,7 @@
 // Lộ trình cử nhân theo khung Anh – Mỹ. Mã môn lấy từ trang chính thức của LSE và MIT (tra 28/12/2026).
 export interface Planned { id: string; title: string; en: string; why: string; map: string }
-export interface Stage { name: string; note: string; courses: Planned[] }
+/** `site`: năm này nằm ở trang riêng cạnh trang chính (thư mục docs/<site>), chưa có mã nguồn trong repo. */
+export interface Stage { name: string; note: string; site?: string; courses: Planned[] }
 
 export const ROADMAP: Stage[] = [
   { name: 'Năm 1', note: 'Nền tảng. Học lần lượt từ trái sang phải.', courses: [
@@ -12,7 +13,7 @@ export const ROADMAP: Stage[] = [
     { id: 'reasoning', title: 'Tư duy và lập luận kinh tế', en: 'Economic Reasoning', why: 'Đọc và viết lập luận có bằng chứng.', map: 'LSE EC1P1' },
     { id: 'metrics1', title: 'Kinh tế lượng 1', en: 'Econometrics I', why: 'Hồi quy đầu tiên, đọc được bảng kết quả.', map: 'LSE EC1C1' },
   ] },
-  { name: 'Năm 2', note: 'Lõi của ngành. Cần xong Toán và Thống kê.', courses: [
+  { name: 'Năm 2', note: 'Lõi của ngành. Cần xong Toán và Thống kê.', site: 'nam-2/', courses: [
     { id: 'micro2', title: 'Vi mô 2', en: 'Intermediate Microeconomics', why: 'Làm lại vi mô bằng toán: tối ưu, cân bằng tổng thể, bất định.', map: 'MIT 14.04 · LSE EC2A1' },
     { id: 'macro2', title: 'Vĩ mô 2', en: 'Intermediate Macroeconomics', why: 'Mô hình tăng trưởng, chu kỳ và chính sách.', map: 'MIT 14.05 · LSE EC2B1' },
     { id: 'metrics2', title: 'Kinh tế lượng 2', en: 'Econometric Data Science', why: 'Tách nhân quả khỏi tương quan.', map: 'MIT 14.32 · LSE EC2C1' },

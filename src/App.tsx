@@ -103,9 +103,10 @@ function Home() {
         </div>
         <Cover body={cur.covers[nx?.m.id ?? cur.face]} />
       </section>
-      {ROADMAP.map((s) => { const open = s.courses.map((x) => courseById(x.id)).filter((c): c is Course => !!c); return open.length === 0 ? null : (
+      {ROADMAP.map((s) => { const open = s.courses.map((x) => courseById(x.id)).filter((c): c is Course => !!c); return open.length === 0 && !s.site ? null : (
         <section key={s.name} className="part"><h2>{s.name}</h2><p className="sub">{s.note}</p>
-          <ul className="cards">{open.map((c) => <li key={c.id}><a href={`#/c/${c.id}`}><Cover body={c.covers[c.face]} /><b>{c.title}</b><p>{c.tagline}</p><CardFoot v={coursePct(p, c)} idle={`${c.modules.length} chương, ${countLessons(c)} bài`} label={`Tiến độ ${c.title}`} /></a></li>)}</ul></section>); })}
+          <ul className="cards">{open.map((c) => <li key={c.id}><a href={`#/c/${c.id}`}><Cover body={c.covers[c.face]} /><b>{c.title}</b><p>{c.tagline}</p><CardFoot v={coursePct(p, c)} idle={`${c.modules.length} chương, ${countLessons(c)} bài`} label={`Tiến độ ${c.title}`} /></a></li>)}
+            {s.site && s.courses.filter((x) => !courseById(x.id)).map((x) => <li key={x.id}><a href={`${s.site}index.html#/c/${x.id}`}><b>{x.title}</b><p>{x.why}</p><div className="card-foot"><span>Mở ở trang {s.name.toLowerCase()}</span></div></a></li>)}</ul></section>); })}
     </>
   );
 }
@@ -236,7 +237,7 @@ function Terms() {
 
 function Roadmap() {
   return <><h1>Lộ trình cử nhân</h1><p className="sub">Dựng theo chương trình của LSE (Anh) và MIT (Mỹ).</p>
-    {ROADMAP.map((s) => <section key={s.name} className="stage"><h2>{s.name}</h2><p className="sub">{s.note}</p><ul className="courses">{s.courses.map((x) => { const c = courseById(x.id); return <li key={x.id}><div><b>{x.title}</b><small>{x.en}</small></div><p>{x.why}{c && ` ${c.needs}`}</p><span className="map">{x.map}</span>{c ? <a className="btn" href={`#/c/${x.id}`}>Vào học</a> : <span className="chip">Chưa mở</span>}</li>; })}</ul></section>)}
+    {ROADMAP.map((s) => <section key={s.name} className="stage"><h2>{s.name}</h2><p className="sub">{s.note}</p><ul className="courses">{s.courses.map((x) => { const c = courseById(x.id); return <li key={x.id}><div><b>{x.title}</b><small>{x.en}</small></div><p>{x.why}{c && ` ${c.needs}`}</p><span className="map">{x.map}</span>{c ? <a className="btn" href={`#/c/${x.id}`}>Vào học</a> : s.site ? <a className="btn" href={`${s.site}index.html#/c/${x.id}`}>Vào học</a> : <span className="chip">Chưa mở</span>}</li>; })}</ul></section>)}
     <section className="stage"><h2>Khung chương trình</h2><p className="sub">Nguồn riêng của từng môn nằm ở cuối trang môn đó.</p><Sources list={FRAME} /></section></>;
 }
 

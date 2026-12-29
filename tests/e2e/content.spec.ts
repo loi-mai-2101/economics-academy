@@ -1,5 +1,6 @@
 // Danh sách test sinh từ nội dung: thêm môn, chương, bài hay câu hỏi là tự có test mới.
 import { expect, test, type Page } from '@playwright/test';
+import { ROADMAP } from '../../src/roadmap';
 import { COURSES } from '../courses';
 import { fill, goto, open } from './app';
 
@@ -7,7 +8,7 @@ const sliders = (page: Page) => page.locator('.lab .slider input').evaluateAll((
 
 test('các trang chung mở được và có đủ môn', async ({ page }) => {
   const errors = await open(page);
-  await expect(page.locator('.cards > li')).toHaveCount(COURSES.length);
+  await expect(page.locator('.cards > li')).toHaveCount(COURSES.length + ROADMAP.filter((s) => s.site).flatMap((s) => s.courses).filter((x) => !COURSES.some((c) => c.id === x.id)).length);
   for (const r of ['review', 'terms', 'roadmap']) { await goto(page, r); await expect(page.locator('h1')).toBeVisible(); }
   expect(errors).toEqual([]);
 });

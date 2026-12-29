@@ -28,5 +28,10 @@ App tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh 
 ## Nhớ chỗ đang học
 `src/engine/resume.ts` giữ vị trí cuộn từng trang, câu trả lời dở, đề thi từng môn, lượt ôn và giá trị đồ thị trong 7 ngày, tách khỏi tiến độ. Đồ thị dùng `Slider`, `Choice`, `Goals` trong `src/labs/kit.tsx` thì tự được nhớ. Thanh trượt tự vẽ thì dùng `useKept('môn.đồ-thị/tên', …)` thay `useState`.
 
+## Trang năm 2
+`docs/nam-2/index.html` là bản dựng sẵn chủ dự án gửi (29/12/2026), chưa có mã nguồn trong repo, nên chưa có phần nhớ chỗ và sổ nội dung. Trang chính dẫn sang qua `site` trong `src/roadmap.ts`. `tests/e2e/site.spec.ts` mở mọi bài và đối chiếu số lượng với bảng trong `docs/nam-2/README.md`.
+
+Khi có mã nguồn: đưa các môn vào `src/courses/`, bỏ `site`, và chuyển tiến độ đã lưu ở khoá `economics_academy_nam2_v1` sang `economics_academy_v1`.
+
 ## GitHub Pages
 Trang web lấy từ `docs/index.html` trên nhánh `main` (**Settings → Pages**: `main`, `/docs`). Cập nhật: `npm run release` (chỉ chép vào `docs/` khi mọi test đạt), rồi commit và push.
