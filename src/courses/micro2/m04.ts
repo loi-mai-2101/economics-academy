@@ -1,0 +1,88 @@
+import { bars, defineModule, dir, ex, f, lab, list, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { cobb, slutsky, welfare } from './model';
+const S = slutsky(4, 1, 1, 80, 0.5, 'hicks'), W = welfare(4, 1, 1, 80);
+
+export default defineModule({
+  id: 4, title: 'Giá đổi thì lợi hại bao nhiêu', refs: 'MIT 14.04: bài 3 (Income and Substitution Effects), buổi ôn 2 · MIT 14.03: hàng Giffen',
+  goal: 'Tách tác động của giá thành hai phần, và quy lợi ích hay thiệt hại của một thay đổi giá ra tiền.',
+  lessons: [
+    { title: 'Tách một bước thành hai', idea: 'Giá giảm làm hai việc cùng lúc: x rẻ hơn so với y, và bạn giàu lên. Ta làm từng việc một.', blocks: [
+      p('Vẫn Anna của chương 3: U = √(xy), M = $80, `P_y` = 1. Giá buổi tập giảm từ $4 xuống $1, số buổi tăng từ 10 lên 40. Trong 30 buổi thêm đó, bao nhiêu là vì **rẻ hơn**, bao nhiêu là vì **giàu hơn**?'),
+      steps('Cách của Hicks: lấy lại phần giàu lên', 'Đổi giá xuống $1, nhưng rút bớt tiền của Anna tới khi cô chỉ còn vui như cũ (u = 20).', 'Tiền cần có: e = 2 × 20 × √1 = **$40**. Vậy rút $40.', 'Với $40 và giá mới, cô mua 20 buổi. Từ 10 lên 20: **hiệu ứng thay thế +10**.', 'Trả lại $40. Cô mua 40 buổi. Từ 20 lên 40: **hiệu ứng thu nhập +20**.'),
+      lab('slutsky'),
+      p('Cách của **Slutsky** thì rút tiền sao cho cô vừa đủ mua lại **giỏ cũ** (10 buổi, y = 40): 10 + 40 = $50. Khi đó cô mua 25 buổi, nên thay thế là +15, thu nhập là +15. Dễ tính hơn vì không cần biết hàm hữu dụng.'),
+      p('Vì sao Slutsky cho phần thay thế lớn hơn? Vì với $50 Anna đã vui hơn trước một chút: cô mua được giỏ cũ, rồi còn đổi sang giỏ hay hơn. Khi giá đổi **rất ít**, hai cách trùng nhau.'),
+    ] },
+    { title: 'Phương trình Slutsky', idea: 'Độ dốc của cầu Marshall bằng độ dốc của cầu Hicks trừ đi lượng mua nhân tác động của thu nhập.', blocks: [
+      p('Làm lại việc tách ở trên với bước giá rất nhỏ, ta được một công thức chung cho **mọi** sở thích.'),
+      ex('Giá từ $4 lên $4,01. Anna mua 40/4,01, tức bớt **0,025** buổi. Nếu được bù để vui như cũ thì cô mua 20/√4,01, chỉ bớt **0,0125**. Nửa còn lại là do nghèo đi: 10 buổi, mỗi buổi đắt thêm 1 xu, là mất 10 xu.'),
+      steps('Suy ra', 'Nếu được cấp đúng số tiền tối thiểu để vui mức u thì hai loại cầu trùng nhau: `h(P, u) = x(P, e(P, u))`.', 'Đạo hàm hai vế theo `P_x`. Vế phải: giá tác động **thẳng** vào x, và **vòng** qua số tiền e. Quy tắc chuỗi: `\\frac{∂h}{∂P_x} = \\frac{∂x}{∂P_x} + \\frac{∂x}{∂M}\\cdot\\frac{∂e}{∂P_x}`.', 'Bổ đề Shephard: `\\frac{∂e}{∂P_x}` chính là lượng mua x.', 'Chuyển vế là xong.'),
+      m('\\frac{∂x}{∂P_x} = \\underbrace{\\frac{∂h}{∂P_x}}_{\\text{thay thế}} - \\underbrace{x\\,\\frac{∂x}{∂M}}_{\\text{thu nhập}}'),
+      p('Đọc số hạng cuối: giá tăng $1 thì bạn nghèo đi khoảng x đô (đang mua x món, mỗi món đắt thêm $1). Mỗi đô nghèo đi làm bạn bớt mua ∂x/∂M.'),
+      steps('Thử số tại giá $4', 'Marshall x = 40/P: độ dốc −40/16 = **−2,5**.', 'Hicks h = 20/√P: độ dốc `-10/P^{3/2}` = −10/8 = **−1,25**.', 'Thu nhập: x = 10, ∂x/∂M = 1/(2 × 4) = 0,125, tích là **1,25**.', '−1,25 − 1,25 = −2,5 ✓.'),
+      m('E = E_h - s\\,E_M', 'Viết bằng độ co giãn: s là phần ngân sách dành cho x, `E_h` là co giãn của cầu Hicks, `E_M` là co giãn theo thu nhập. Với Anna: −1 = −0,5 − 0,5 × 1.'),
+      p('Dạng này cho một bài học thực dụng: món nào chiếm phần **rất nhỏ** của ngân sách (muối, tăm) thì hiệu ứng thu nhập gần như bằng 0.'),
+    ] },
+    { title: 'Hàng thứ cấp và hàng Giffen', idea: 'Hiệu ứng thay thế không bao giờ đẩy lượng mua lên khi giá tăng. Chỉ hiệu ứng thu nhập mới có thể.', blocks: [
+      table(['Khi giá x tăng', 'Thay thế', 'Thu nhập', 'Kết quả'], ['Hàng thông thường', '▼', '▼', '▼ chắc chắn'], ['Hàng thứ cấp', '▼', '▲ yếu hơn', '▼'], ['Hàng Giffen', '▼', '▲ mạnh hơn', '▲']),
+      p('Vì sao thay thế luôn không dương? Giữ mức vui, giỏ cũ là rẻ nhất ở giá cũ, giỏ mới là rẻ nhất ở giá mới. Nếu x đắt lên mà giỏ mới lại nhiều x hơn thì một trong hai giỏ đã không phải là rẻ nhất.'),
+      p('Muốn có hàng Giffen, theo phương trình Slutsky cần: hàng **thứ cấp rõ rệt**, chiếm **phần lớn** ngân sách, và **khó thay thế**. Nghĩa là món ăn chính của nhà rất nghèo.'),
+      steps('Một ví dụ bằng số (giả định)', 'Một nhà cần đủ 10 phần no mỗi ngày, có $16. Gạo $1 một phần, thịt $3 một phần. Họ thích thịt, nên mua nhiều thịt nhất mà vẫn đủ no.', 'g + t = 10 và g + 3t = 16, nên t = 3, g = **7**.', 'Gạo lên $1,4: g + t = 10 và 1,4g + 3t = 16. Thay g = 10 − t: 14 + 1,6t = 16, t = 1,25, g = **8,75**.', 'Gạo đắt lên mà họ ăn **nhiều gạo hơn**: tiền còn lại mua được ít thịt đi, nên phải lấp bụng bằng gạo.'),
+      p('Chuyện này có thật. Robert Jensen và Nolan Miller (2008) trợ giá lương thực cho các hộ rất nghèo ở hai tỉnh Trung Quốc. Ở Hồ Nam, giá gạo giảm thì họ ăn **ít** gạo hơn, đúng kiểu Giffen. Với lúa mì ở Cam Túc, bằng chứng yếu hơn.'),
+      warn('Đừng lẫn với hàng hiệu bán chạy vì đắt. Ở đó giá cao làm món hàng **sang hơn** trong mắt người mua, tức là đổi cả sở thích.'),
+    ] },
+    { title: 'Quy niềm vui ra tiền: CV và EV', idea: 'Hỏi "bao nhiêu tiền thì bù lại đúng tác động của giá", ta đo được lợi ích bằng đô thay vì bằng điểm.', blocks: [
+      p('Buổi tập giảm từ $4 xuống $1, Anna được lợi bao nhiêu **đô**? Có hai cách hỏi, tuỳ đứng ở thế giới nào:'),
+      list('**CV** (biến thiên bù trừ): giá **đã** giảm. Rút của cô tối đa bao nhiêu thì cô vẫn bằng lúc trước?', '**EV** (biến thiên tương đương): giá **chưa** giảm. Phải cho cô bao nhiêu thì cô vui bằng lúc giá giảm?'),
+      steps('Tính', 'Trước: u = 20. Sau: u = 40.', 'CV: ở giá mới, mức vui 20 tốn e = 2 × 20 × 1 = $40. Cô có $80, nên CV = 80 − 40 = **$40**.', 'EV: ở giá cũ, mức vui 40 tốn e = 2 × 40 × 2 = $160. Cô có $80, nên EV = 160 − 80 = **$80**.', 'Thặng dư tiêu dùng (diện tích trái đường cầu Marshall): `\\int_1^4 \\frac{40}{P}\\,dP = 40\\ln 4` ≈ **$55,5**.'),
+      bars('Ba thước đo cho cùng một lần giảm giá', '$', [['CV', 40], ['Thặng dư', 55.5], ['EV', 80]]),
+      lab('welfare'),
+      p('Vì sao khác nhau? Mỗi thước đo đi theo một mức vui khác: CV theo mức cũ, EV theo mức mới, thặng dư thì ở giữa. Với hàng **thông thường** và giá **giảm**, thứ tự luôn là CV < CS < EV.'),
+      p('Tin tốt: với hàng chiếm phần nhỏ ngân sách, hiệu ứng thu nhập bé nên cả ba gần bằng nhau. Với sở thích **tựa tuyến tính** chúng bằng nhau hẳn (khi vẫn mua cả hai món). Thặng dư ở Vi mô 1 là một xấp xỉ có cơ sở.'),
+    ] },
+    { title: 'Chỉ số giá bù dư', idea: 'Tăng lương đủ để mua lại giỏ hàng cũ là tăng quá mức cần thiết, vì người ta biết xoay.', blocks: [
+      p('Anna đang ở giá $1: 40 buổi tập và y = 40, u = 40. Nay giá lên $4. Công ty muốn tăng lương để cô không thiệt. Tăng bao nhiêu?'),
+      steps('Hai cách bù', '**Theo giỏ cũ**: 40 buổi × 4 + 40 = $200. Tăng thêm **$120**.', '**Theo mức vui cũ**: e = 2 × 40 × √4 = $160. Tăng thêm **$80**.', 'Chênh $40, vì khi giá đổi cô bớt tập, chi cho thứ khác: giỏ mới là 20 buổi và y = 80.'),
+      p('Chỉ số giá tính theo giỏ cố định của năm gốc (kiểu **Laspeyres**) mắc đúng lỗi này. Nó bỏ qua việc người ta chuyển sang món rẻ hơn, nên **nói quá** mức tăng chi phí sinh hoạt. Gọi là **thiên lệch thay thế**.'),
+      f('Chi phí sinh hoạt thật tăng = e(giá mới, vui cũ) ÷ e(giá cũ, vui cũ)', 'Với Anna: 160 ÷ 80 = gấp 2. Laspeyres nói 200 ÷ 80 = gấp 2,5.'),
+      p('Đó là một lý do các cơ quan thống kê cập nhật giỏ hàng thường xuyên, và Mỹ còn công bố thêm chỉ số **chained CPI** để tính tới việc thay thế.'),
+    ] },
+    { title: 'Đọc sở thích từ hoá đơn', idea: 'Bạn chọn A khi B cũng mua được, vậy bạn thích A hơn. Đừng để hoá đơn sau nói ngược lại.', blocks: [
+      p('Không ai thấy được hàm hữu dụng, nhưng ta thấy hoá đơn. Paul Samuelson đề xuất đọc sở thích thẳng từ đó, gọi là **sở thích bộc lộ**.'),
+      ex('Tuần 1, giá (2, 1), Ben mua (5, 10), hết $20. Tuần 2, giá (1, 2), Ben mua (10, 5), hết $20.'),
+      steps('Anh có nhất quán không?', 'Tuần 1, giỏ tuần 2 giá 2 × 10 + 5 = $25, vượt $20. Anh không chọn nó vì **không đủ tiền**, chưa nói lên điều gì.', 'Tuần 2, giỏ tuần 1 giá 5 + 2 × 10 = $25, cũng vượt. Cũng chưa nói gì.', 'Không có mâu thuẫn. Hai hoá đơn này khớp với một người có sở thích bình thường.'),
+      p('Nếu ở **cả hai** tuần, giỏ kia đều nằm trong tầm tiền mà anh vẫn chọn khác nhau thì anh tự mâu thuẫn. Quy tắc cấm điều đó gọi là **tiên đề yếu của sở thích bộc lộ** (WARP).'),
+      ex('Cô bạn của Ben: tuần 1 giá (1, 1), mua (8, 2) hết $10, trong khi (2, 7) chỉ $9. Tuần 2 giá (1, 2), mua (2, 7) hết $16, trong khi (8, 2) chỉ $12. Tuần đầu cô bảo thích (8, 2) hơn, tuần sau bảo ngược lại: **trái WARP**.'),
+      p('Nhờ vậy lý thuyết **bác bỏ được**: chỉ cần một cặp hoá đơn trái WARP là biết người đó, trong thời gian ấy, không theo mô hình.'),
+    ] },
+  ],
+  quiz: [
+    num('U = √(xy), M = 80, `P_y` = 1, `P_x` giảm từ 4 xuống 1: x từ 10 lên 40. Người này giữ được mức vui cũ với 20 đơn vị x ở giá mới. Hiệu ứng thu nhập (Hicks)?', S.inc, 'đơn vị', '40 − 20. Phần thay thế là 20 − 10 = 10.'),
+    dir('Giá một hàng **thứ cấp** tăng nhẹ. Xét riêng từng hiệu ứng lên lượng mua món đó:', [['Hiệu ứng thay thế', 'down'], ['Hiệu ứng thu nhập', 'up']], 'Đắt hơn nên thay bằng món khác. Nghèo đi thì lại cần hàng thứ cấp nhiều hơn.'),
+    num('Một món chiếm 20% ngân sách, co giãn theo thu nhập bằng 1, co giãn của cầu Hicks −0,3. Co giãn của cầu Marshall?', -0.3 - 0.2 * 1, '', '−0,3 − 0,2 × 1 = −0,5.'),
+    num('Tại giá hiện tại, x = 12, ∂x/∂M = 0,05, độ dốc cầu Marshall theo giá là −2. Độ dốc cầu Hicks?', -2 + 12 * 0.05, '', 'Slutsky: −2 = độ dốc Hicks − 0,6, nên độ dốc Hicks = −1,4.'),
+    mcq('Điều gì khiến muối khó trở thành hàng Giffen?', 'Nó chiếm phần quá nhỏ của ngân sách', ['Nó là hàng thiết yếu nên ai cũng phải mua', 'Nó có quá nhiều món thay thế', 'Cầu của nó rất co giãn theo giá'], 'Hiệu ứng thu nhập bằng lượng mua nhân ∂x/∂M. Giá muối tăng chẳng làm ai nghèo đi đáng kể. Khó thay thế thì đúng ra lại **giúp** thành Giffen.'),
+    num('U = √(xy), `e = 2u\\sqrt{P_xP_y}`, M = 80, `P_y` = 1. `P_x` giảm từ 4 xuống 1, u từ 20 lên 40. EV (số tiền cho thêm ở giá cũ để vui bằng lúc giá giảm)?', W.ev, '$', 'Ở giá cũ, mức vui 40 tốn 2 × 40 × 2 = 160. Trừ 80 đang có.'),
+    mcq('Giá vé tàu giảm, và đi tàu là hàng thông thường. Thứ tự đúng của ba thước đo lợi ích?', 'CV < thặng dư < EV', ['EV < thặng dư < CV', 'Thặng dư < CV < EV', 'Ba con số luôn bằng nhau'], 'EV đo theo mức vui mới, cao hơn, nơi người ta đánh giá món hàng cao hơn. Chúng chỉ bằng nhau khi không có hiệu ứng thu nhập.'),
+    num('Năm ngoái giá (x, y) là (1, 1), Ben mua (30, 30). Năm nay giá là (4, 1). Tính theo giỏ cũ (Laspeyres), chi phí sinh hoạt gấp mấy lần?', (30 * 4 + 30) / 60, 'lần', '150 ÷ 60 = 2,5.'),
+    num('Vẫn Ben đó, U = √(xy), `e = 2u\\sqrt{P_xP_y}`, giá đổi từ (1, 1) sang (4, 1). Chi phí sinh hoạt thật gấp mấy lần?', 2, 'lần', 'Tỉ số e mới trên e cũ = √4 ÷ √1. Thấp hơn 2,5 vì anh chuyển bớt sang y.'),
+    mcq('Tuần 1 giá (1, 1), Ben mua (6, 4). Tuần 2 giá (1, 2), Ben mua (4, 5). Kết luận nào đúng?', 'Anh vi phạm tiên đề yếu WARP', ['Anh nhất quán, vì tuần 2 không đủ tiền mua (6, 4)', 'Anh nhất quán, vì y đắt lên nên phải mua khác đi', 'Không kết luận được, vì giá hai tuần khác nhau'], 'Tuần 1 anh chi $10, trong khi (4, 5) chỉ $9: thích (6, 4) hơn. Tuần 2 anh chi $14, và (6, 4) cũng đúng $14: lại chọn (4, 5). Hai hoá đơn nói ngược nhau.'),
+    multi('Điều nào đúng với **mọi** sở thích hợp lý, đơn điệu?', ['Hiệu ứng thay thế của giá tăng không làm tăng lượng mua', 'Bù đủ tiền mua lại giỏ cũ thì không ai bị thiệt'], ['Giá tăng thì lượng mua luôn giảm', 'Hiệu ứng thu nhập luôn cùng chiều với hiệu ứng thay thế'], 'Hàng Giffen phá câu thứ ba, hàng thứ cấp phá câu thứ tư. Mua lại được giỏ cũ thì ít nhất cũng vui như cũ.'),
+  ],
+  study: { title: 'Bù tiền xăng', story: 'Ben có U = √(xy), x là lít xăng, y là tiền cho thứ khác (giá 1), thu nhập $240. Chính phủ bỏ trợ giá, xăng từ $1 lên $2,25 mỗi lít. Nhớ rằng `e = 2u\\sqrt{P_xP_y}`.', steps: [
+    num('Trước khi tăng giá, Ben mua mấy lít xăng?', cobb.x(1, 240), 'lít', 'Nửa ngân sách: 120/1. Khi đó y = 120 và u = 120.'),
+    num('Nếu chính phủ bù đủ để Ben mua lại đúng giỏ cũ thì bù bao nhiêu $?', 120 * 2.25 + 120 - 240, '$', '120 lít × 1,25 = 150.'),
+    num('Nếu chỉ bù đủ để Ben vui như cũ (u = 120) thì bao nhiêu $?', cobb.e(2.25, 1, 120) - 240, '$', 'e = 2 × 120 × 1,5 = 360. Trừ 240.'),
+    num('Được bù theo cách thứ hai, Ben mua mấy lít?', cobb.xh(2.25, 1, 120), 'lít', '360/2 ÷ 2,25 = 80. Vẫn vui như cũ mà bớt được 40 lít xăng.'),
+    mcq('Bù tiền rồi thì bỏ trợ giá xăng còn tác dụng gì?', 'Vẫn giảm lượng xăng, nhờ hiệu ứng thay thế', ['Không tác dụng gì, vì Ben có đủ tiền mua như cũ', 'Tăng lượng xăng, vì Ben giàu hơn', 'Chỉ giảm nếu xăng là hàng thứ cấp'], 'Có tiền mua như cũ không có nghĩa là muốn mua như cũ. Giá tương đối đã đổi, nên xăng bị thay bằng thứ khác.'),
+  ] },
+  terms: [
+    ['Hiệu ứng thay thế', 'Substitution effect', 'Phần lượng mua đổi chỉ vì giá tương đối đổi, sau khi lấy đi phần giàu lên hay nghèo đi.'],
+    ['Hiệu ứng thu nhập', 'Income effect', 'Phần lượng mua đổi vì sức mua thay đổi.'],
+    ['Phương trình Slutsky', 'Slutsky equation', 'Độ dốc cầu Marshall = độ dốc cầu Hicks − lượng mua × tác động thu nhập.'],
+    ['Biến thiên bù trừ', 'Compensating variation (CV)', 'Ở giá mới, số tiền rút đi (hay bù vào) để vui như trước.'],
+    ['Biến thiên tương đương', 'Equivalent variation (EV)', 'Ở giá cũ, số tiền cho thêm (hay lấy đi) để vui như khi giá đổi.'],
+    ['Thiên lệch thay thế', 'Substitution bias', 'Chỉ số giá theo giỏ cố định nói quá mức tăng chi phí sinh hoạt.'],
+    ['Sở thích bộc lộ', 'Revealed preference', 'Suy ra sở thích từ những gì người ta chọn khi có thể chọn thứ khác.'],
+  ],
+});

@@ -86,6 +86,12 @@ export function Curve({ fn, tone, label, from = 0, to, dash, dy = 0 }: { fn: (x:
     </g>
   );
 }
+/** Đường qua các điểm cho sẵn: dùng khi một x ứng với nhiều y (cung lao động bẻ ngược, đường biên hiệu quả…). */
+export function Path({ pts, tone, label, dash, dx = 6, dy = 4 }: { pts: [number, number][]; tone: Tone; label?: string; dash?: boolean; dx?: number; dy?: number }) {
+  const s = useContext(Ctx), clip = useContext(ClipCtx);
+  const last = pts.filter(([x, y]) => x >= 0 && x <= s.xMax && y >= 0 && y <= s.yMax).at(-1);
+  return <g><polyline clipPath={clip} className={`curve ${tone}${dash ? ' dash' : ''}`} points={pts.map(([x, y]) => `${s.x(x)},${s.y(y)}`).join(' ')} />{label && last && <text className="lbl" x={s.x(last[0]) + dx} y={s.y(last[1]) + dy}>{label}</text>}</g>;
+}
 export function VLine({ x, tone, label }: { x: number; tone: Tone; label?: string }) {
   const s = useContext(Ctx);
   return <g><line className={`curve ${tone}`} x1={s.x(x)} x2={s.x(x)} y1={s.y(0)} y2={s.y(s.yMax)} />{label && <text className="lbl" x={s.x(x) + 5} y={s.y(s.yMax) + 12}>{label}</text>}</g>;
@@ -113,7 +119,7 @@ export function Dot({ x, y, label, tone = 'mute', guide = true }: { x: number; y
 /** Mã đồ thị ("micro1.ppf"), để thanh trượt, nút chọn và thử thách nhớ giá trị khi rời trang mà đồ thị không phải làm gì. */
 export const LabId = createContext('');
 /** Lúc mở lại: đặt về giá trị đã nhớ. Vài thanh chung một mảng thì `set` đè nhau, nên thử lại qua vài lần vẽ. */
-function useRestore<T extends number | string>(label: string, value: T, set: (v: T) => void, valid: (v: T) => boolean) {
+export function useRestore<T extends number | string>(label: string, value: T, set: (v: T) => void, valid: (v: T) => boolean) {
   const lab = useContext(LabId), key = useRef(`${lab}/${label}`).current, tries = useRef(10); // giữ nhãn lúc mở: có nhãn đổi theo giá trị
   useLayoutEffect(() => {
     if (!tries.current) return;

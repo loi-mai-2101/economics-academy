@@ -1,0 +1,75 @@
+import { defineModule, dir, ex, f, flow, lab, list, m, mcq, multi, note, num, p, pic, steps, table } from '../../dsl';
+import { firmK, investRate, round, usercost } from './model';
+
+export default defineModule({
+  id: 7, title: 'Đầu tư', refs: 'Kurlat và Garin–Lester–Sims: phần đầu tư của hãng · bài gốc: Tobin (1969), Hayashi (1982)',
+  goal: 'Tính chi phí nuôi một máy, lượng vốn hãng muốn có, và hiểu vì sao đầu tư lên xuống dữ dội nhất trong GDP.',
+  lessons: [
+    { title: 'Nuôi một cái máy tốn bao nhiêu', idea: 'Dù mua đứt, mỗi năm giữ máy bạn vẫn tốn: tiền lãi bỏ lỡ, hao mòn, và máy mất giá.', blocks: [
+      ex('Ben mua máy in $100 nghìn. Lãi suất thực 5%: gửi ngân hàng thì được 5. Máy hao mòn 10%: mất 10. Vậy giữ máy một năm tốn **$15 nghìn**, dù không có hoá đơn nào.'),
+      steps('Cùng tính theo kiểu mua rồi bán lại', 'Đầu năm chi 100. Số tiền đó lẽ ra cuối năm thành 105.', 'Cuối năm còn 90 máy. Giá máy tăng 2% thì bán được 90 × 1,02 ≈ 92.', 'Tốn 105 − 92 = **13**, tức khoảng 5 + 10 − 2.'),
+      f('Chi phí dùng vốn ≈ (r + δ − mức tăng giá máy) × giá máy'),
+      p('**Chi phí dùng vốn** giống như tiền thuê máy của chính mình. Lãi suất ở đây là lãi suất **thực**, nên giá máy tăng cũng tính so với giá hàng hoá chung.'),
+      note('Máy tính rẻ đi rất nhanh. Nghe như tin vui, nhưng **giữ** máy tính thì tốn hơn: mua hôm nay, năm sau nó mất giá. Bù lại giá mua cũng thấp hơn trước.'),
+    ] },
+    { title: 'Hãng muốn bao nhiêu vốn', idea: 'Mua tới khi đồng vốn cuối cùng làm ra vừa đủ nuôi chính nó.', blocks: [
+      p('Xưởng của Ben có K triệu $ vốn thì làm ra `6\\sqrt{K}` triệu $ mỗi năm sau khi trả lương. Đạo hàm cho biết mỗi $1 vốn thêm làm ra `3/\\sqrt{K}`.'),
+      steps('Vốn muốn có khi r = 5%, δ = 10%', 'Cho phần làm ra bằng phần phải chi: `3/\\sqrt{K} = 0{,}15`.', '`\\sqrt{K} = 20`, nên K = **400** triệu.', 'Lãi suất lên 10%: chi phí 0,20, `\\sqrt{K} = 15`, K = **225**. Lãi tăng gấp đôi, vốn muốn có giảm 44%.'),
+      lab('usercost'),
+      p('Thuế và trợ cấp chui thẳng vào công thức này. Nhà nước hoàn 20% tiền mua máy thì chi phí dùng vốn nhân 0,8. Vì vậy ưu đãi thuế đầu tư là một công cụ hay được dùng.'),
+      p('Trong mô hình cả nước, đây chính là điều kiện MPK = r + δ đã gặp ở chương 2 và 6. Giờ ta thấy nó từ phía hãng.'),
+    ] },
+    { title: 'Vì sao đầu tư nhảy dữ dội', idea: 'Vốn là bồn nước lớn, đầu tư chỉ là vòi. Muốn mực nước lên chút ít thì vòi phải mở to.', blocks: [
+      steps('Ben muốn thêm 5% vốn', 'Có 400, mỗi năm hỏng 10% nên bình thường mua **40**.', 'Nhu cầu tăng, Ben muốn 420. Phải mua 40 bù hỏng cộng 20 thêm = **60**.', 'Vốn muốn có tăng **5%** mà đầu tư tăng **50%**.', 'Năm sau vốn đủ 420 rồi, chỉ cần bù hỏng: mua 42. Đầu tư **giảm 30%** dù chẳng có tin xấu nào.'),
+      p('Cơ chế này gọi là **gia tốc**: đầu tư phụ thuộc vào **mức thay đổi** của nhu cầu, không phải mức nhu cầu. Nhu cầu chỉ cần tăng chậm lại là đầu tư đã tụt.'),
+      pic('cycle'),
+      p('Tính từ số liệu Mỹ 1948–2019 (cách tách ở chương 9), đầu tư dao động mạnh gấp **4,6 lần** GDP, còn tiêu dùng chỉ khoảng 0,8 lần. Đầu tư chỉ chừng một phần năm GDP, nhưng gánh phần lớn các cú lên xuống.'),
+    ] },
+    { title: 'Tobin q: hỏi thị trường chứng khoán', idea: 'Nếu $1 máy nằm trong hãng được định giá hơn $1 thì nên mua thêm máy.', blocks: [
+      ex('Tổng giá cổ phiếu và nợ của một hãng là $120 triệu. Mua mới toàn bộ máy của nó tốn $100 triệu. Tỉ số là **1,2**: thị trường trả $1,2 cho mỗi $1 máy. Mua thêm máy là tạo ra giá trị.'),
+      m('q = \\frac{\\text{giá trị thị trường của hãng}}{\\text{chi phí mua lại toàn bộ máy móc của hãng}}', 'James Tobin đặt tên tỉ số đó là q.'),
+      p('Vậy sao hãng không mua vô tận ngay hôm nay? Vì lắp máy nhanh thì tốn: phải ngừng chuyền, đào tạo thợ, mua gấp giá cao. **Chi phí điều chỉnh** này tăng nhanh theo tốc độ mở rộng.'),
+      steps('Nên đầu tư nhanh cỡ nào?', 'Gọi x = I/K là tỉ lệ đầu tư. Bình thường x = δ. Lắp nhanh hơn thì tốn thêm `\\frac{\\psi}{2}(x-\\delta)^2` trên mỗi $1 vốn, ψ (đọc là psi) là độ khó lắp.', 'Được qx, tốn x cộng khoản trên. Lấy đạo hàm theo x: `q = 1 + \\psi(x - \\delta)`.', 'Giải ra x:'),
+      m('\\frac{I}{K} = \\delta + \\frac{q-1}{\\psi}', 'q = 1 thì chỉ bù hao mòn. q càng cao càng mở rộng nhanh.'),
+      ex('δ = 10%, ψ = 4, q = 1,2: I/K = 10% + 5% = **15%**.'),
+      p('Điểm hay: q chứa sẵn mọi dự đoán về lãi suất và lợi nhuận mai sau. Hayashi (1982) chỉ ra khi nào q đo được trên thị trường đúng là q cần dùng: hãng không có quyền lực giá, và quy mô không làm chi phí thấp đi.'),
+    ] },
+    { title: 'Khi q không đủ: tiền mặt và sự chờ đợi', idea: 'Máy đã lắp thì khó bán lại, nên lúc mù mờ, chờ thêm một năm cũng có giá.', blocks: [
+      p('Trong số liệu, q giải thích đầu tư **khá kém**. Hai yếu tố khác nổi lên. Thứ nhất, hãng có nhiều tiền mặt thì đầu tư nhiều hơn, như thể vay bên ngoài rất đắt. Thứ hai, **bất trắc**.'),
+      steps('Xây ngay hay chờ?', 'Nhà máy tốn 100. Năm sau biết chắc: tốt thì nó đáng giá 180, xấu thì đáng 60, mỗi khả năng một nửa. Lãi suất 10%.', 'Xây ngay: trung bình 120, quy về hôm nay 120 ÷ 1,1 = 109. Lời **9**. Nghe như nên xây.', 'Chờ một năm: chỉ xây nếu tốt. Lời 80 với xác suất một nửa, quy về hôm nay 40 ÷ 1,1 = **36**.', 'Chờ hơn hẳn (giả sử chờ không mất khách). Dự án có lời vẫn bị hoãn.'),
+      p('Quyền được chờ gọi là **giá trị quyền chọn**. Càng bất trắc, quyền này càng đáng giá, nên hãng càng hoãn. Vì vậy chính sách thất thường tự nó làm đầu tư giảm, dù chưa có luật xấu nào được ký.'),
+      flow(['ask', 'Tương lai mù mờ hơn'], ['clock', 'Hãng hoãn đầu tư'], ['down', 'Tổng cầu giảm'], ['factory', 'Hãng khác thêm lo', 'và cũng hoãn']),
+      list('Hạ lãi suất tác động yếu khi hãng đang sợ', 'Hứa rõ ràng và giữ lời cũng là một chính sách đầu tư'),
+      table(['Thuyết', 'Đầu tư tăng khi'], ['Chi phí dùng vốn', 'Lãi suất, thuế giảm'], ['Gia tốc', 'Nhu cầu tăng nhanh hơn'], ['Tobin q', 'Thị trường lạc quan về hãng'], ['Ma sát tài chính', 'Hãng có nhiều tiền mặt, tài sản thế chấp (chương 14)']),
+    ] },
+  ],
+  quiz: [
+    num('Máy giá $200 nghìn, lãi suất thực 4%, hao mòn 6%, giá máy không đổi. Chi phí dùng máy này một năm (nghìn $)?', 200 * usercost(0.04, 0.06), 'nghìn $', '10% của 200.'),
+    num('Xe tải giá $50 nghìn, lãi suất thực 3%, hao mòn 15%, giá xe dự kiến giảm 4% một năm. Chi phí dùng vốn (nghìn $)?', 50 * usercost(0.03, 0.15, 0, -0.04), 'nghìn $', '3 + 15 + 4 = 22% của 50. Xe mất giá là khoản tốn thêm.'),
+    num('Mỗi $1 vốn thêm làm ra 3/√K. Chi phí dùng vốn 12%. Hãng muốn K bằng bao nhiêu?', firmK(0.12), 'triệu $', '√K = 3 ÷ 0,12 = 25.'),
+    dir('Nhà nước hoàn 10% tiền mua máy. Lãi suất và nhu cầu không đổi.', [['Chi phí dùng vốn', 'down'], ['Vốn hãng muốn có', 'up'], ['Năng suất biên của vốn khi đã mua đủ', 'down']], 'Rẻ hơn thì mua thêm, và đồng vốn cuối cùng làm ra ít hơn.'),
+    num('Hãng có 1.000 vốn, hao mòn 8%. Muốn tăng vốn lên 1.040. Đầu tư gộp năm nay phải là bao nhiêu?', 80 + 40, '', '80 bù hỏng + 40 thêm.'),
+    num('Hãng có 1.000 vốn, hao mòn 8%. Vốn muốn có tăng 4%. Đầu tư năm nay cao hơn mức chỉ bù hỏng bao nhiêu phần trăm?', 50, '%', '120 so với 80. Vốn chỉ tăng 4% mà đầu tư tăng 50%.', 0.1),
+    num('Hãng có giá thị trường 270, máy móc mua mới tốn 300. Tobin q bằng bao nhiêu?', 270 / 300, '', 'q nhỏ hơn 1: mỗi $1 máy chỉ được định giá $0,9.', 0.002),
+    num('Hao mòn δ = 8%, độ khó lắp máy ψ = 5, Tobin q = 1,1. Theo thuyết q, hãng nên đầu tư bằng bao nhiêu phần trăm số vốn đang có?', investRate(1.1, 5, 0.08) * 100, '%', 'I/K = δ + (q − 1)/ψ = 8% + 0,1/5 = 8% + 2%.', 0.05),
+    mcq('q của một hãng là 0,8. Hiểu thế nào?', 'Mua hãng khác rẻ hơn tự mua máy mới, nên hãng để vốn co dần', ['Hãng nên mua thật nhiều máy, vì $1 máy chỉ còn giá $0,8 trên thị trường', 'Hãng đang có lãi 80% mỗi năm', 'Hãng nợ bằng 80% tài sản'], 'Đầu tư thêm $1 chỉ tạo ra $0,8 giá trị. Hãng sẽ bù ít hơn phần hỏng.'),
+    mcq('Doanh số cả ngành vẫn tăng, nhưng chậm hơn năm ngoái. Theo thuyết gia tốc, đầu tư mở rộng:', 'Giảm', ['Vẫn tăng như cũ', 'Tăng nhanh hơn', 'Bằng đúng mức hao mòn'], 'Đầu tư mở rộng đi theo mức **tăng thêm** của doanh số. Mức tăng thêm nhỏ lại thì đầu tư nhỏ lại.'),
+    num('Nhà máy tốn 100. Năm sau tốt thì đáng 154, xấu thì đáng 88, mỗi khả năng một nửa, lãi suất 10%. Chờ một năm rồi mới quyết thì lời kỳ vọng quy về hôm nay bao nhiêu? (1 chữ số lẻ)', round((0.5 * 54) / 1.1, 1), '', 'Chỉ xây khi tốt: ½ × 54 = 27, chia 1,1 = 24,5. Xây ngay chỉ lời 121/1,1 − 100 = 10.', 0.06),
+    multi('Hãng hoãn một dự án có giá trị hiện tại ròng dương. Lý do hợp lý?', ['Dự án khó đảo ngược và sắp có thêm thông tin', 'Hãng hết tiền mặt và vay ngoài rất đắt'], ['Lãi suất thực vừa giảm và dự kiến giữ thấp', 'Hãng tin chắc nhu cầu sẽ tăng mạnh từ ngày mai'], 'Quyền được chờ và ma sát tài chính đều có thể thắng quy tắc "lời là làm".'),
+  ],
+  study: { title: 'Lò gạch của Ben', story: 'Lò gạch làm ra 6√K triệu $ mỗi năm sau khi trả lương, K tính bằng triệu $. Vốn hao mòn 10% một năm. Lãi suất thực 5%. Ben đang có đúng lượng vốn mình muốn.', steps: [
+    num('Ben đang có bao nhiêu triệu $ vốn?', firmK(0.15), 'triệu $', '3/√K = 0,15 nên √K = 20.'),
+    num('Mỗi năm Ben mua bao nhiêu triệu $ máy chỉ để giữ nguyên?', 40, 'triệu $', '10% của 400.'),
+    num('Ngân hàng trung ương hạ lãi suất thực xuống 2,5%. Vốn Ben muốn có bây giờ?', firmK(0.125), 'triệu $', '3 ÷ 0,125 = 24, bình phương được 576.'),
+    num('Nếu Ben mua cho đủ ngay trong năm, đầu tư gấp mấy lần bình thường?', (176 + 40) / 40, 'lần', 'Thêm 176 cộng 40 bù hỏng = 216, chia 40.'),
+    mcq('Thực tế Ben chỉ mua 70 triệu năm nay. Điều gì giải thích hợp lý nhất?', 'Lắp quá nhanh rất tốn, và Ben chưa chắc lãi suất thấp được bao lâu', ['Ben tính sai, vì lãi suất chỉ ảnh hưởng tới người vay chứ không tới đầu tư', 'Lãi suất giảm làm chi phí dùng vốn tăng lên', 'Máy hao mòn chậm hơn khi lãi suất thấp'], 'Chi phí điều chỉnh làm đầu tư rải ra nhiều năm. Bất trắc làm quyền được chờ có giá.'),
+  ] },
+  terms: [
+    ['Chi phí dùng vốn', 'User cost of capital', 'Cái giá một năm của việc giữ một đơn vị vốn: tiền lãi, hao mòn, mất giá.'],
+    ['Gia tốc đầu tư', 'Accelerator', 'Đầu tư đi theo mức thay đổi của nhu cầu nên dao động mạnh.'],
+    ['Tobin q', "Tobin's q", 'Giá trị thị trường của hãng chia cho chi phí mua lại máy móc của nó.'],
+    ['Chi phí điều chỉnh', 'Adjustment costs', 'Phần tốn thêm khi mở rộng quá nhanh.'],
+    ['Giá trị quyền chọn', 'Option value of waiting', 'Lợi ích của việc chờ thêm thông tin trước khi làm điều khó đảo ngược.'],
+    ['Đầu tư gộp', 'Gross investment', 'Toàn bộ máy mua mới, gồm phần bù hao mòn và phần thêm.'],
+  ],
+});

@@ -14,8 +14,9 @@ const textOf = (b: Block, c: Course): string => {
   }
 };
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export function symbolsOf(l: Lesson, c: Course): [string, string][] {
-  const text = ` ${l.idea} ${l.blocks.map((b) => textOf(b, c)).join(' ')} `;
+export function symbolsOf(l: Lesson, c: Course): Course['symbols'] {
+  const ch = c.modules.find((x) => x.lessons.includes(l))?.id ?? 0;
+  const text = ` ${l.idea} ${l.blocks.map((b) => textOf(b, c)).join(' ')} `, plain = text.replace(/\\tilde\s*\{?\w\}?/g, ' ');
   // Khoá dạng `\\bar x` là LaTeX: dò đúng nguyên văn trong công thức.
-  return c.symbols.filter(([s]) => s.startsWith('`') ? text.includes(s.slice(1, -1)) : new RegExp(`(?<![\\p{L}\\p{N}\\\\])${esc(s)}(?![\\p{L}\\p{N}'’])`, 'u').test(text));
+  return c.symbols.filter(([s, , only]) => (!only || only.includes(ch)) && (s.startsWith('`') ? text.includes(s.slice(1, -1)) : new RegExp(`(?<![\\p{L}\\p{N}\\\\])${esc(s)}(?![\\p{L}\\p{N}'’])`, 'u').test(plain)));
 }

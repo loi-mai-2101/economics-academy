@@ -1,0 +1,75 @@
+import { bars, defineModule, dir, f, lab, list, m, mcq, multi, num, p, pic, steps, warn } from '../../dsl';
+import { cobb, quasi } from './model';
+
+export default defineModule({
+  id: 2, title: 'Bài toán của người tiêu dùng', refs: 'MIT 14.04: bài 2, buổi ôn 1 · Toán cho kinh tế, chương 11',
+  goal: 'Giải trọn bài "chọn giỏ tốt nhất với số tiền này", kể cả khi đáp án nằm ở góc hoặc ở chỗ gãy.',
+  lessons: [
+    { title: 'Giải trọn một bài', idea: 'Bài thường gặp chỉ cần hai điều kiện: đánh đổi trong lòng bằng đánh đổi ngoài chợ, và tiêu hết tiền.', blocks: [
+      p('Anna có $60 mỗi tuần. Bánh `P_x` = $2, sữa chua `P_y` = $4. Sở thích `U = xy^2`. Cô nên mua bao nhiêu mỗi thứ?'),
+      p('Đổi thang điểm cho dễ: ln U = ln x + 2 ln y. Chương 1 bảo đảm giỏ tốt nhất không đổi.'),
+      steps('Lagrange (Toán cho kinh tế, chương 11)', 'Ghép ngân sách vào mục tiêu: `\\mathcal{L} = \\ln x + 2\\ln y + λ(60 - 2x - 4y)`.', 'Đạo hàm theo x bằng 0: `\\frac{1}{x} = 2λ`. Theo y: `\\frac{2}{y} = 4λ`.', 'Chia hai dòng để khử λ: `\\frac{y}{2x} = \\frac{2}{4}`. Bên trái là MRS, bên phải là tỉ lệ giá. Vậy y = x.', 'Dùng nốt ngân sách: 2x + 4x = 60, nên **x = 10, y = 10**.', 'Kiểm: 2 × 10 + 4 × 10 = 60 ✓. MRS = 10/20 = 0,5 = 2/4 ✓.'),
+      m('MRS = \\frac{P_x}{P_y} \\qquad \\text{và} \\qquad P_x x + P_y y = M', 'M là ngân sách. Hai phương trình, hai ẩn. Chúng cho đáp án đúng khi đường bàng quan võng vào và cô mua cả hai món. Bài 4 và 5 xét các trường hợp khác.'),
+      p('Vì sao phải bằng nhau? Nếu MRS = 3 mà chợ chỉ đòi 0,5 thì mỗi bánh thêm cô chịu trả 3 hũ sữa chua, trong khi chỉ mất nửa hũ. Cô sẽ đổi tiếp, và chưa dừng.'),
+    ] },
+    { title: 'Cobb–Douglas: chia tiền theo tỉ lệ cố định', idea: 'Với Cobb–Douglas, mỗi món luôn chiếm một phần cố định của ngân sách, dù giá thế nào.', blocks: [
+      p('Nhìn lại bài trên: Anna chi $20 cho bánh và $40 cho sữa chua. Đúng 1/3 và 2/3, bằng số mũ 1 và 2 chia cho tổng 3. Có phải tình cờ không?'),
+      steps('Giải với chữ thay cho số', 'Mục tiêu: a ln x + b ln y, ngân sách `P_x x + P_y y = M`.', 'Đạo hàm: `\\frac{a}{x} = λP_x` và `\\frac{b}{y} = λP_y`. Nhân chéo: `P_x x = \\frac{a}{λ}`, `P_y y = \\frac{b}{λ}`.', 'Vế trái là tiền chi cho từng món. Cộng lại phải bằng M: `\\frac{a+b}{λ} = M`.', 'Suy ra `P_x x = \\frac{a}{a+b}M`: bánh chiếm phần a/(a + b) của ngân sách.'),
+      m('x = \\frac{a}{a+b}\\cdot\\frac{M}{P_x} \\qquad y = \\frac{b}{a+b}\\cdot\\frac{M}{P_y}'),
+      list('Giá bánh gấp đôi → mua đúng một nửa, tiền chi cho bánh không đổi (co giãn −1)', 'Thu nhập gấp đôi → mua gấp đôi mọi thứ', 'Giá sữa chua đổi → lượng bánh **không** đổi'),
+      warn('Tiện tính nhưng cứng nhắc. Ngoài đời, nhà càng giàu thì phần thu nhập chi cho ăn uống càng nhỏ (quy luật Engel), Cobb–Douglas không tả được điều đó.'),
+    ] },
+    { title: 'λ: đồng cuối cùng đáng bao nhiêu', idea: 'λ là phần vui thêm từ một đô nữa, tiêu vào món nào cũng như nhau.', blocks: [
+      p('Trong bài của Anna, λ = 1/(2x) = 1/20 = 0,05. Thử cho cô thêm $1: x = 61/6, y = 61/6. ln U tăng từ 6,908 lên 6,957, tức khoảng **0,05**.'),
+      p('Với đô tiêu cho bánh: mua được 1/2 cái, mỗi cái thêm 1/10 điểm, được 0,05. Với đô tiêu cho sữa chua: 1/4 hũ, mỗi hũ thêm 2/10, cũng 0,05. Hai bên bằng nhau, nên dời tiền không được lợi gì.'),
+      m('λ = \\frac{U_x}{P_x} = \\frac{U_y}{P_y} = \\frac{dU^*}{dM}', '`U^*` là mức vui cao nhất đạt được với ngân sách M.'),
+      warn('Con số λ phụ thuộc thang điểm. Dùng `U = xy^2` thay vì ln U thì λ = 50. Người vẫn thế, giỏ vẫn thế. Thứ có ý nghĩa là **so λ giữa hai món của cùng một người**, không phải độ lớn của λ.'),
+      bars('Mỗi đô thêm được bao nhiêu điểm (thang ln U), nếu Anna đang mua 20 bánh và 5 sữa chua', 'phần nghìn điểm', [['Tiêu cho bánh', 25], ['Tiêu cho sữa chua', 100]]),
+      p('Ở giỏ lệch này, nên dời tiền từ bánh sang sữa chua cho tới khi hai cột bằng nhau.'),
+    ] },
+    { title: 'Nghiệm góc: khi một món bị bỏ hẳn', idea: 'Nếu mua tới đồng cuối mà x vẫn đáng hơn, bạn dồn hết cho x và hai tỉ lệ không cần bằng nhau.', blocks: [
+      p('Ben mê nhạc sống: U = 8 ln x + y, x là số buổi nhạc giá $2 (quán nhỏ), y là tiền cho thứ khác. MRS = 8/x.'),
+      steps('Có $10', 'Cho MRS = giá: 8/x = 2, nên x = 4, tốn $8.', 'Còn y = 10 − 8 = 2. Không âm, vậy xong: **(4, 2)**.'),
+      steps('Chỉ có $6', 'Vẫn 8/x = 2 cho x = 4, tốn $8. Không đủ tiền, y sẽ là −2: vô lý.', 'Nên y dừng ở 0, dồn cả $6 cho nhạc: **x = 3, y = 0**.', 'Tại đó MRS = 8/3 ≈ 2,67, **lớn hơn** giá 2. Ben vẫn muốn bớt y để thêm x, nhưng y đã hết để mà bớt.'),
+      lab('corner'),
+      m('\\frac{U_y}{P_y} \\le λ, \\quad \\text{nếu } y > 0 \\text{ thì phải là dấu bằng}', 'Điều kiện Kuhn–Tucker cho từng món: món không mua là món mà ngay đồng đầu tiên đã không đáng.'),
+      p('Đây là chuyện thường ngày: trong hàng nghìn món ở siêu thị, bạn mua đúng 0 của phần lớn. Với món thay thế hoàn hảo, gần như lúc nào cũng ra góc: chỉ mua hãng rẻ hơn.'),
+    ] },
+    { title: 'Khi không đạo hàm được', idea: 'Ở chỗ gãy thì đừng tìm độ dốc. Hãy nghĩ xem người đó muốn gì.', blocks: [
+      p('**Sở thích gãy.** Mỗi ly cà phê Anna dùng đúng 2 viên đường: U = min(x, y/2). Cà phê $3, đường $0,5 mỗi viên, có $24.'),
+      steps('Giải không cần đạo hàm', 'Thừa món nào là phí món đó, nên luôn giữ y = 2x.', 'Một "bộ" gồm 1 cà phê và 2 đường giá 3 + 1 = $4.', '24 ÷ 4 = **6 bộ**: 6 ly và 12 viên.'),
+      p('**Ngân sách gãy.** Gói điện thoại: 10 GB đầu giá $1 mỗi GB, từ đó trở đi $3 mỗi GB. Đường ngân sách gãy tại 10 GB.'),
+      pic('kink'),
+      p('Ai có MRS tại đó nằm **giữa 1 và 3** sẽ dừng đúng 10 GB: thêm nữa thì đắt quá, bớt đi thì phí. Vì vậy mô hình dự đoán nhiều người tụ lại đúng chỗ gãy.'),
+      f('Cách làm chung: tìm điểm tốt nhất trên từng đoạn thẳng, rồi so các ứng viên với nhau'),
+    ] },
+  ],
+  quiz: [
+    num('U = xy, `P_x` = 5, `P_y` = 2, M = 100. Lượng x tốt nhất?', cobb.x(5, 100), '', 'Hai số mũ bằng nhau nên mỗi món nhận nửa ngân sách: 50/5.'),
+    num('U = x³y. Có $80, `P_x` = 4, `P_y` = 10. Lượng y tốt nhất?', 80 / 4 / 10, '', 'y nhận phần 1/(3 + 1) của ngân sách: $20, chia giá 10.'),
+    dir('Ben có sở thích Cobb–Douglas với cơm và phim. Giá cơm tăng, thu nhập và giá phim giữ nguyên.', [['Lượng cơm', 'down'], ['Tiền chi cho cơm', 'same'], ['Lượng phim', 'same']], 'Mỗi món luôn chiếm phần cố định của ngân sách, nên giá cơm không động tới phần tiền dành cho phim.'),
+    mcq('Tại giỏ đang mua, MRS = 4 (số y chịu bỏ cho mỗi x), còn `P_x/P_y` = 2. Cả hai món đều đang mua. Nên làm gì?', 'Mua thêm x, bớt y', ['Mua thêm y, bớt x', 'Giữ nguyên, vì MRS dương', 'Mua thêm cả hai món'], 'Trong lòng thấy x đáng 4 y, ngoài chợ chỉ tốn 2 y. Không thể thêm cả hai vì tiền đã hết.'),
+    num('U = 12·ln x + y, `P_x` = 3, `P_y` = 1, M = 20. Lượng x tốt nhất?', quasi(12, 3, 20).x, '', '12/x = 3 cho x = 4, tốn $12, còn $8 cho y. Không vướng góc.'),
+    num('Vẫn U = 12·ln x + y, `P_x` = 3, `P_y` = 1, nhưng M chỉ còn 9. Lượng x tốt nhất?', quasi(12, 3, 9).x, '', 'x = 4 tốn $12, không đủ tiền. Dồn hết cho x: 9/3 = 3, y = 0.'),
+    mcq('Coca và Pepsi với Ben là thay thế hoàn hảo, 1 đổi 1. Coca $2, Pepsi $1,8. Anh mua gì?', 'Chỉ Pepsi', ['Mỗi thứ một nửa số tiền', 'Cả hai, nhưng Pepsi nhiều hơn một chút', 'Chỉ Coca, vì MRS lớn hơn tỉ lệ giá'], 'MRS luôn bằng 1, còn Coca đắt gấp 1,11 lần Pepsi. Hai tỉ lệ không bao giờ bằng nhau nên anh dồn hết cho món rẻ.'),
+    num('U = min(x, y): mỗi xúc xích đi với một ổ bánh. Xúc xích $2, bánh $1, có $36. Mua mấy xúc xích?', 36 / 3, 'cái', 'Mỗi bộ $3: 36/3 = 12.'),
+    mcq('Tại giỏ tối ưu, bạn không mua chút y nào. Điều gì chắc chắn đúng?', '`U_y/P_y` không lớn hơn `U_x/P_x`', ['`U_y` bằng 0', '`U_y/P_y` bằng đúng `U_x/P_x`', 'Giá của y cao hơn giá của x'], 'Nếu mỗi đô cho y đáng hơn thì bạn đã chuyển tiền sang y. y vẫn có thể rất hay, chỉ là chưa đáng tiền bằng x.'),
+    multi('U = `xy^2` và V = ln x + 2 ln y, cùng ngân sách. Điều nào giống nhau ở hai bài toán?', ['Giỏ hàng tối ưu', 'MRS tại mỗi giỏ'], ['Giá trị λ', 'Hữu dụng biên của x'], 'V là phép biến đổi luôn tăng của U. Giỏ và MRS giữ nguyên, còn λ và hữu dụng biên mang đơn vị của thang điểm.'),
+    num('Điện: 100 kWh đầu giá $0,1, từ kWh 101 trở đi $0,3. Tháng này nhà Anna dùng 150 kWh. Hoá đơn?', 100 * 0.1 + 50 * 0.3, '$', '10 + 15. Giá cao chỉ áp cho phần vượt.'),
+  ],
+  study: { title: 'Ngân sách cà phê và sách', story: 'Mỗi tháng Anna dành $120 cho sách (x, giá $8) và cà phê (y, giá $3). Sở thích U = x²y.', steps: [
+    num('Phần ngân sách dành cho sách là bao nhiêu $?', (120 * 2) / 3, '$', 'Số mũ 2 và 1, nên sách chiếm 2/3.'),
+    num('Mua mấy cuốn sách?', 80 / 8, 'cuốn', '80/8.'),
+    num('Kiểm lại MRS = 2y/x tại giỏ tối ưu (làm tròn 2 chữ số). Nó phải bằng 8/3.', (2 * (40 / 3)) / 10, 'cà phê mỗi sách', 'y = 40/3 ≈ 13,33, nên MRS = 26,67/10 ≈ 2,67 = 8/3.'),
+    num('Thư viện tặng thẻ giảm nửa giá sách: $4. Số sách Anna mua thành?', 80 / 4, 'cuốn', 'Vẫn chi $80 cho sách, giá còn một nửa nên lượng gấp đôi.'),
+    mcq('Lượng cà phê cô mua đổi thế nào sau khi có thẻ?', 'Không đổi', ['Tăng, vì cô dư ra tiền từ sách', 'Giảm, vì cô chuyển sang đọc sách', 'Tăng gấp đôi như sách'], 'Rẻ hơn khiến cô muốn đổi cà phê lấy sách, nhưng cũng khiến cô giàu hơn. Với Cobb–Douglas hai lực này triệt tiêu đúng. Chương 4 sẽ tách chúng ra.'),
+  ] },
+  terms: [
+    ['Bài toán cực đại hữu dụng', 'Utility maximisation problem (UMP)', 'Chọn giỏ vui nhất trong những giỏ mua được.'],
+    ['Phần chi tiêu', 'Budget share', 'Tiền chi cho một món chia tổng ngân sách.'],
+    ['Nghiệm góc', 'Corner solution', 'Giỏ tối ưu có một món bằng 0, hai tỉ lệ không cần bằng nhau.'],
+    ['Nghiệm trong', 'Interior solution', 'Giỏ tối ưu có mọi món đều dương, MRS bằng tỉ lệ giá.'],
+    ['Hữu dụng biên của thu nhập', 'Marginal utility of income (λ)', 'Phần vui thêm từ một đô nữa, theo thang điểm đang dùng.'],
+    ['Điểm gãy', 'Kink', 'Chỗ đường ngân sách hoặc đường bàng quan đổi độ dốc đột ngột.'],
+  ],
+});

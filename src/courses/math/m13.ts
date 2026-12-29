@@ -34,7 +34,7 @@ export default defineModule({
     ] },
     { title: 'Định thức và ma trận nghịch đảo', idea: 'Định thức khác 0 thì đi ngược được, và ma trận nghịch đảo là đường đi ngược đó.', blocks: [
       p('Với số thường, 5x = 20 thì x = 20/5. Với ma trận, không có phép chia, nhưng có ma trận **nghịch đảo** `A^{-1}`: nhân với A thì ra ma trận đơn vị.'),
-      m('A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}, \\qquad \\det A = ad - bc, \\qquad A^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}', 'Đổi chỗ a và d, đổi dấu b và c, rồi chia cho định thức.'),
+      m('\\begin{gathered} A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}, \\quad \\det A = ad - bc \\\\[6pt] A^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix} \\end{gathered}', 'Đổi chỗ a và d, đổi dấu b và c, rồi chia cho định thức.'),
       p('Định thức là diện tích ô vuông sau khi biến đổi. Bằng 0 nghĩa là mặt phẳng bị ép dẹp, nhiều điểm đè lên nhau nên không biết đường quay lại. Khi đó không có nghịch đảo.'),
       steps('Giải lại 2x + y = 8, x + 3y = 9', 'Định thức: 2 × 3 − 1 × 1 = 5, khác 0.', '`A^{-1} = \\frac{1}{5}\\begin{pmatrix} 3 & -1 \\\\ -1 & 2 \\end{pmatrix}`.', '`x = A^{-1}b`: dòng 1 cho (3 × 8 − 9)/5 = **3**, dòng 2 cho (−8 + 18)/5 = **2**.'),
       m('x = \\frac{\\det\\begin{pmatrix} 8 & 1 \\\\ 9 & 3 \\end{pmatrix}}{5} = \\frac{24-9}{5} = 3', '**Quy tắc Cramer**: muốn ẩn nào thì thay cột của ẩn đó bằng vế phải, rồi chia hai định thức.'),

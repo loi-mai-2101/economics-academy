@@ -1,0 +1,73 @@
+import { bars, defineModule, dir, f, flow, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+
+export default defineModule({
+  id: 9, title: 'Đối chứng tổng hợp: ghép ra một nơi không có thật', refs: 'Causal Inference: The Mixtape: chương 11 · The Effect: chương 21–22 · Abadie, Diamond & Hainmueller (2010)',
+  goal: 'Dựng được một nơi đối chứng từ nhiều nơi khác, và biết đo độ chắc chắn khi chỉ có một nơi đổi chính sách.',
+  lessons: [
+    { title: 'Một bang thì so với ai?', idea: 'Không bang nào giống California, nhưng pha vài bang lại thì có thể giống.', blocks: [
+      p('Năm 1988, California bỏ phiếu thông qua Đề xuất 99: thêm thuế 25 xu mỗi bao thuốc lá và chi tiền chống hút thuốc. Lượng thuốc bán ra giảm mạnh. Nhưng cả nước Mỹ lúc đó cũng đang bớt hút. Vậy luật góp bao nhiêu?'),
+      p('Khác biệt kép cần một nơi đối chứng có xu hướng song song. Chọn Nevada? Texas? Chọn nơi khác thì ra số khác, và người đọc sẽ nghi bạn chọn nơi cho kết quả đẹp. Alberto Abadie và đồng nghiệp đề nghị: **để dữ liệu trước chính sách tự chọn**.'),
+      table(['Số bao mỗi người (giả định)', 'Năm 1', 'Năm 2', 'Sau luật'], ['Bang có luật', '100', '90', '**60**'], ['Bang A', '120', '110', '100'], ['Bang B', '60', '50', '40']),
+      steps('Pha A và B sao cho khớp trước luật', 'Gọi w là phần của A, 1 − w là phần của B.', 'Năm 1: 120w + 60(1 − w) = 100, nên 60w = 40, **w = 2/3**.', 'Kiểm năm 2: 110 × 2/3 + 50 × 1/3 = 90. Khớp luôn.', 'Sau luật, bang ghép có: 100 × 2/3 + 40 × 1/3 = **80**.', 'Tác dụng: 60 − 80 = **−20 bao**.'),
+      p('So riêng với A thì khác biệt kép là (60 − 90) − (100 − 110) = −20. Ở đây hai cách trùng nhau vì mọi bang giảm đều. Ngoài đời, các bang không ngoan như vậy.'),
+    ] },
+    { title: 'Chọn trọng số', idea: 'Tìm trọng số không âm, cộng lại bằng 1, để bang ghép bám sát bang thật trước chính sách.', blocks: [
+      lab('synth'),
+      m('\\min_{w}\\; \\sum_{t \\le T_0} \\Big( Y_{1t} - \\sum_{j} w_j Y_{jt} \\Big)^2', 'Với điều kiện mọi trọng số w từ 0 trở lên và cộng lại bằng 1. Y₁ₜ là nơi có chính sách. T₀ là kỳ cuối trước chính sách. Ngoài kết quả các năm trước, người ta còn cho khớp cả thu nhập, giá bán, tuổi dân số…'),
+      p('Vì sao cấm số âm và bắt cộng thành 1? Để bang ghép là một **trung bình thật** của các bang có thật. Hồi quy thường không có luật này: nó có thể lấy "1,8 lần Texas trừ 0,8 lần Utah", tức là kéo dài ra ngoài mọi thứ từng thấy.'),
+      list('Trọng số thường rất **thưa**: vài bang có phần, còn lại bằng 0. Người đọc nhìn vào và tự xét có hợp lý không.', 'Nơi có chính sách phải nằm **giữa** các nơi khác. Bang hút nhiều nhất nước thì không pha nổi.', 'Khớp được nhiều năm trước chính sách là lý do chính để tin: khó mà trùng hợp suốt gần hai mươi năm.'),
+      warn('Khớp rất sát mà chỉ có 3–4 năm trước chính sách thì có thể là khớp với may rủi. Cần chuỗi dài.'),
+    ] },
+    { title: 'California, con số thật', idea: 'California ghép gồm năm bang. Tới năm 2000, California thật bán ít hơn khoảng 26 bao mỗi người.', blocks: [
+      p('Abadie, Alexis Diamond và Jens Hainmueller (2010) có 38 bang để pha, sau khi bỏ những bang cũng ra chương trình chống thuốc lá lớn hoặc tăng thuế mạnh cùng thời gian.'),
+      bars('California ghép gồm', '', [['Utah', 0.334], ['Nevada', 0.234], ['Montana', 0.199], ['Colorado', 0.164], ['Connecticut', 0.069]]),
+      table(['Số bao mỗi người, năm 1988', ''], ['California thật', '90,1'], ['California ghép', '91,6'], ['Trung bình 38 bang', '114,2']),
+      p('Dòng cuối cho thấy vì sao không nên so với cả nước: California vốn đã hút ít hơn hẳn. Bang ghép thì sát.'),
+      steps('Kết quả', 'Trước 1989, hai đường đi gần như trùng nhau.', 'Sau 1989 chúng tách ra, khoảng cách rộng dần.', 'Trung bình 1989–2000: ít hơn gần **20 bao** mỗi người mỗi năm, khoảng 25%.', 'Riêng năm 2000: ít hơn khoảng **26 bao**.'),
+      p('Kết quả này tính cho cả gói: thuế, quảng cáo chống thuốc lá, luật cấm hút ở nơi làm việc theo sau. Phương pháp không tách được phần nào do cái nào.'),
+    ] },
+    { title: 'Chắc cỡ nào khi chỉ có một bang?', idea: 'Giả vờ từng bang khác cũng có luật. Nếu California lệch hơn hẳn mọi bang giả thì khó là may rủi.', blocks: [
+      p('Chỉ có một nơi thì không có sai số chuẩn theo kiểu quen thuộc. Thay vào đó, ta hỏi như ở chương kiểm định của môn Thống kê: nếu luật chẳng làm gì, thì thấy khoảng cách lớn cỡ này có lạ không?'),
+      pic('placebo'),
+      steps('Phép thử giả vờ', 'Lấy bang Ohio, giả vờ nó ra luật năm 1988, pha một Ohio ghép, đo khoảng cách. Làm vậy với cả 38 bang.', 'Bang nào khớp tồi từ trước thì khoảng cách sau cũng lớn, nên phải chia: **lệch sau ÷ lệch trước**.', 'Xếp hạng 39 tỉ số. California đứng đầu, bình phương lệch sau gấp khoảng 130 lần bình phương lệch trước.', 'Nếu bốc bừa một bang trong 39, khả năng trúng bang đứng đầu là 1 ÷ 39 = **0,026**.'),
+      f('P-value nhỏ nhất có thể = 1 ÷ (số nơi đối chứng + 1)'),
+      p('Có 10 nơi đối chứng thì P-value nhỏ nhất đã là 1 ÷ 11 = 0,09. Dù tác dụng lớn tới đâu cũng không xuống dưới 5% được.'),
+      list('**Lùi thời gian**: giả vờ luật có từ 1983. Khoảng cách phải nằm quanh 0 cho tới năm 1988.', '**Bỏ từng bang**: bỏ Utah rồi tính lại. Kết quả không nên phụ thuộc vào một bang.'),
+    ] },
+    { title: 'Khi nào không nên dùng', idea: 'Khớp tồi, chuỗi ngắn, hay nơi đối chứng cũng bị ảnh hưởng đều làm nơi ghép mất ý nghĩa.', blocks: [
+      table(['', 'Khác biệt kép', 'Đối chứng tổng hợp'], ['Trọng số các nơi đối chứng', 'Bằng nhau, hoặc bạn tự chọn', 'Dữ liệu trước chính sách chọn'], ['Khác nhau về mức', 'Cho phép', 'Phải khớp cả mức'], ['Cần gì', 'Xu hướng song song', 'Khớp lâu dài trước chính sách'], ['Hợp khi', 'Nhiều nơi có chính sách', 'Một hoặc vài nơi']),
+      list('**Lan sang hàng xóm**: người California sang Nevada mua thuốc rẻ hơn thì lượng bán ở Nevada tăng. Nevada lại có phần 0,234 trong bang ghép, nên tác dụng bị phóng đại.', '**Chuyện khác xảy ra cùng lúc** chỉ ở nơi có chính sách. Phương pháp không phân biệt được.', '**Chọn đi chọn lại**: đổi danh sách bang, đổi biến dùng để khớp, rồi chỉ báo cáo bản đẹp nhất. Nên cho xem hết.'),
+      steps('Ba câu hỏi trước khi tin', 'Trước chính sách, hai đường có sát nhau trong nhiều năm không?', 'Những nơi có trọng số lớn có gì xảy ra sau đó không?', 'Các phép thử giả vờ có cho khoảng cách lớn ngang vậy không?'),
+      flow(['chart', 'Khớp tốt', 'nhiều năm trước'], ['shuffle', 'Giả vờ', 'từng nơi, từng năm'], ['search', 'Bỏ từng nơi'], ['check', 'Rồi mới kết luận']),
+      p('Có những bản nâng cấp cho phép khớp chưa hoàn hảo, hoặc trộn với khác biệt kép. Ý gốc không đổi: để quá khứ chọn đối chứng, và cho mọi người thấy nơi ghép được làm từ gì.'),
+    ] },
+  ],
+  quiz: [
+    num('Trước luật: bang có luật 80, bang A 100, bang B 50. Pha A với phần w, B với phần 1 − w để khớp. w bằng bao nhiêu? (viết số thập phân)', 30 / 50, '', '100w + 50(1 − w) = 80, nên 50w = 30.'),
+    num('Trọng số A 0,6 và B 0,4. Sau luật: A 90, B 40, bang có luật 58. Tác dụng của luật là bao nhiêu? (ghi cả dấu)', 58 - (0.6 * 90 + 0.4 * 40), '', 'Bang ghép: 54 + 16 = 70. 58 − 70.'),
+    num('Có 24 bang đối chứng. Bang có luật xếp đầu về tỉ số lệch sau ÷ lệch trước. P-value kiểu giả vờ bằng bao nhiêu?', 1 / 25, '', '1 ÷ (24 + 1).', 0.001),
+    num('Bang có luật xếp thứ 3 trong 40 nơi về tỉ số lệch. P-value kiểu giả vờ là bao nhiêu? (làm tròn 3 chữ số)', 3 / 40, '', 'Có 3 nơi (kể cả nó) lệch ít nhất bằng nó: 3 ÷ 40.', 0.001),
+    mcq('Vì sao bắt trọng số không âm và cộng lại bằng 1?', 'Để nơi ghép nằm trong phạm vi các nơi có thật, không kéo dài ra ngoài', ['Để máy tính giải bài toán nhanh hơn', 'Để bang nào cũng có một phần dương', 'Để bảo đảm khớp hoàn hảo trước chính sách'], 'Luật này có khi làm khớp kém đi. Đổi lại, ta biết mình không ngoại suy. Nhiều bang vẫn có trọng số đúng bằng 0.'),
+    mcq('Bang X hút thuốc nhiều nhất nước, hơn hẳn mọi bang khác. Điều gì xảy ra khi pha bang ghép?', 'Không pha nổi, vì trung bình không thể vượt số lớn nhất', ['Vẫn khớp nếu dùng đủ 38 bang còn lại', 'Phải cho một bang trọng số lớn hơn 1', 'Bang ghép sẽ cao hơn bang X'], 'Trung bình có trọng số không âm luôn nằm giữa số nhỏ nhất và lớn nhất.'),
+    dir('Dân California sang Nevada mua thuốc sau khi tăng thuế, và Nevada nằm trong bang ghép. Ảnh hưởng?', [['Lượng bán ở bang ghép', 'up'], ['Độ lớn của tác dụng ước lượng được', 'up']], 'Bang ghép bị đội lên nên khoảng cách với California rộng ra quá mức.'),
+    mcq('Một nơi khớp rất tồi trước chính sách, và lệch rất nhiều sau chính sách. Nên hiểu thế nào?', 'Không nói được gì, vì nó vốn đã lệch từ trước', ['Chính sách có tác dụng rất lớn', 'Phải tăng trọng số cho nơi khớp tốt nhất', 'P-value sẽ rất nhỏ, nên kết quả này đáng tin'], 'Vì vậy người ta xếp hạng theo tỉ số lệch sau ÷ lệch trước, không theo lệch sau.'),
+    multi('Điều nào làm bạn tin một nghiên cứu đối chứng tổng hợp hơn?', ['Hai đường sát nhau suốt 20 năm trước chính sách', 'Bỏ từng nơi đối chứng, kết quả gần như không đổi'], ['Nơi ghép gồm càng nhiều nơi càng tốt', 'Chỉ báo cáo cách chọn biến cho khoảng cách lớn nhất'], 'Số nơi trong bang ghép không nói gì về chất lượng. Trọng số thưa là chuyện thường.'),
+    mcq('California 1988: thật 90,1, ghép 91,6, trung bình 38 bang 114,2. Con số nào cho biết phương pháp này đáng dùng ở đây?', 'Ghép gần với thật, trong khi trung bình cả nước thì xa', ['Trung bình 38 bang cao hơn California', 'Ghép cao hơn thật một chút, chứng tỏ luật đã có tác dụng', 'Cả ba con số đều dưới 120'], 'Trước luật, càng khớp càng tốt. Khoảng 1,5 bao đó là sai số khớp, chưa phải tác dụng.'),
+    mcq('Đề xuất 99 gồm cả thuế lẫn quảng cáo chống thuốc lá. Con số 26 bao đo gì?', 'Tác dụng của cả gói cộng lại', ['Tác dụng riêng của thuế 25 xu', 'Tác dụng riêng của quảng cáo', 'Mức giảm mà mọi bang sẽ có nếu tăng thuế'], 'Mọi thứ xảy ra cùng lúc ở California đều nằm trong con số này.'),
+    num('Giả vờ luật có từ 5 năm trước ngày thật. Khoảng cách đo được trong 5 năm đó là −1, 0, 1, 1, −1. Trung bình là bao nhiêu?', 0, '', 'Quanh số 0, đúng như mong đợi khi chưa có luật.'),
+  ],
+  study: { title: 'Thành phố cấm ống hút', story: 'Thành phố V cấm ống hút nhựa đầu năm 2020. Rác nhựa (kg mỗi người): V có 2017: 40, 2018: 38, 2019: 36, 2020: 27. Thành phố P: 50, 48, 46, 41. Thành phố Q: 30, 28, 26, 23. Số liệu giả định.', steps: [
+    num('Pha P với phần w và Q với phần 1 − w để khớp năm 2017. w bằng bao nhiêu? (viết số thập phân)', 0.5, '', '50w + 30(1 − w) = 40.'),
+    num('Với w đó, thành phố ghép năm 2019 là bao nhiêu kg?', 0.5 * 46 + 0.5 * 26, 'kg', '23 + 13 = 36, khớp với V.'),
+    num('Tác dụng năm 2020? (ghi cả dấu)', 27 - (0.5 * 41 + 0.5 * 23), 'kg', 'Thành phố ghép: 32. 27 − 32.'),
+    mcq('Năm 2020 có đại dịch, và V đóng cửa quán ăn lâu hơn P và Q. Con số này còn tin được không?', 'Không, vì có chuyện khác xảy ra riêng ở V cùng lúc', ['Có, vì đã khớp rất sát trước năm 2020', 'Có, vì đại dịch xảy ra ở mọi nơi', 'Không, vì trọng số của P và Q không được phép bằng nhau'], 'Khớp trước chính sách không bảo vệ khỏi cú sốc riêng sau đó. Đại dịch thì chung, nhưng đóng cửa lâu hơn là của riêng V.'),
+    mcq('Chỉ có hai thành phố đối chứng. P-value kiểu giả vờ nhỏ nhất có thể là bao nhiêu?', '1/3', ['0,05', '1/2', '0,026'], '1 ÷ (2 + 1). Kiểu suy luận này cần nhiều nơi đối chứng. Con số 0,026 là của California với 38 bang.'),
+  ] },
+  terms: [
+    ['Đối chứng tổng hợp', 'Synthetic control', 'Trung bình có trọng số của nhiều nơi, khớp với nơi có chính sách trước khi có chính sách.'],
+    ['Nhóm cho', 'Donor pool', 'Những nơi được phép dùng để pha.'],
+    ['Phép thử giả vờ', 'Placebo test', 'Giả vờ một nơi hoặc một năm khác có chính sách, xem có ra tác dụng không.'],
+    ['Lệch trước chính sách', 'Pre-treatment fit (RMSPE)', 'Nơi ghép cách nơi thật bao xa trước khi có chính sách.'],
+    ['Bỏ từng nơi', 'Leave-one-out', 'Bỏ lần lượt từng nơi đối chứng rồi tính lại.'],
+  ],
+});

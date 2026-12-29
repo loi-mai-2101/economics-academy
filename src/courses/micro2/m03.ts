@@ -1,0 +1,78 @@
+import { defineModule, dir, ex, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { cobb } from './model';
+
+export default defineModule({
+  id: 3, title: 'Từ sở thích tới đường cầu', refs: 'MIT 14.04: bài 2–3 · MIT 14.03: phần cầu bù và đối ngẫu',
+  goal: 'Suy ra đường cầu, mức vui cao nhất và chi phí thấp nhất từ cùng một hàm hữu dụng, rồi đi qua lại giữa chúng.',
+  lessons: [
+    { title: 'Cầu Marshall', idea: 'Giải bài toán người tiêu dùng với giá và thu nhập bất kỳ, ta có ngay đường cầu.', blocks: [
+      p('Cả chương dùng một người: Anna, U = √(xy), giá y luôn bằng $1, ngân sách M = $80. Chỉ có giá x thay đổi. x là số buổi tập gym, y là tiền cho mọi thứ khác.'),
+      table(['Giá mỗi buổi', 'Số buổi x', 'Tiền còn lại y', 'U = √(xy)'], ['$4', '10', '40', '20'], ['$2', '20', '40', '28,3'], ['$1', '40', '40', '40']),
+      p('Cột 1 và 2 chính là đường cầu. Nó không được giả định trước, nó **rơi ra** từ sở thích cộng với túi tiền. Gọi là **cầu Marshall**: lượng mua khi biết giá và thu nhập.'),
+      m('x(P_x, P_y, M) = \\frac{M}{2P_x}', 'Hai số mũ bằng nhau nên mỗi món nhận nửa ngân sách (chương 2).'),
+      list('Đổi M, giữ giá: ta có **đường Engel**, cho biết giàu lên thì mua thêm bao nhiêu', 'Đổi giá y: cho biết y là hàng thay thế hay bổ sung của x', 'Mọi giá và M cùng gấp đôi: lượng mua không đổi, vì những giỏ mua được vẫn y nguyên'),
+      p('Điều cuối đúng với **mọi** sở thích. Người ta gọi là "không có ảo giác tiền tệ": đổi đơn vị từ đô sang xu thì chẳng ai mua khác đi. Người thật thì đôi khi vẫn mắc.'),
+    ] },
+    { title: 'Hữu dụng gián tiếp: vui được tới đâu', idea: 'Thay giỏ tốt nhất vào hàm hữu dụng, ta biết ngân sách này ở mức giá này mua được bao nhiêu niềm vui.', blocks: [
+      p('Người ta không quan tâm tới giá vì chính con số giá, mà vì giá quyết định họ **sống tốt tới đâu**. Nhìn bảng ở bài 1: cùng $80, giá $4 thì vui tối đa 20, giá $1 thì vui tới 40. Ta viết mức vui tối đa đó, gọi là V, thẳng theo giá và thu nhập:'),
+      steps('Thay vào là xong', 'Giỏ tốt nhất: `x = \\frac{M}{2P_x}`, `y = \\frac{M}{2P_y}`.', 'Đưa vào `U = \\sqrt{xy}`: `V = \\sqrt{\\frac{M}{2P_x}\\cdot\\frac{M}{2P_y}} = \\frac{M}{2\\sqrt{P_xP_y}}`.', 'Kiểm với `P_x` = 4, `P_y` = 1, M = 80: V = 80/(2 × 2) = **20** ✓ khớp bảng.'),
+      p('V tăng theo M, giảm theo giá. Và từ V ta lấy lại được đường cầu, nhờ câu hỏi: giá tăng $1 thì **thiệt** bằng mất bao nhiêu tiền?'),
+      p('Nếu Anna đang tập 10 buổi, mỗi buổi đắt thêm 1 xu thì cô thiệt khoảng 10 xu. Vậy "thiệt do giá, quy ra tiền" chính là **số buổi cô mua**.'),
+      m('x = -\\frac{∂V/∂P_x}{∂V/∂M}', '**Đồng nhất thức Roy**. Tử số là phần vui mất đi khi giá tăng, mẫu số đổi phần vui đó ra tiền.'),
+      steps('Thử với V của Anna', '`∂V/∂P_x = -\\frac{M}{4P_x^{3/2}P_y^{1/2}}`. Tại điểm trên: −80/(4 × 8) = −2,5.', '`∂V/∂M = \\frac{1}{2\\sqrt{P_xP_y}}` = 1/4 = 0,25.', 'Chia: 2,5/0,25 = **10 buổi** ✓.'),
+    ] },
+    { title: 'Lật bài toán: vui chừng này thì tốn ít nhất bao nhiêu?', idea: 'Cố định mức vui, tìm giỏ rẻ nhất. Đáp án gặp lại đúng giỏ cũ.', blocks: [
+      p('Đổi câu hỏi. Anna muốn đạt đúng U = 20. Buổi tập $4, y giá $1. Giỏ nào **rẻ nhất**?'),
+      steps('Giải', 'Muốn U = 20 thì xy = 400.', 'Giỏ rẻ nhất vẫn phải có MRS = tỉ lệ giá, vì nếu lệch thì đổi chác sẽ tiết kiệm được tiền: y/x = 4, nên y = 4x.', 'Thay vào: 4x² = 400, x = **10**, y = **40**.', 'Chi phí: 4 × 10 + 40 = **$80**.'),
+      p('Giỏ y như bài 1. Không phải tình cờ: nếu có giỏ vui ngang mà rẻ hơn $80, Anna lấy tiền thừa mua thêm và đã vượt mức 20 rồi. Hai bài toán là **hai mặt của một đồng xu**, gọi là **đối ngẫu**.'),
+      table(['', 'Cực đại hữu dụng', 'Cực tiểu chi tiêu'], ['Cho trước', 'Ngân sách M', 'Mức vui u'], ['Tìm', 'Giỏ vui nhất', 'Giỏ rẻ nhất'], ['Đáp án (giỏ)', 'Cầu Marshall x(P, M)', 'Cầu Hicks h(P, u)'], ['Đáp án (con số)', 'V(P, M): vui nhất được bao nhiêu', 'e(P, u): rẻ nhất tốn bao nhiêu']),
+      m('e(P_x, P_y, u) = 2u\\sqrt{P_xP_y}', '**Hàm chi tiêu** của Anna. Với 4, 1 và u = 20: 2 × 20 × 2 = 80 ✓.'),
+    ] },
+    { title: 'Cầu Hicks: khi được đền bù', idea: 'Cầu Hicks hỏi: giá đổi, nhưng tôi được bù tiền để vẫn vui như cũ, thì tôi mua bao nhiêu?', blocks: [
+      p('Giá buổi tập giảm từ $4 xuống $1. Giữ Anna ở mức vui 20: xy = 400 và nay y = x, nên x = **20**. Trong khi cầu Marshall cho 40, vì ở đó cô còn được hưởng phần giàu lên.'),
+      m('h(P_x, P_y, u) = u\\sqrt{\\frac{P_y}{P_x}}', 'h là lượng x trong giỏ rẻ nhất đạt mức vui u.'),
+      lab('dual'),
+      p('Với hàng thông thường, đường Hicks **dốc đứng hơn** đường Marshall: giá giảm mà phần tiền dôi ra bị lấy lại, nên lượng mua tăng ít hơn.'),
+      p('Có một lối tắt để lấy h. Giá buổi tập tăng 1 xu thì chi tiêu tối thiểu tăng bao nhiêu? Cứ giữ giỏ cũ thì tốn thêm đúng số buổi đang tập. Khéo xoay thì đỡ được chút, nhưng với bước rất nhỏ phần đỡ đó không đáng kể.'),
+      m('\\frac{∂e}{∂P_x} = h(P_x, P_y, u)', '**Bổ đề Shephard**.'),
+      ex('Từ $4 lên $4,04: e = 40 × √4,04 = 80,399. Tăng 0,399 cho 0,04, tức 9,98 mỗi đô. Gần đúng h = **10**.'),
+    ] },
+    { title: 'Bốn hàm, một người', idea: 'Biết một trong bốn hàm là lấy được ba hàm kia, vì cả bốn tả cùng một người.', blocks: [
+      pic('dualmap'),
+      p('Vòng này khép kín nhờ hai câu hiển nhiên khi nghĩ kỹ: số tiền ít nhất để đạt mức vui tối đa của ngân sách M chính là M, và ngược lại.'),
+      m('e(P, V(P, M)) = M \\qquad\\qquad V(P, e(P, u)) = u'),
+      steps('Lấy e từ V mà không giải lại', 'Viết V với chi tiêu e ở chỗ của M: `u = \\frac{e}{2\\sqrt{P_xP_y}}`.', 'Chuyển vế: `e = 2u\\sqrt{P_xP_y}`. Đúng hàm chi tiêu ở bài 3.', 'Đạo hàm theo `P_x`: `h = u\\sqrt{P_y/P_x}`. Đúng cầu Hicks.'),
+      p('Để làm gì? Cầu Marshall thì **quan sát được** từ dữ liệu mua sắm. Hàm chi tiêu thì không, nhưng nó trả lời câu hỏi chính sách: phải bù bao nhiêu tiền cho người dân khi giá xăng tăng? Đối ngẫu nối thứ thấy được với thứ cần biết.'),
+      warn('Marshall giữ **tiền** cố định, Hicks giữ **niềm vui** cố định. Quên điều đang được giữ cố định là lỗi hay gặp nhất của phần này.'),
+    ] },
+  ],
+  quiz: [
+    num('U = √(xy), `P_x` = 5, `P_y` = 1, M = 200. Cầu Marshall của x?', cobb.x(5, 200), '', 'Nửa ngân sách chia giá: 100/5.'),
+    num('U = √(xy), `V = \\frac{M}{2\\sqrt{P_xP_y}}`. Với `P_x` = 9, `P_y` = 1, M = 60, mức vui cao nhất?', cobb.v(9, 1, 60), '', '60/(2 × 3) = 10.'),
+    num('U = √(xy), `P_x` = 9, `P_y` = 1. Tốn ít nhất bao nhiêu $ để đạt U = 10?', cobb.e(9, 1, 10), '$', 'e = 2 × 10 × √9 = 60. Khớp với câu "có $60 thì vui nhất được 10".'),
+    num('U = √(xy), `P_x` = 9, `P_y` = 1. Trong giỏ rẻ nhất đạt U = 30 có bao nhiêu x?', cobb.xh(9, 1, 30), '', 'h = 30 × √(1/9) = 10. Kiểm: y = 9x = 90, xy = 900 = 30².'),
+    mcq('Giá mọi món và thu nhập của Ben cùng tăng 10%. Lượng Ben mua mỗi món theo mô hình?', 'Không đổi', ['Giảm khoảng 10%', 'Tăng khoảng 10%', 'Giảm với hàng xa xỉ, tăng với hàng thiết yếu'], 'Những giỏ mua được trước và sau y hệt nhau, nên lựa chọn y hệt nhau.'),
+    mcq('Cầu Hicks khác cầu Marshall ở điểm nào?', 'Hicks giữ mức vui cố định, Marshall giữ thu nhập cố định', ['Hicks giữ thu nhập cố định, Marshall giữ mức vui cố định', 'Hicks chỉ dùng cho hàng thiết yếu', 'Hicks không phụ thuộc giá, chỉ phụ thuộc mức vui'], 'Hicks là lượng mua khi được bù để vẫn vui như cũ. Nó vẫn phụ thuộc giá.'),
+    num('Ben đang mua 50 lít xăng mỗi tuần. Giá xăng tăng 2 xu ($0,02) mỗi lít. Để vui như cũ, anh cần thêm khoảng bao nhiêu $ mỗi tuần?', 50 * 0.02, '$', 'Bổ đề Shephard: chi tiêu tối thiểu tăng xấp xỉ lượng mua × mức tăng giá, khi mức tăng nhỏ.'),
+    dir('Giá của một hàng **thông thường** giảm. Lượng mua thay đổi thế nào?', [['Theo cầu Marshall', 'up'], ['Theo cầu Hicks', 'up'], ['Chi tiêu tối thiểu để vui như cũ', 'down']], 'Cả hai đều tăng, Marshall tăng nhiều hơn vì có thêm phần giàu lên. Giá rẻ hơn thì giữ mức vui cũ tốn ít hơn.'),
+    num('Hàm chi tiêu của Anna là `e = 2u\\sqrt{P_xP_y}`. `P_x` = 1, `P_y` = 1. Cô có $90. Mức vui cao nhất đạt được?', 90 / 2, '', 'Cho e = 90: u = 90/2. Đây là đi từ e về V.'),
+    multi('Điều nào giữ nguyên giữa bài "vui nhất với $80" và bài "rẻ nhất để đạt đúng mức vui mà $80 mang lại", cùng giá?', ['Giỏ hàng tối ưu', 'Điều kiện MRS bằng tỉ lệ giá'], ['Thứ được giữ cố định', 'Hàm mục tiêu'], 'Đối ngẫu: cùng điểm chạm, chỉ đổi vai mục tiêu và ràng buộc.'),
+    num('Một người có `V = \\frac{M}{P_x + P_y}`. Dùng đồng nhất thức Roy: với `P_x` = 2, `P_y` = 3, M = 100, lượng x là?', 100 / 5, '', '`∂V/∂P_x = -M/(P_x+P_y)^2` = −4, `∂V/∂M` = 1/5. Chia: 20. Đây là người coi x và y là bổ sung hoàn hảo, luôn mua số lượng bằng nhau.'),
+  ],
+  study: { title: 'Vé tháng xe buýt', story: 'Ben có U = √(xy), x là số chuyến xe buýt, y là tiền cho thứ khác (giá 1). Anh có $180 mỗi tháng. Một chuyến giá $9, thành phố tính giảm còn $4.', steps: [
+    num('Ở giá $9, Ben đi mấy chuyến?', cobb.x(9, 180), 'chuyến', '90/9.'),
+    num('Mức vui cao nhất khi đó?', cobb.v(9, 1, 180), '', '√(10 × 90) = 30.'),
+    num('Giá còn $4. Ben cần ít nhất bao nhiêu $ để vẫn vui đúng 30?', cobb.e(4, 1, 30), '$', '2 × 30 × √4 = 120.'),
+    num('Giá $4 mà vẫn có đủ $180 thì Ben đi mấy chuyến?', cobb.x(4, 180), 'chuyến', '90/4 = 22,5. Theo Marshall, vì tiền giữ nguyên.'),
+    num('Nếu thành phố giảm giá nhưng thu lại đúng số tiền làm Ben vẫn vui 30, anh đi mấy chuyến?', cobb.xh(4, 1, 30), 'chuyến', 'Theo Hicks: 30 × √(1/4) = 15. Phần từ 15 tới 22,5 là do anh thấy mình giàu hơn.'),
+  ] },
+  terms: [
+    ['Cầu Marshall', 'Marshallian demand', 'Lượng mua theo giá và thu nhập.'],
+    ['Cầu Hicks (cầu bù)', 'Hicksian (compensated) demand', 'Lượng mua theo giá khi được bù tiền để giữ mức vui.'],
+    ['Hữu dụng gián tiếp', 'Indirect utility function (V)', 'Mức vui cao nhất với giá và thu nhập cho trước.'],
+    ['Hàm chi tiêu', 'Expenditure function (e)', 'Số tiền ít nhất để đạt một mức vui.'],
+    ['Đối ngẫu', 'Duality', 'Cực đại hữu dụng và cực tiểu chi tiêu gặp nhau ở cùng một giỏ.'],
+    ['Đồng nhất thức Roy', "Roy's identity", 'Lấy cầu Marshall từ đạo hàm của V.'],
+    ['Bổ đề Shephard', "Shephard's lemma", 'Đạo hàm của chi tiêu tối thiểu theo giá là lượng cầu Hicks.'],
+  ],
+});

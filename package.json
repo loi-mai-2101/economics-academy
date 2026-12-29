@@ -11,12 +11,14 @@
     "verify": "tsx scripts/verify.ts",
     "gates": "npm run verify && npm run build:single",
     "pack": "npm run verify && npm run build:single && bash scripts/pack.sh",
-    "test": "npm run verify && npm run test:unit && npm run build:single && npm run test:e2e",
+    "test": "npm run verify && npm run test:unit && npm run build:site && npm run test:e2e",
     "test:unit": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "test:update": "tsx scripts/update-tests.ts",
-    "release": "npm test && cp dist-single/index.html docs/index.html",
-    "check:docs": "cmp dist-single/index.html docs/index.html",
+    "build:site": "bash scripts/build-site.sh",
+    "release": "npm test && cp -r dist-site/. docs/",
+    "check:docs": "diff -rq -x .nojekyll dist-site docs",
+    "pack:year": "bash scripts/pack-year.sh",
     "sweep": "node scripts/sweep.mjs"
   },
   "dependencies": {

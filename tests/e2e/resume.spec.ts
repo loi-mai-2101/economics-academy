@@ -1,6 +1,8 @@
 // Rời trang rồi quay lại vẫn ở chỗ cũ.
 import { expect, test } from '@playwright/test';
-import { COURSES, QUESTIONS } from '../courses';
+import { QUESTIONS, YEARS } from '../courses';
+
+const COURSES = YEARS[0].courses;
 import { fill, goto, open, scrollTo, scrollY } from './app';
 
 const micro = COURSES.find((c) => c.id === 'micro1')!, m = micro.modules[0], numAt = m.quiz.findIndex((q) => q.kind === 'num');
@@ -104,7 +106,7 @@ test('đồ thị, thử thách, lời giải từng bước và ô tìm kiếm 
   const find = (t: 'lab' | 'steps') => { for (const c of COURSES) for (const x of c.modules) { const i = x.lessons.findIndex((l) => l.blocks.some((b) => b.t === t)); if (i >= 0) return `c/${c.id}/${x.id}/${i + 1}`; } throw new Error(t); };
   await open(page, find('lab'));
   const slider = page.locator('.slider input').first(); await slider.press('End'); const v = await slider.inputValue();
-  const goals = await page.locator('.goals li.done').count();
+  await page.waitForTimeout(200); const goals = await page.locator('.goals li.done').count(); // thử thách đánh dấu sau một nhịp vẽ
   await goto(page, find('steps')); await page.locator('.worked .btn').first().click();
   await expect(page.locator('.worked').first().locator('li')).toHaveCount(2);
   await goto(page, 'terms'); await page.getByLabel('Tìm thuật ngữ').fill('chi phí'); await page.waitForTimeout(400);
@@ -119,4 +121,16 @@ test('địa chỉ và tiến độ của bản một môn vẫn dùng được'
   await expect(page.locator('.lesson > h2')).toHaveText(m.lessons[1].title);
   await expect(page.locator('.segs a').first()).toHaveClass(/done/);
   await goto(page, 'c/micro1'); await expect(page.locator('.hero-act')).toContainText('25/30');
+});
+
+test('trang năm 2 cũng nhớ chỗ, và không lẫn với năm 1', async ({ page }) => {
+  await open(page, 'c/micro1/1/quiz');
+  await page.locator('.q').first().locator('.opt').first().click(); await goto(page, 'terms');
+  await expect(page.locator(pill)).toContainText('Kiểm tra chương 1');
+  await open(page, 'c/micro2/1/quiz', 2);
+  await page.locator('.q').first().locator('.opt').first().click(); await scrollTo(page, 600);
+  await goto(page, 'c/micro2/1/1'); await expect(page.locator(pill)).toContainText('Kiểm tra chương 1 (1/');
+  await page.locator(pill).click(); await expect.poll(() => scrollY(page)).toBe(600);
+  const keys = await page.evaluate(() => Object.keys(localStorage).sort());
+  expect(keys).toEqual(['economics_academy_nam2_resume_v1', 'economics_academy_nam2_v1', 'economics_academy_resume_v1', 'economics_academy_v1']);
 });

@@ -1,0 +1,78 @@
+import { defineModule, ex, f, flow, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { cobb } from './model';
+
+export default defineModule({
+  id: 1, title: 'Sở thích và hữu dụng', refs: 'MIT 14.04: bài 2 (Preferences), buổi ôn 1 · MIT 14.03: phần lựa chọn của người tiêu dùng',
+  goal: 'Biến câu "tôi thích cái này hơn" thành một hàm số tính toán được, và biết hàm số đó nói được gì, không nói được gì.',
+  lessons: [
+    { title: 'Chỉ cần biết: thích giỏ nào hơn', idea: 'Cả lý thuyết người tiêu dùng xây trên một câu hỏi: giữa hai giỏ này, bạn chọn giỏ nào?', blocks: [
+      p('Vi mô 1 bắt đầu bằng "điểm hài lòng". Nhưng chẳng ai đo được điểm đó. Thứ quan sát được là **lựa chọn**: đưa Anna hai giỏ hàng, cô lấy giỏ nào. Ta bắt đầu từ đây.'),
+      p('Viết `A \\succsim B` nghĩa là "Anna thấy A ít nhất cũng tốt bằng B". Để làm toán được, ta cần sở thích có hai tính chất:'),
+      list('**Đầy đủ**: hai giỏ nào cũng so được. Cô thích A, thích B, hoặc thấy ngang nhau, chứ không nói "chịu".', '**Bắc cầu**: thích A hơn B, thích B hơn C thì phải thích A hơn C.'),
+      p('Có đủ hai điều này thì sở thích được gọi là **hợp lý**. Từ này không khen ai khôn: thích ăn đất hơn ăn bánh vẫn hợp lý, miễn là nhất quán.'),
+      ex('Vì sao cần bắc cầu? Giả sử Ben thích A hơn B, B hơn C, nhưng lại thích C hơn A. Anh đang cầm A, và mỗi lần được đổi sang món thích hơn anh chịu trả thêm $1.'),
+      flow(['box', 'Đang cầm A'], ['coins', 'Lấy C', 'trả $1'], ['coins', 'Lấy B', 'trả $1'], ['coins', 'Lấy A', 'trả $1'], ['loop', 'Vẫn cầm A', 'mất $3']),
+      p('Ai cũng có thể rút hết ví của Ben theo cách này. Người thật đôi khi có thiếu nhất quán (Vi mô 1, chương 15), nhưng làm điểm xuất phát thì giả định này hợp lẽ.'),
+    ] },
+    { title: 'Từ thứ hạng tới con số', idea: 'Hàm hữu dụng chỉ là cách đánh số thứ hạng. Con số to gấp đôi không có nghĩa là vui gấp đôi.', blocks: [
+      p('Anna xếp hạng ba giỏ (phim, cà phê). Ta gắn cho mỗi giỏ một con số, giỏ thích hơn được số lớn hơn. Dưới đây là ba cách gắn:'),
+      table(['Giỏ (x, y)', 'U = xy', 'V = (xy)²', 'W = ln x + ln y', 'Hạng'], ['(2, 3)', '6', '36', '1,79', '3'], ['(2, 5)', '10', '100', '2,30', '2'], ['(4, 3)', '12', '144', '2,48', '1']),
+      p('Ba cột số khác hẳn nhau, nhưng thứ hạng y hệt. Vậy cả ba mô tả **cùng một người**. Ta nói hữu dụng là **thứ bậc** (ordinal): chỉ thứ tự có nghĩa, khoảng cách và tỉ lệ thì không.'),
+      f('Đổi U thành g(U) với g luôn tăng: sở thích không đổi gì'),
+      p('Điều này rất tiện. Gặp U = √(xy) khó đạo hàm, bạn được phép đổi sang ln x + ln y rồi giải. Đáp số giỏ hàng vẫn thế.'),
+      warn('Vì vậy câu "Anna vui gấp đôi Ben" vô nghĩa ở đây. Hai thang điểm do ta tự đặt, không so giữa người với người được.'),
+      p('Sở thích hợp lý và **liên tục** (hai giỏ gần như giống hệt thì không nhảy hạng đột ngột) thì chắc chắn viết được thành một hàm hữu dụng liên tục. Đây là một định lý, chứng minh bởi Gérard Debreu.'),
+      ex('Trường hợp không viết được: xếp hạng **kiểu từ điển**. Ben luôn chọn giỏ nhiều rượu hơn, chỉ khi rượu bằng nhau mới nhìn tới bánh. Thêm một giọt rượu đủ thắng cả núi bánh, nên thứ hạng nhảy đột ngột.'),
+    ] },
+    { title: 'MRS: tỉ giá trong lòng bạn', idea: 'MRS cho biết bạn chịu bỏ mấy y để có thêm một chút x mà vẫn vui như cũ.', blocks: [
+      p('Anna có 2 vé phim (x) và 8 ly cà phê (y), U = xy = 16. Thêm cho cô 0,1 vé thì lấy bớt bao nhiêu cà phê để cô vẫn ở mức 16?'),
+      steps('Tính rồi tìm công thức', 'Cần 2,1 × y = 16, nên y = 7,62. Cô bỏ 0,38 ly cho 0,1 vé, tức khoảng 3,8 ly mỗi vé.', 'Cho bước nhỏ dần thì con số này tiến tới một giới hạn. Ta tìm nó bằng vi phân toàn phần: `dU = U_x\\,dx + U_y\\,dy`.', 'Vui như cũ nghĩa là dU = 0, nên `-\\frac{dy}{dx} = \\frac{U_x}{U_y}`.', 'Với U = xy: `U_x = y`, `U_y = x`. Vậy MRS = y/x = 8/2 = **4** ly mỗi vé.'),
+      m('MRS = \\frac{U_x}{U_y}', '`U_x` là đạo hàm riêng theo x: phần vui thêm trên mỗi chút x, tức hữu dụng biên của x.'),
+      steps('Vì sao đổi thang điểm mà MRS không đổi?', 'Lấy V = g(U). Quy tắc chuỗi: `V_x = g\'(U)\\,U_x` và `V_y = g\'(U)\\,U_y`.', 'Chia cho nhau: `g\'(U)` có ở cả trên lẫn dưới nên triệt tiêu.', 'MRS của V bằng MRS của U. Hữu dụng biên thì đổi theo thang điểm, MRS thì không: nó là thứ **đo được thật**.'),
+      lab('prefs'),
+    ] },
+    { title: 'Bốn kiểu sở thích hay gặp', idea: 'Hình dạng đường bàng quan cho biết hai món dễ thay nhau tới đâu.', blocks: [
+      pic('fourkinds'),
+      table(['Kiểu', 'Hàm', 'MRS', 'Ví dụ'], ['**Cobb–Douglas**', '`x^a y^b`', '`\\frac{a}{b}\\cdot\\frac{y}{x}`', 'Ăn uống và nhà ở'], ['**Thay thế hoàn hảo**', '`ax + by`', '`a/b`, chỗ nào cũng thế', 'Xăng của hai trạm khác nhau'], ['**Bổ sung hoàn hảo**', '`min(x, y)`', 'Không có ở chỗ gãy', 'Giày trái và giày phải'], ['**Tựa tuyến tính**', '`v(x) + y`', '`v\'(x)`, không phụ thuộc y', 'x là món nhỏ như muối, y là tiền cho mọi thứ khác']),
+      p('min(x, y) nghĩa là lấy số nhỏ hơn: 3 giày trái, 5 giày phải thì vẫn chỉ đi được 3 đôi.'),
+      p('Để ý dòng cuối. Trong dạng tựa tuyến tính, giàu hay nghèo bạn vẫn đánh giá thêm một chút x **như nhau** (chỉ cần còn tiền cho y). Đó chính là giả định ngầm phía sau thặng dư tiêu dùng ở Vi mô 1. Chương 4 sẽ dùng tới.'),
+      ex('U = 6 ln x + y. Tại x = 2, MRS = 6/2 = **3**: Anna chịu trả $3 mỗi đơn vị cho một chút x thêm, dù còn $10 hay $1.000 trong ví.'),
+    ] },
+    { title: 'Thích nhiều và thích pha trộn', idea: 'Đường bàng quan võng vào vì phần lớn chúng ta thích mỗi thứ một ít hơn là toàn một thứ.', blocks: [
+      p('Hai giả định nữa làm hình vẽ gọn gàng. **Đơn điệu**: nhiều hơn thì tốt hơn. Nhờ nó, đường bàng quan dốc xuống và người ta tiêu hết ngân sách.'),
+      p('**Lồi**: nếu hai giỏ vui ngang nhau thì giỏ trung bình của chúng không tệ hơn giỏ nào.'),
+      ex('U = xy. Giỏ (2, 8) và (8, 2) đều cho 16. Lấy trung bình được (5, 5), cho **25**. Pha trộn thắng.'),
+      p('Sở thích lồi thì đi về phía nhiều x, MRS không bao giờ tăng, và thường **giảm dần**: đã có nhiều phim thì bạn chịu bỏ ít cà phê hơn để thêm phim nữa. Chỉ với thay thế hoàn hảo nó mới đứng yên.'),
+      table(['Vị trí trên đường U = 16', 'MRS = y/x'], ['(2, 8)', '4'], ['(4, 4)', '1'], ['(8, 2)', '0,25']),
+      warn('Lồi không phải lúc nào cũng đúng. Ngủ nửa đêm ở nhà trọ này, nửa đêm ở nhà trọ kia thì tệ hơn ngủ trọn một nơi. Khi đó người ta chọn hẳn một phía, và phép tính ở chương sau cần cẩn thận.'),
+    ] },
+  ],
+  quiz: [
+    mcq('Ben thích trà hơn cà phê, cà phê hơn nước ngọt, nhưng lại thích nước ngọt hơn trà. Sở thích này vi phạm tính chất nào?', 'Bắc cầu', ['Đầy đủ', 'Đơn điệu', 'Liên tục'], 'Trà hơn cà phê, cà phê hơn nước ngọt thì trà phải hơn nước ngọt. Anh vẫn so được mọi cặp nên tính đầy đủ không bị vi phạm.'),
+    num('U = x·y². Tại x = 4, y = 6, MRS (số y chịu bỏ cho mỗi x) bằng bao nhiêu?', (6 ** 2) / (2 * 4 * 6), 'y mỗi x', '`U_x = y^2 = 36`, `U_y = 2xy = 48`. Chia nhau được 0,75.'),
+    multi('Hàm nào mô tả đúng cùng một sở thích với U = xy (x, y dương)?', ['ln x + ln y', '3xy + 7'], ['x + y', 'x²y'], 'Hai hàm đúng đều là phép biến đổi luôn tăng của xy. x + y và x²y có MRS khác y/x nên là người khác.'),
+    mcq('Theo cùng một hàm hữu dụng, giỏ A được 20 điểm và giỏ B được 10 điểm. Kết luận nào đúng?', 'Người này thích A hơn B', ['Người này thích A gấp đôi B', 'Người này sẵn lòng trả cho A gấp đôi số tiền trả cho B', 'Ai cũng thích A hơn B'], 'Điểm hữu dụng ở đây chỉ mang thứ tự. Bình phương mọi điểm thì tỉ lệ thành 4 lần mà người đó vẫn thế.'),
+    num('Anna coi 1 chai nước lớn thay được đúng 3 chai nhỏ, có bao nhiêu cũng vậy. MRS của chai lớn (tính bằng chai nhỏ)?', 3, 'chai nhỏ', 'Thay thế hoàn hảo: MRS không đổi ở mọi giỏ.'),
+    num('U = min(x, y): x là vợt, y là bao vợt. Ben có 4 vợt và 7 bao. Thêm 2 bao nữa thì hữu dụng tăng bao nhiêu?', Math.min(4, 9) - Math.min(4, 7), '', 'Vẫn chỉ 4 bộ đủ đôi. Muốn vui hơn phải thêm vợt.'),
+    num('U = 12·ln x + y, y là tiền tiêu cho mọi thứ khác. Tại x = 3, Anna chịu trả bao nhiêu $ mỗi đơn vị cho một chút x thêm?', 12 / 3, '$', 'MRS = 12/x = 4. Số tiền y đang có không ảnh hưởng.'),
+    mcq('Hai giỏ (1, 9) và (9, 1) vui ngang nhau. Sở thích lồi cho biết gì về giỏ (5, 5)?', 'Không tệ hơn hai giỏ kia', ['Tệ hơn cả hai giỏ kia', 'Phải vui đúng bằng hai giỏ kia', 'Không kết luận được gì, vì chưa biết hàm hữu dụng'], '(5, 5) là trung bình của hai giỏ. Lồi nói trung bình ít nhất cũng tốt bằng, không cần biết hàm cụ thể.'),
+    num('U = √(xy). Đi dọc đường bàng quan từ (2, 8) tới giỏ có x = 4. Khi đó y bằng?', 16 / 4, '', 'Vui như cũ nghĩa là xy = 16, nên y = 4.'),
+    mcq('Bình phương hàm hữu dụng (đang dương) của một người thì điều gì xảy ra?', 'Hữu dụng biên đổi, MRS giữ nguyên', ['MRS đổi, hữu dụng biên giữ nguyên', 'Cả hữu dụng biên và MRS đều đổi', 'Cả hai giữ nguyên'], 'Hữu dụng biên của mỗi món được nhân cùng hệ số 2U. Khi chia nhau, hệ số đó triệt tiêu.'),
+    num('U = `x^{1/4}y^{3/4}`. Tại x = 5, y = 30, MRS bằng?', cobb.mrs(5, 30, 0.25), 'y mỗi x', 'MRS = (1/4 ÷ 3/4) × (30/5) = 6/3 = 2.'),
+  ],
+  study: { title: 'Bữa trưa của Ben', story: 'Ben ăn trưa với x phần cơm và y phần rau. Sở thích: U = x²y. Hôm nay suất của anh là x = 4, y = 6.', steps: [
+    num('Hữu dụng biên của cơm tại suất này là `U_x = 2xy`. Bằng bao nhiêu?', 2 * 4 * 6, '', '2 × 4 × 6.'),
+    num('MRS (số phần rau chịu bỏ cho mỗi phần cơm) bằng?', 48 / 16, 'phần rau', '`U_y = x^2 = 16`. 48/16 = 3, cũng bằng 2y/x.'),
+    mcq('Một bạn cùng bàn đề nghị đổi: đưa Ben một chút cơm, lấy lại 2 phần rau cho mỗi phần cơm. Ben có nên đổi một ít không?', 'Nên, vì anh chịu bỏ tới 3 rau cho mỗi cơm', ['Không, vì anh đang có nhiều rau hơn cơm nên cần giữ rau', 'Không, vì anh phải bỏ 2 mà chỉ được 1', 'Không biết được nếu chưa có giá tiền'], 'Tỉ giá trong lòng là 3, tỉ giá được mời là 2. Mỗi chút đổi đều có lời, cho tới khi MRS tụt xuống 2.'),
+    num('Ben nhận thêm 0,5 phần cơm và đưa đi 1 phần rau: suất mới là x = 4,5, y = 5. Hữu dụng tăng bao nhiêu?', 4.5 ** 2 * 5 - 96, '', '4,5² × 5 = 101,25, so với 4² × 6 = 96.'),
+    num('MRS ở suất mới (làm tròn 2 chữ số)?', (2 * 5) / 4.5, 'phần rau', '2 × 5 ÷ 4,5 ≈ 2,22. Đã gần 2, nên đổi thêm chỉ còn lời rất ít.'),
+  ] },
+  terms: [
+    ['Sở thích hợp lý', 'Rational preferences', 'So được mọi cặp giỏ hàng (đầy đủ) và nhất quán (bắc cầu).'],
+    ['Hữu dụng thứ bậc', 'Ordinal utility', 'Con số chỉ cho biết thứ hạng, khoảng cách giữa các số không có nghĩa.'],
+    ['Biến đổi đơn điệu', 'Monotonic transformation', 'Đổi thang điểm bằng một hàm luôn tăng, thứ hạng giữ nguyên.'],
+    ['Tỉ lệ thay thế biên', 'Marginal rate of substitution (MRS)', 'Số y chịu bỏ cho mỗi đơn vị x, tính ở bước rất nhỏ, để vui như cũ.'],
+    ['Sở thích lồi', 'Convex preferences', 'Pha trộn hai giỏ vui ngang nhau thì không tệ hơn giỏ nào.'],
+    ['Tựa tuyến tính', 'Quasi-linear', 'Dạng v(x) + y: mức đánh giá x không phụ thuộc còn bao nhiêu y.'],
+  ],
+});

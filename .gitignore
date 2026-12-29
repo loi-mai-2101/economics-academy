@@ -7,3 +7,4 @@ staging/
 goi/
 test-results/
 playwright-report/
+dist-site/

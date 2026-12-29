@@ -1,0 +1,75 @@
+import { defineModule, dir, ex, f, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { capm } from './model';
+
+export default defineModule({
+  id: 8, title: 'CAPM: giá của rủi ro', refs: 'MIT 15.401: bài 15–17 (The CAPM and APT) · LSE FM214: CAPM · Fama và French (2004)',
+  goal: 'Tự suy ra CAPM, tính beta và chi phí vốn, và biết mô hình này sai ở đâu.',
+  lessons: [
+    { title: 'Mỗi tài sản góp bao nhiêu rủi ro', idea: 'Rủi ro của một tài sản trong giỏ là phần nó góp vào giỏ, không phải độ lắc của riêng nó.', blocks: [
+      p('Lấy lại giỏ nửa A nửa B ở chương 7: phương sai của giỏ là 160. Trong 160 đó, A góp bao nhiêu, B góp bao nhiêu?'),
+      steps('Tách phương sai của giỏ', 'A đi cùng cả giỏ tới đâu: cov(A, giỏ) = ½ × 400 + ½ × 48 = **224**.', 'B: cov(B, giỏ) = ½ × 48 + ½ × 144 = **96**.', 'Cộng theo tỉ trọng: ½ × 224 + ½ × 96 = 160. Khớp.', 'Chia cho 160 để so với trung bình của giỏ: A được 224 ÷ 160 = **1,4**, B được 96 ÷ 160 = **0,6**.'),
+      p('Hai số cuối là **beta** so với giỏ. Beta 1,4 nghĩa là: giỏ nhích 1% thì A trung bình nhích 1,4%. Một đồng bỏ thêm vào A làm giỏ rủi ro thêm gấp 1,4 lần một đồng rải đều.'),
+      m('\\beta_i = \\frac{\\text{cov}(i, \\text{giỏ})}{\\sigma^2_{\\text{giỏ}}}', 'Đây cũng là độ dốc hồi quy ở Kinh tế lượng 1: hiệp phương sai chia phương sai.'),
+    ] },
+    { title: 'Ở giỏ tốt nhất, mọi thứ được trả công như nhau', idea: 'Nếu còn món được thưởng nhiều hơn trên mỗi phần rủi ro nó góp, giỏ chưa phải tốt nhất.', blocks: [
+      p('Giỏ nửa A nửa B là danh mục tiếp tuyến. Xem mức thưởng trên mỗi đơn vị beta:'),
+      table(['', 'Lãi vượt an toàn', 'Beta', 'Thưởng trên mỗi beta'], ['A', '10 − 3 = 7', '1,4', '7 ÷ 1,4 = **5**'], ['B', '6 − 3 = 3', '0,6', '3 ÷ 0,6 = **5**'], ['Cả giỏ', '8 − 3 = 5', '1', '**5**']),
+      p('Bằng nhau, không phải tình cờ. Đây là quy tắc biên của Vi mô 1: ở lựa chọn tốt nhất, đồng cuối cùng bỏ vào đâu cũng phải lợi như nhau.'),
+      steps('Vì sao phải bằng nhau?', 'Vay thêm một chút ε để mua tài sản i. Lợi suất của giỏ tăng ε × (μ của i − rf).', 'Phương sai của giỏ tăng 2ε × cov(i, giỏ), bỏ qua phần ε² rất nhỏ.', 'Nếu tỉ lệ "thưởng ÷ rủi ro thêm" của i cao hơn của j, hãy mua i bán j. Giỏ tốt lên mà không thêm rủi ro.', 'Hết cách làm vậy thì tỉ lệ đó bằng nhau ở mọi tài sản, và bằng tỉ lệ của chính cả giỏ.'),
+      m('\\frac{\\mu_i - r_f}{\\text{cov}(i,\\text{giỏ})} = \\frac{\\mu_{\\text{giỏ}} - r_f}{\\sigma^2_{\\text{giỏ}}} \\quad\\Rightarrow\\quad \\mu_i = r_f + \\beta_i\\,(\\mu_{\\text{giỏ}} - r_f)'),
+      p('Kiểm: A = 3 + 1,4 × 5 = 10 ✓. B = 3 + 0,6 × 5 = 6 ✓. Tới đây mới chỉ là toán, đúng với **mọi** giỏ tiếp tuyến.'),
+    ] },
+    { title: 'Bước nhảy kinh tế: giỏ đó là cả thị trường', idea: 'Nếu ai cũng giữ cùng một giỏ rủi ro, thì giỏ ấy phải là toàn bộ thị trường.', blocks: [
+      p('Theo định lý tách biệt, mọi người cùng dự báo thì cùng muốn một giỏ. Mà mọi cổ phiếu đang tồn tại đều phải có người giữ. Vậy giỏ chung đó chính là **danh mục thị trường**: mỗi công ty chiếm phần bằng tỉ trọng vốn hoá của nó.'),
+      ex('Nếu Tesla chiếm 2% thị trường mà giỏ ai cũng muốn chỉ có 1%, sẽ thừa người bán. Giá giảm, lợi suất kỳ vọng cho người mua mới tăng, tới khi mọi người vui lòng giữ đủ 2%. **Giá** điều chỉnh để giỏ mong muốn khớp với thị trường.'),
+      f('CAPM: μ = rf + β × (μM − rf)', 'M là cả thị trường. William Sharpe (1964) và John Lintner (1965) cùng vài người khác tìm ra độc lập.'),
+      p('Vẽ ra thành một đường thẳng theo beta: **đường thị trường chứng khoán**.'),
+      lab('sml'),
+      p('Khoảng cách dọc từ một cổ phiếu tới đường gọi là **alpha**. Alpha dương nghĩa là bạn nghĩ nó trả hơn mức đáng phải trả. Theo CAPM, người ta sẽ tranh mua, giá lên, lợi suất kỳ vọng về lại đường.'),
+      warn('Cổ phiếu lắc rất mạnh vẫn có thể có beta thấp, nếu nó lắc theo chuyện riêng. CAPM nói rủi ro đó không được thưởng, vì bạn tự bỏ được bằng cách đa dạng hoá.'),
+    ] },
+    { title: 'Dùng CAPM để tìm chi phí vốn', idea: 'Lãi suất chiết khấu của một dự án phụ thuộc beta của dự án, không phải beta của công ty.', blocks: [
+      p('Chạy hồi quy lợi suất cổ phiếu theo lợi suất thị trường (cùng trừ lãi an toàn), thường với 5 năm số liệu tháng. Độ dốc là beta, điểm cắt là alpha.'),
+      pic('scatter'),
+      steps('Chi phí vốn chủ của một hãng hàng không', 'Hồi quy cho beta 1,5. Lãi an toàn 4%, phần bù thị trường giả định 5 điểm.', 'CAPM: 4 + 1,5 × 5 = **11,5%**. Đây là lãi suất chiết khấu cho dự án **cùng loại** rủi ro.', 'Beta chỉ là ước lượng. Giả sử phần riêng mỗi tháng lệch 9%, thị trường lệch 4,5%: 60 tháng cho sai số chuẩn 9 ÷ (4,5 × √60) ≈ 0,26. Beta thật có thể từ khoảng 1,0 tới 2,0, nên chi phí vốn từ 9% tới 14%.', 'Vì vậy người ta hay lấy trung bình beta của cả ngành cho bớt nhiễu.'),
+      ex('Hãng hàng không (beta 1,5) định mở chuỗi siêu thị (beta ngành 0,6). Chiết khấu bằng 4 + 0,6 × 5 = **7%**, không phải 11,5%. Siêu thị không lắc hơn chỉ vì chủ nó là hãng bay.'),
+      p('Dùng một lãi suất cho cả công ty thì hãng sẽ bỏ dự án an toàn mà tốt, và nhận dự án liều mà dở. Graham và Harvey (2001) thấy nhiều hãng mắc đúng lỗi này.'),
+      warn('Beta của cổ phiếu còn gồm cả ảnh hưởng của nợ. So beta giữa hai công ty vay khác nhau thì phải gỡ phần đó ra trước (chương 13).'),
+    ] },
+    { title: 'Mô hình có khớp số liệu không?', idea: 'Một phần. Beta cao có xu hướng lãi hơn, nhưng yếu hơn CAPM nói, và beta không giải thích hết.', blocks: [
+      p('Eugene Fama và Kenneth French tổng kết các kiểm định năm 2004: thành tích thực nghiệm của CAPM **kém**, kém tới mức nhiều cách dùng nó không đứng vững. Hai chỗ lệch chính:'),
+      list('Đường thật **thoải hơn** đường CAPM: cổ phiếu beta thấp lãi hơn dự đoán, cổ phiếu beta cao lãi ít hơn dự đoán.', 'Công ty nhỏ, và công ty có giá thấp so với giá trị sổ sách, từng lãi hơn mức beta của chúng cho phép.'),
+      table(['Cách hiểu', 'Lập luận'], ['Mô hình thiếu', 'Còn những rủi ro khác được thưởng (chương 9)'], ['Kiểm định hỏng', 'Danh mục thị trường thật gồm cả nhà cửa, bằng cấp… không ai đo được. Richard Roll (1977) nói vì thế CAPM gần như không kiểm được'], ['Người ta bị cấm vay', 'Người muốn rủi ro cao không vay được, đành mua cổ phiếu beta cao, làm chúng đắt lên'], ['Người ta không lý trí', 'Giá lệch vì tâm lý (chương 10)']),
+      p('Vậy sao vẫn học và vẫn dùng? Vì ý chính sống sót: **chỉ rủi ro không bỏ được mới đáng được trả công**. Và vì cần một con số chi phí vốn, còn lựa chọn khác cũng không chính xác hơn rõ rệt.'),
+    ] },
+  ],
+  quiz: [
+    num('Hiệp phương sai của một cổ phiếu với thị trường là 480, phương sai của thị trường là 400 (đều %²). Beta?', 480 / 400, '', '480 ÷ 400.'),
+    num('Lãi an toàn 2%, lợi suất kỳ vọng của thị trường 8%, beta 1,25. CAPM đòi lợi suất bao nhiêu phần trăm?', capm(1.25, 2, 8), '%', '2 + 1,25 × 6. Lỗi hay gặp là nhân beta với 8 thay vì 6.'),
+    num('Lãi an toàn 3%, phần bù thị trường 5 điểm %. Cổ phiếu có beta 0,8 được dự báo lãi 9%. Alpha là bao nhiêu điểm %?', 9 - capm(0.8, 3, 8), 'điểm %', 'CAPM đòi 3 + 0,8 × 5 = 7. Alpha = 9 − 7.'),
+    mcq('Cổ phiếu mỏ vàng (giả định) có độ lệch chuẩn 45%, beta 0,1. Theo CAPM, lợi suất kỳ vọng của nó thế nào?', 'Chỉ cao hơn lãi an toàn một chút', ['Rất cao, vì nó lắc mạnh', 'Bằng lợi suất của thị trường', 'Gần bằng 0, vì beta của nó gần bằng 0'], 'Độ lắc gần như toàn là chuyện riêng, bỏ được bằng đa dạng hoá, nên không được thưởng. Beta 0 thì lãi bằng lãi an toàn, không phải bằng 0.'),
+    num('Giỏ gồm 30% cổ phiếu beta 1,6, 50% cổ phiếu beta 0,8, 20% tiền an toàn. Beta của giỏ?', 0.3 * 1.6 + 0.5 * 0.8, '', '0,48 + 0,40 + 0. Beta của giỏ là trung bình theo tỉ trọng.'),
+    num('Hai cổ phiếu cùng nằm trong danh mục tiếp tuyến, beta tính theo chính danh mục đó. Cổ phiếu thứ nhất: beta 0,5, lãi vượt an toàn 4 điểm. Cổ phiếu thứ hai có beta 1,25. Lãi vượt an toàn của nó là bao nhiêu điểm?', (4 / 0.5) * 1.25, 'điểm %', 'Thưởng trên mỗi beta phải bằng nhau: 4 ÷ 0,5 = 8. Rồi 8 × 1,25.'),
+    mcq('Bước nào của CAPM là **kinh tế** chứ không chỉ là toán?', 'Giỏ tiếp tuyến chính là toàn thị trường', ['Beta của giỏ là trung bình các beta', 'Lãi vượt an toàn tỉ lệ với beta tính theo giỏ tiếp tuyến', 'Phương sai của giỏ là tổng các hiệp phương sai'], 'Hệ thức với giỏ tiếp tuyến đúng theo đại số. Nói giỏ đó là thị trường thì cần giả định mọi người dự báo như nhau và cung bằng cầu.'),
+    mcq('Hãng phần mềm (beta 1,4) định xây nhà máy nước (beta ngành 0,4). Lãi an toàn 3%, phần bù thị trường 5 điểm %. Chiết khấu dự án bằng bao nhiêu?', '5%', ['10%', '7,5%', '3%'], '3 + 0,4 × 5 = 5. Con số 10% là chi phí vốn của mảng phần mềm. 7,5% là trung bình cộng, không có lý do gì.'),
+    dir('Người ta bỗng ghét rủi ro hơn, phần bù rủi ro thị trường tăng, lãi an toàn giữ nguyên. Theo CAPM, với cổ phiếu có beta dương:', [['Lợi suất đòi hỏi', 'up'], ['Giá hôm nay, nếu cổ tức dự kiến không đổi', 'down'], ['Beta của cả thị trường', 'same']], 'Đòi lợi suất cao hơn trên cùng dòng tiền thì giá phải thấp hơn. Beta của cả thị trường luôn bằng 1.'),
+    multi('Số liệu thực tế lệch khỏi CAPM ở điểm nào?', ['Cổ phiếu beta thấp lãi hơn mức mô hình dự đoán', 'Beta không giải thích hết khác biệt giữa các nhóm cổ phiếu'], ['Cổ phiếu beta cao lãi hơn mức mô hình dự đoán', 'Cổ phiếu nhìn chung lãi thấp hơn tín phiếu'], 'Đường thật thoải hơn đường lý thuyết: đầu thấp cao hơn, đầu cao thấp hơn.'),
+    mcq('Phê bình của Roll nói gì?', 'Không ai đo được danh mục thị trường thật để kiểm CAPM', ['CAPM sai vì nhà đầu tư không lý trí', 'Beta không thể tính bằng hồi quy', 'Công ty nhỏ luôn lãi hơn công ty lớn'], 'Thị trường thật gồm mọi tài sản, kể cả nhà ở và tay nghề. S&P 500 chỉ là đại diện, nên bác được đại diện chưa chắc bác được mô hình.'),
+    num('Hồi quy cho beta 1,2 với sai số chuẩn 0,2. Lãi an toàn 4%, phần bù 5 điểm %. Đầu trên của khoảng tin cậy 95% (beta cộng 2 lần sai số chuẩn) cho chi phí vốn bao nhiêu phần trăm?', 4 + 1.6 * 5, '%', 'Beta cao nhất 1,2 + 0,4 = 1,6. 4 + 8 = 12, so với 10% ở giữa.'),
+  ],
+  study: { title: 'Định giá hãng bay giá rẻ', story: 'Hãng bay của Ben (giả định) có cổ phiếu beta 1,4 và gần như không vay nợ. Lãi an toàn 3%, phần bù rủi ro thị trường 5 điểm %. Cổ tức năm tới $1,2, tăng 4% mỗi năm mãi mãi. Cổ phiếu đang bán $24.', steps: [
+    num('CAPM đòi lợi suất bao nhiêu phần trăm?', capm(1.4, 3, 8), '%', '3 + 1,4 × 5.'),
+    num('Theo mô hình cổ tức tăng đều, giá hợp lý là bao nhiêu?', 1.2 / 0.06, '$', '1,2 ÷ (0,10 − 0,04).'),
+    num('Ở giá $24, lợi suất kỳ vọng thật ra là bao nhiêu phần trăm?', (1.2 / 24 + 0.04) * 100, '%', 'Tỉ suất cổ tức 5% cộng tăng trưởng 4%.', 0.02),
+    num('Vậy alpha là bao nhiêu điểm %? (âm thì ghi số âm)', 9 - 10, 'điểm %', '9 − 10. Giá cao hơn mức hợp lý thì alpha âm.', 0.02),
+    mcq('Kết luận nào thận trọng nhất?', 'Nếu các giả định đúng, cổ phiếu đang hơi đắt; đổi g lên 5% là kết luận đổi chiều', ['Cổ phiếu chắc chắn sẽ giảm về $20', 'CAPM sai, vì thị trường trả $24', 'Hãng đang có lãi nên giá nào cũng hợp lý'], 'Với g = 5%, giá hợp lý là 1,2 ÷ 0,05 = $24, đúng giá thị trường. Kết luận chỉ chắc bằng giả định yếu nhất.'),
+  ] },
+  terms: [
+    ['Beta', 'Beta', 'Thị trường nhích 1% thì tài sản trung bình nhích bao nhiêu phần trăm.'],
+    ['Mô hình định giá tài sản vốn', 'Capital asset pricing model (CAPM)', 'Lợi suất kỳ vọng = lãi an toàn + beta × phần bù thị trường.'],
+    ['Danh mục thị trường', 'Market portfolio', 'Mọi tài sản rủi ro, theo tỉ trọng giá trị.'],
+    ['Đường thị trường chứng khoán', 'Security market line', 'Đường thẳng lợi suất đòi hỏi theo beta.'],
+    ['Alpha', 'Alpha', 'Phần lợi suất hơn hoặc kém mức CAPM đòi hỏi.'],
+    ['Chi phí vốn chủ', 'Cost of equity', 'Lợi suất cổ đông đòi để bỏ tiền vào.'],
+  ],
+});

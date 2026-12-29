@@ -1,0 +1,76 @@
+import { code, defineModule, dir, ex, lab, list, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { PY } from './python';
+
+export default defineModule({
+  id: 6, title: 'Dữ liệu bảng: so mỗi người với chính họ', refs: 'LSE EC2C1 (2026/27): dữ liệu bảng · The Effect: chương 16 · Causal Inference: The Mixtape: chương 8 · DiNardo & Pischke (1997) · Bertrand, Duflo & Mullainathan (2004)',
+  goal: 'Dùng việc theo dõi cùng một đối tượng nhiều lần để loại những gì không đo được mà không đổi theo thời gian.',
+  lessons: [
+    { title: 'Cây bút chì cũng "tăng lương"', idea: 'Người dùng máy tính lương cao, mà người dùng bút chì cũng vậy. Thứ tăng lương là kiểu người, không phải cây bút.', blocks: [
+      p('Thập niên 1990, nhiều nghiên cứu thấy người dùng máy tính ở chỗ làm được trả cao hơn hẳn, dù cùng học vấn và kinh nghiệm. John DiNardo và Jörn-Steffen Pischke (1997) lấy khảo sát ở Đức và thử thêm vài món đồ khác.'),
+      p('Kết quả: dùng máy tính bấm, điện thoại, **bút chì**, hay chỉ cần được **ngồi** khi làm việc, cũng đi kèm mức lương cao hơn cỡ đó. Không ai tin bút chì làm người ta giỏi lên. Vậy có gì đó ở **con người** hoặc **công việc** mà bảng số không ghi lại.'),
+      p('Đo thêm biến thì không bao giờ hết. Nhưng nếu theo dõi được **cùng một đối tượng** nhiều lần thì có lối khác: so nó với chính nó.'),
+      table(['Quán', 'Quảng cáo (trăm $) qua 3 tháng', 'Doanh thu (nghìn $)'], ['A, góc phố đông', '1, 2, 3', '20, 22, 24'], ['B, trong hẻm', '4, 5, 6', '10, 12, 14']),
+      steps('Hai cách nhìn cùng sáu con số', 'Gộp cả sáu: quán quảng cáo nhiều lại bán ít. Độ dốc OLS = −37 ÷ 17,5 = **−2,1**.', 'Nhìn trong quán A: thêm 100 $ quảng cáo thì doanh thu thêm 2. Trong quán B cũng thêm **2**.', 'Quán B ở hẻm nên bán ít, và cũng vì thế mà phải quảng cáo nhiều. Vị trí là thứ gây nhiễu.'),
+      p('So trong từng quán thì vị trí không còn quan trọng, vì nó không đổi. Ta không cần đo nó, cũng không cần biết nó là gì.'),
+    ] },
+    { title: 'Tác động cố định', idea: 'Cho mỗi quán một điểm cắt riêng. Mọi thứ không đổi của quán chui hết vào đó.', blocks: [
+      m('Y_{it} = \\alpha_i + \\beta X_{it} + u_{it}', 'i là quán, t là tháng. αᵢ (alpha) là phần riêng của quán i: vị trí, tay nghề chủ quán, mọi thứ không đổi theo thời gian.'),
+      steps('Làm sao tính được khi có hàng nghìn αᵢ?', 'Lấy trung bình theo thời gian của từng quán: `\\bar Y_i = \\alpha_i + \\beta \\bar X_i + \\bar u_i`.', 'Trừ hai dòng cho nhau: `Y_{it} - \\bar Y_i = \\beta (X_{it} - \\bar X_i) + (u_{it} - \\bar u_i)`.', 'αᵢ biến mất. Hồi quy một biến là xong. Chương 2 đã cho thấy trừ trung bình nhóm chính là lọc biến giả của nhóm.'),
+      lab('fe'),
+      table(['Ba cách, một đáp số', 'Làm gì'], ['Biến giả', 'Thêm một biến 0/1 cho mỗi quán'], ['Trừ trung bình', 'Trừ mỗi số cho trung bình của quán nó'], ['Sai phân', 'Lấy tháng này trừ tháng trước. Trùng với hai cách trên khi chỉ có 2 kỳ']),
+      warn('Điều phải tin: cú sốc của **mọi** kỳ không dính với X của **mọi** kỳ. Tháng này ế nên tháng sau tăng quảng cáo là đã vi phạm. Cũng vì vậy, đưa Y kỳ trước vào cùng tác động cố định sẽ làm hệ số lệch khi mỗi quán chỉ có ít kỳ.'),
+      p('Biến không đổi theo thời gian, như thành phố hay giới tính, bị trừ thành 0 nên không còn hệ số. Muốn đo chính những thứ đó thì cách này không giúp được.'),
+    ] },
+    { title: 'Tháng nào cũng có chuyện chung', idea: 'Thêm biến giả cho từng tháng để bỏ phần mà mọi quán cùng trải qua.', blocks: [
+      p('Tháng 12 quán nào cũng đông, và quán nào cũng quảng cáo nhiều. So quán với chính nó thì vẫn dính chuyện này. Thêm một điểm cắt cho mỗi tháng:'),
+      m('Y_{it} = \\alpha_i + \\lambda_t + \\beta X_{it} + u_{it}', 'λₜ (lambda) là phần chung của tháng t. Tên gọi: tác động cố định hai chiều, viết tắt TWFE.'),
+      code(PY.f1.src, PY.f1.out),
+      steps('Đọc bốn dòng (sự thật là 1,5)', 'Gộp: −0,61. Quán ở chỗ tốt bán nhiều mà ít quảng cáo, nên dấu bị đảo.', 'Giữ quán cố định: 2,42. Vẫn sai, vì tháng đông khách cũng là tháng quảng cáo mạnh.', 'Giữ cả quán lẫn tháng: 1,63 (SE 0,11). Cách sự thật hơn một SE một chút.', 'Dòng cuối: trừ trung bình quán bằng tay ra đúng 2,42.'),
+      list('**Còn lọt**: chuyện riêng của một quán ở một lúc nhất định. Ví dụ quán A đổi đầu bếp đúng lúc tăng quảng cáo.', '**Chỉ quán có thay đổi mới góp thông tin.** Quán chi quảng cáo y nhau mọi tháng thì không cho biết gì.', '**Đo sai nặng hơn.** Trừ đi trung bình là bỏ phần lớn khác biệt thật của X, trong khi nhầm lẫn khi ghi thì còn nguyên. Hệ số dễ bị kéo về 0.'),
+    ] },
+    { title: 'Tác động ngẫu nhiên: tiết kiệm nhưng liều', idea: 'Nếu tin rằng phần riêng của mỗi quán không dính với X thì có thể dùng luôn cả khác biệt giữa các quán.', blocks: [
+      p('Tác động cố định vứt bỏ mọi so sánh **giữa** các quán. An toàn nhưng tốn. **Tác động ngẫu nhiên** coi αᵢ như một phần nhiễu, và chỉ trừ đi **một phần** θ của trung bình (tác động cố định trừ cả):'),
+      m('\\theta = 1 - \\sqrt{\\frac{\\sigma_u^2}{\\sigma_u^2 + T\\sigma_\\alpha^2}}', 'σα là các quán khác nhau cỡ nào. σu là nhiễu hằng tháng. T là số kỳ. θ (đọc "tê-ta") nằm giữa 0 và 1.'),
+      steps('Tính', 'Nhiễu tháng có phương sai 4, khác biệt giữa quán có phương sai 3, theo dõi 4 tháng.', 'θ = 1 − √(4 ÷ (4 + 12)) = 1 − √0,25 = **0,5**. Trừ một nửa trung bình.', 'Theo dõi rất nhiều kỳ, hoặc các quán rất khác nhau, thì θ tiến về 1: thành tác động cố định.', 'Các quán y hệt nhau (phương sai 0) thì θ = 0: thành gộp chung.'),
+      table(['', 'Cố định', 'Ngẫu nhiên'], ['αᵢ được phép dính với X?', 'Được', '**Không được**'], ['Ước lượng được biến không đổi?', 'Không', 'Có'], ['Sai số chuẩn', 'Lớn hơn', 'Nhỏ hơn']),
+      p('**Kiểm định Hausman** so hai kết quả. Khác nhau rõ là dấu hiệu αᵢ có dính với X, nên dùng cố định. Trong kinh tế, người ta thường chọn cố định, vì "phần riêng không dính với lựa chọn" là điều hiếm khi tin được.'),
+      ex('Bốc thăm lớp nào học kiểu mới thì phần riêng của lớp không dính gì với X. Đây là lúc tác động ngẫu nhiên dùng rất hợp.'),
+    ] },
+    { title: 'Sai số chuẩn theo cụm trong dữ liệu bảng', idea: 'Một quán theo dõi 60 tháng không phải là 60 mẩu tin độc lập.', blocks: [
+      p('Tháng này bán hơn dự đoán thì tháng sau thường vẫn hơn. Trong bánh kẹp ở chương 2, ta cần cho phép các u của cùng một quán dính nhau tuỳ ý. Cách làm: cộng X × phần dư **trong từng quán trước**, rồi mới bình phương.'),
+      steps('Hai quán, mỗi quán ba tháng', 'X × phần dư của quán A: 1, 1, 1. Của quán B: −1, −1, −1.', 'Coi sáu tháng độc lập: bình phương từng số rồi cộng = **6**.', 'Theo cụm: (1 + 1 + 1)² + (−3)² = 9 + 9 = **18**.', 'SE lớn hơn √(18 ÷ 6) = **1,73 lần**.'),
+      ex('Marianne Bertrand, Esther Duflo và Sendhil Mullainathan (2004) bịa ra những "đạo luật" ngẫu nhiên cho các bang nước Mỹ rồi đo tác dụng của chúng lên lương phụ nữ. Với SE thường, có tới **45%** số luật bịa được báo là có tác dụng ở mức 5%.'),
+      list('**Gom theo cấp nào?** Cấp mà X được quyết định. Luật của bang thì gom theo bang, không theo người, cũng không theo bang–năm.', '**Cần bao nhiêu cụm?** Vài chục trở lên. Ít hơn thì SE theo cụm hay quá nhỏ, phải dùng cách bốc lại mẫu dành cho ít cụm (wild cluster bootstrap).', '**Chuyển động chung theo cả hai chiều** thì gom cụm hai chiều.'),
+      warn('Thêm biến giả cho quán không thay được SE theo cụm. Biến giả bỏ phần **cố định** của quán. Phần dư của tháng này và tháng sau vẫn có thể dính nhau.'),
+    ] },
+  ],
+  quiz: [
+    num('Một quán: quảng cáo 2, 4, 6 và doanh thu 10, 13, 16. Độ dốc tính **trong** quán này là bao nhiêu?', 3 / 2, '', 'Trừ trung bình: X là −2, 0, 2. Y là −3, 0, 3. (6 + 6) ÷ (4 + 4).'),
+    num('Anna: năm 1 chạy 10 km/tuần, nặng 60 kg. Năm 2 chạy 20 km/tuần, nặng 57 kg. Lấy năm 2 trừ năm 1, mỗi km thêm đi cùng cân nặng đổi bao nhiêu kg? (ghi cả dấu)', -3 / 10, 'kg', '(57 − 60) ÷ (20 − 10). Mọi thứ không đổi của Anna, như chiều cao, đã bị trừ mất.'),
+    mcq('Tác động cố định theo người loại được thứ nào?', 'Năng khiếu bẩm sinh không đo được', ['Lần thăng chức xảy ra đúng năm đi học', 'Cú sốc kinh tế năm 2020', 'Nhầm lẫn khi khai thu nhập mỗi năm'], 'Chỉ loại những gì không đổi theo thời gian. Cú sốc chung cần thêm biến giả năm.'),
+    mcq('Hồi quy lương theo giới tính, có tác động cố định theo người. Hệ số của giới tính sẽ ra sao?', 'Không tính được, vì không ai trong mẫu đổi giới tính', ['Chính xác hơn vì đã kiểm soát năng lực', 'Bằng đúng 0, nghĩa là không có chênh lệch lương nam nữ', 'Giống hệt khi gộp chung'], 'Trừ trung bình của từng người thì cột giới tính thành toàn số 0. Không tính được khác với bằng 0.'),
+    num('Nhiễu theo kỳ có phương sai 9, khác biệt giữa các hãng có phương sai 5, theo dõi 8 kỳ. θ = 1 − √(phương sai nhiễu ÷ (phương sai nhiễu + số kỳ × phương sai giữa các hãng)) bằng bao nhiêu? (làm tròn 2 chữ số)', 1 - Math.sqrt(9 / 49), '', '1 − √(9 ÷ 49) = 1 − 3 ÷ 7.'),
+    mcq('Kiểm định Hausman bác bỏ. Nên làm gì?', 'Dùng tác động cố định', ['Dùng tác động ngẫu nhiên', 'Gộp chung mọi quan sát', 'Bỏ biến X khỏi hồi quy'], 'Hai cách khác nhau rõ là dấu hiệu phần riêng dính với X. Khi đó tác động ngẫu nhiên bị lệch.'),
+    num('Cụm 1 có X × phần dư: 2, 1. Cụm 2: −1, −2. Phần nhân của bánh kẹp theo cụm (tổng các tổng bình phương) là bao nhiêu?', 9 + 9, '', '(2 + 1)² + (−1 − 2)². Nếu coi độc lập thì chỉ là 4 + 1 + 1 + 4 = 10.'),
+    mcq('Luật đội mũ bảo hiểm được đổi theo từng bang, dữ liệu là 50 bang × 20 năm. Gom cụm theo gì?', 'Bang', ['Năm', 'Từng cặp bang–năm', 'Không cần, vì đã có biến giả bang'], 'Luật được quyết định ở cấp bang và kéo dài nhiều năm. Gom theo bang–năm là coi các năm của một bang độc lập với nhau.'),
+    dir('Phần dư của cùng một bang dính nhau theo chiều dương qua các năm, luật cũng kéo dài. Đổi từ SE thường sang SE theo cụm bang. Điều gì thường xảy ra?', [['Hệ số', 'same'], ['SE', 'up'], ['Độ lớn của t', 'down']], 'Hệ số không đụng tới. SE thường quá nhỏ vì đếm mỗi năm là một mẩu tin mới.'),
+    multi('Có biến giả quán và biến giả tháng. Điều nào **vẫn** làm hệ số quảng cáo bị lệch?', ['Quán đổi đầu bếp giỏi đúng lúc tăng quảng cáo', 'Quán thấy sắp ế nên tăng quảng cáo trước'], ['Quán ở vị trí đẹp suốt thời gian khảo sát', 'Tháng 12 cả phố đều đông khách'], 'Hai điều đầu là chuyện riêng của một quán ở một lúc cụ thể. Hai điều sau đã bị biến giả lấy mất.'),
+    mcq('200 người, theo dõi 5 năm. 180 người không đổi tình trạng công đoàn lần nào. Hồi quy cố định theo người dùng thông tin từ ai để tính hệ số công đoàn?', '20 người có thay đổi', ['Cả 200 người như nhau', '180 người không thay đổi', 'Chỉ những người luôn ở trong công đoàn'], 'Người không đổi thì X trừ trung bình bằng 0. Vì vậy phải hỏi thêm: 20 người đó có gì đặc biệt?'),
+    mcq('DiNardo và Pischke thấy bút chì cũng đi kèm lương cao. Bài học là gì?', 'Hệ số của máy tính có lẽ cũng gánh đặc điểm ẩn của người hoặc việc', ['Hãng nên phát thêm bút chì cho nhân viên', 'Máy tính chắc chắn không có tác dụng gì tới lương của người lao động', 'Khảo sát ở Đức không đáng tin'], 'Đây là phép thử giả: nếu cách làm này "thấy" tác dụng của bút chì thì nó cũng có thể đang thấy nhầm với máy tính. Nó không chứng minh máy tính vô dụng.'),
+  ],
+  study: { title: 'Phòng gym và ngày nghỉ ốm', story: 'Hai công ty được theo dõi hai năm (giả định). Công ty A: tiền trợ cấp gym từ 0 lên 4 (trăm $ mỗi người), ngày nghỉ ốm từ 9 xuống 7. Công ty B: trợ cấp giữ nguyên 6, ngày nghỉ ốm từ 5 lên 6.', steps: [
+    num('Chỉ nhìn năm 2: B trợ cấp hơn A bao nhiêu trăm $?', 6 - 4, 'trăm $', 'B vừa trợ cấp nhiều hơn vừa nghỉ ít hơn. Nhưng hai công ty có thể khác nhau ở nhiều thứ.'),
+    num('Nhìn riêng công ty A: mỗi 100 $ trợ cấp đi cùng số ngày nghỉ đổi bao nhiêu? (ghi cả dấu)', -2 / 4, 'ngày', '(7 − 9) ÷ (4 − 0).'),
+    num('Công ty B cho biết chuyện chung giữa hai năm: số ngày nghỉ tăng bao nhiêu khi trợ cấp không đổi?', 1, 'ngày', '6 − 5. Có lẽ năm 2 có dịch cúm.'),
+    num('Bỏ phần chung đó ra khỏi thay đổi của A, mỗi 100 $ trợ cấp làm số ngày nghỉ đổi bao nhiêu? (ghi cả dấu)', (-2 - 1) / 4, 'ngày', '(−2 − 1) ÷ 4. Đây chính là hồi quy có biến giả công ty và biến giả năm.'),
+    mcq('Điểm yếu lớn nhất của kết luận này?', 'Chỉ có hai công ty, không tính nổi may rủi giữa các công ty', ['Không kiểm soát được quy mô công ty', 'Không có công ty nào trợ cấp bằng 0 ở năm 2', 'Số ngày nghỉ ốm không phải là số liên tục'], 'Quy mô cố định đã bị trừ mất. Còn hai cụm thì không cách tính SE nào đáng tin.'),
+  ] },
+  terms: [
+    ['Dữ liệu bảng', 'Panel data', 'Cùng những đối tượng, quan sát ở nhiều thời điểm.'],
+    ['Tác động cố định', 'Fixed effects (FE)', 'Cho mỗi đối tượng một điểm cắt riêng, để so nó với chính nó.'],
+    ['Tác động cố định hai chiều', 'Two-way fixed effects (TWFE)', 'Có điểm cắt riêng cho từng đối tượng và từng thời điểm.'],
+    ['Sai phân', 'First difference', 'Lấy kỳ này trừ kỳ trước.'],
+    ['Tác động ngẫu nhiên', 'Random effects (RE)', 'Coi phần riêng là nhiễu không dính với X.'],
+    ['Sai số chuẩn theo cụm', 'Clustered standard errors', 'Cho phép nhiễu trong cùng một cụm dính nhau tuỳ ý.'],
+  ],
+});

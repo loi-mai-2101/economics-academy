@@ -2,12 +2,12 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { shuffle } from '../../src/engine/grade';
 import type { Question } from '../../src/types';
 
-const APP = new URL('../../dist-single/index.html', import.meta.url).href;
+export const pageUrl = (year = 1) => new URL(`../../dist-site/${year > 1 ? `nam-${year}/` : ''}index.html`, import.meta.url).href;
 /** Mở app ở một trang và gom lỗi của trình duyệt. */
-export async function open(page: Page, route = '', app = APP) {
+export async function open(page: Page, route = '', year = 1) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${app}#/${route}`); await expect(page.locator('main')).toBeVisible();
+  await page.goto(`${pageUrl(year)}#/${route}`); await expect(page.locator('main')).toBeVisible();
   return errors;
 }
 export const goto = (page: Page, route: string) => page.evaluate((r) => { location.hash = `#/${r}`; }, route);

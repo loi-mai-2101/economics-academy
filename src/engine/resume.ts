@@ -2,9 +2,10 @@
 // Tách khỏi progress.ts: đây là dữ liệu tạm, quá KEEP_DAYS ngày thì tự bỏ.
 import { useState, useSyncExternalStore } from 'react';
 import type { Dir, Question } from '../types';
+import { YEAR } from '../roadmap';
 import { parseNum, type Input } from './grade';
 
-const KEY = 'economics_academy_resume_v1';
+const KEY = YEAR > 1 ? `economics_academy_nam${YEAR}_resume_v1` : 'economics_academy_resume_v1'; // mỗi trang một ngăn, như tiến độ
 export const KEEP_DAYS = 7;
 const KEEP = KEEP_DAYS * 864e5;
 

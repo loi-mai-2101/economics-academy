@@ -1,8 +1,8 @@
 # Economics Academy
 
-App tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh – Mỹ (LSE, MIT). Chạy offline. Đã xong **năm 1**: Vi mô 1, Vĩ mô 1, Toán nền tảng, Toán cho kinh tế, Thống kê, Tư duy và lập luận kinh tế, Kinh tế lượng 1. Năm 2–3 xem `src/roadmap.ts`.
+App tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh – Mỹ (LSE, MIT). Chạy offline. Đã xong **năm 1** (Vi mô 1, Vĩ mô 1, Toán nền tảng, Toán cho kinh tế, Thống kê, Tư duy và lập luận kinh tế, Kinh tế lượng 1) và **năm 2** (Vi mô 2, Vĩ mô 2, Kinh tế lượng 2, Nguyên lý tài chính, Lịch sử tăng trưởng). Năm 3 xem `src/roadmap.ts`.
 
-- **Mở để học:** bấm đúp `dist-single/index.html`. Tiến độ lưu trong trình duyệt đang dùng.
+- **Mở để học:** bấm đúp `docs/index.html`. Tiến độ lưu trong trình duyệt đang dùng.
 - **Sửa rồi xem ngay:** `npm run dev` → http://localhost:5190
 - **Trước khi giao:** `npm run release` (chạy mọi test, đạt thì chép bản mới vào `docs/`).
 
@@ -28,10 +28,5 @@ App tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh 
 ## Nhớ chỗ đang học
 `src/engine/resume.ts` giữ vị trí cuộn từng trang, câu trả lời dở, đề thi từng môn, lượt ôn và giá trị đồ thị trong 7 ngày, tách khỏi tiến độ. Đồ thị dùng `Slider`, `Choice`, `Goals` trong `src/labs/kit.tsx` thì tự được nhớ. Thanh trượt tự vẽ thì dùng `useKept('môn.đồ-thị/tên', …)` thay `useState`.
 
-## Trang năm 2
-`docs/nam-2/index.html` là bản dựng sẵn chủ dự án gửi (29/12/2026), chưa có mã nguồn trong repo, nên chưa có phần nhớ chỗ và sổ nội dung. Trang chính dẫn sang qua `site` trong `src/roadmap.ts`. `tests/e2e/site.spec.ts` mở mọi bài và đối chiếu số lượng với bảng trong `docs/nam-2/README.md`.
-
-Khi có mã nguồn: đưa các môn vào `src/courses/`, bỏ `site`, và chuyển tiến độ đã lưu ở khoá `economics_academy_nam2_v1` sang `economics_academy_v1`.
-
 ## GitHub Pages
-Trang web lấy từ `docs/index.html` trên nhánh `main` (**Settings → Pages**: `main`, `/docs`). Cập nhật: `npm run release` (chỉ chép vào `docs/` khi mọi test đạt), rồi commit và push.
+Mỗi năm một trang, tiến độ lưu riêng: `docs/index.html` là năm 1, `docs/nam-2/index.html` là năm 2 (**Settings → Pages**: `main`, `/docs`). Thêm năm mới: thêm số năm vào `PUBLISHED` trong `src/roadmap.ts`, các trang tự nối với nhau. Cập nhật: `npm run release` (dựng, chạy mọi test, đạt mới chép vào `docs/`), rồi commit và push.

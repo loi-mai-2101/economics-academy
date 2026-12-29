@@ -10,5 +10,5 @@ npx tsx scripts/bang.ts > "$tmp/bang.md"
 sed -e "/{{BANG}}/{r $tmp/bang.md" -e 'd;}' scripts/pages/README.md > "$tmp/economics-academy/README.md"
 rm -f "$out/economics-academy-github-pages.zip" "$out/economics-academy-ma-nguon.zip"
 (cd "$tmp" && zip -qrX "$out/economics-academy-github-pages.zip" economics-academy)
-zip -qrX "$out/economics-academy-ma-nguon.zip" . -x '.git/*' 'docs/*' 'test-results/*' 'node_modules/*' 'dist/*' 'dist-single/*' 'goi/*' '.claude/*' 'node_modules/.vite*' '*.tsbuildinfo' '*.DS_Store'
+zip -qrX "$out/economics-academy-ma-nguon.zip" . -x '.git/*' 'docs/*' 'test-results/*' 'node_modules/*' 'dist/*' 'dist-single/*' 'dist-site/*' 'goi/*' '.claude/*' 'node_modules/.vite*' '*.tsbuildinfo' '*.DS_Store'
 ls -lh "$out"

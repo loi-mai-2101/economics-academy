@@ -10,8 +10,10 @@ Mỗi khi thêm hoặc sửa nội dung hay tính năng, làm đủ các bước
    - loại câu hỏi mới: cách trả lời trong `tests/e2e/app.ts`;
    - loại khối hay đồ thị mới: luật kiểm trong `scripts/verify.ts`; thanh trượt tự vẽ thì dùng `useKept`;
    - tính năng mới: test trong `tests/e2e/`.
-4. Chạy `npm run release`, commit cả `docs/index.html` và `tests/content.lock.json`.
+4. Chạy `npm run release`, commit cả `docs/` và `tests/content.lock.json`.
 
 Test hỏng thì tìm nguyên nhân. Không xoá, bỏ qua hay nới lỏng test chỉ để nó đạt.
+
+Mỗi năm là một trang riêng (chủ dự án đã chốt), đừng gộp. Trang đã có người học: không đổi mã câu hỏi, không đổi khoá lưu tiến độ.
 
 Chủ dự án có thể gửi zip mã nguồn mới soạn ở nơi khác, thiếu phần nhớ chỗ và test. Khi đó ghép nội dung mới vào repo này, đừng chép đè: giữ `src/engine/resume.ts`, các chỗ dùng nó (`App.tsx`, `QuestionCard.tsx`, `LessonView.tsx`, `kit.tsx`), `tests/` và `.github/`.

@@ -32,7 +32,7 @@ export default defineModule({
       steps('Đếm trong 1.000 người', '10 người có bệnh. Trong đó 9 người dương tính.', '990 người khoẻ. Báo nhầm 9%, tức khoảng 89 người dương tính.', 'Tổng cộng 98 người dương tính, chỉ 9 người có bệnh thật.', '9 ÷ 98 ≈ **9%**.'),
       lab('bayes'),
       p('Con số 9% nghe lạ vì ta hay quên **tỉ lệ nền**: người khoẻ đông gấp 99 lần, nên một phần nhỏ của họ vẫn nhiều hơn gần hết số người bệnh.'),
-      m('P(B \\mid +) = \\frac{P(B)\\,P(+ \\mid B)}{P(B)\\,P(+ \\mid B) + P(K)\\,P(+ \\mid K)} = \\frac{0{,}01 \\cdot 0{,}9}{0{,}01 \\cdot 0{,}9 + 0{,}99 \\cdot 0{,}09}', 'B là có bệnh, K là khoẻ, + là dương tính. Tử số là người bệnh dương tính, mẫu số là mọi người dương tính.'),
+      m('\\begin{aligned} P(B \\mid +) &= \\frac{P(B)\\,P(+ \\mid B)}{P(B)\\,P(+ \\mid B) + P(K)\\,P(+ \\mid K)} \\\\[8pt] &= \\frac{0{,}01 \\cdot 0{,}9}{0{,}01 \\cdot 0{,}9 + 0{,}99 \\cdot 0{,}09} \\end{aligned}', 'B là có bệnh, K là khoẻ, + là dương tính. Tử số là người bệnh dương tính, mẫu số là mọi người dương tính.'),
     ] },
     { title: 'Đừng lật ngược điều kiện', idea: 'Phần lớn cá mập là cá, nhưng phần lớn cá không phải cá mập.', blocks: [
       p('P(A | B) và P(B | A) là hai con số khác nhau, vì chúng chia cho hai nhóm khác nhau.'),

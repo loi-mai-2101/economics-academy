@@ -1,0 +1,86 @@
+import { bars, code, defineModule, dir, ex, f, flow, lab, list, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { power } from './model';
+import { PY } from './python';
+
+export default defineModule({
+  id: 13, title: 'Một dự án từ đầu tới cuối', refs: 'LSE EC2C1 (2026/27): dự án thực nghiệm cá nhân · MIT 14.32 (2022): dự án cuối khoá · The Effect: chương 2, 12, 23 · Camerer và cộng sự (2016)',
+  goal: 'Thiết kế, tính cỡ mẫu, kiểm độ vững, để người khác chạy lại được, và phản biện một bài báo.',
+  lessons: [
+    { title: 'Từ tò mò tới một câu hỏi trả lời được', idea: 'Viết được một trang trước khi mở dữ liệu thì dự án mới có đường về đích.', blocks: [
+      p('"Mạng xã hội có hại không?" thì không trả lời nổi. "Tắt thông báo điện thoại trong bốn tuần thì sinh viên năm nhất ngủ thêm bao nhiêu phút?" thì được: có việc làm, có người, có kết quả đo được, có thời gian.'),
+      table(['Ô phải điền', 'Ví dụ'], ['Tác dụng của **gì**?', 'Tắt thông báo'], ['Lên **cái gì**?', 'Số phút ngủ, đo bằng đồng hồ đeo tay'], ['Với **ai**?', 'Sinh viên năm nhất một trường'], ['**Vì sao** người này tắt, người kia không?', 'Bốc thăm theo phòng ký túc xá'], ['Giả định lớn nhất', 'Người cùng phòng không ảnh hưởng phòng khác'], ['Kết quả nào làm tôi **đổi ý**?', 'Nếu khoảng tin cậy nằm trọn dưới 10 phút']),
+      flow(['ask', 'Câu hỏi'], ['shuffle', 'Vì sao X khác nhau?'], ['data', 'Dữ liệu'], ['chart', 'Ước lượng'], ['doc', 'Viết']),
+      p('Người mới thường đi ngược: tìm thấy bộ dữ liệu to, chạy hồi quy mọi thứ, thấy sao thì viết. Kết quả có thể đẹp, nhưng câu hỏi được đẽo cho vừa câu trả lời.'),
+      list('Hỏi ba điều trước khi bắt đầu: **Ai sẽ làm khác đi** nếu biết đáp số?', '**Có ai trả lời chưa?** Đọc năm bài gần nhất.', '**Kết quả bằng 0 có đáng viết không?** Nếu chỉ đáng viết khi có sao thì câu hỏi chưa ổn.'),
+    ] },
+    { title: 'Cần bao nhiêu người?', idea: 'Tác dụng nhỏ đi một nửa thì cần số người gấp bốn.', blocks: [
+      p('**Năng lực** (môn Thống kê, chương 12) là khả năng tìm ra tác dụng khi nó có thật. Người ta hay nhắm 80%. Tính **trước** khi thu dữ liệu.'),
+      p('Thử 100 người mỗi nhóm, điểm thi có độ lệch chuẩn 10. SE của hiệu là 10 × √(2 ÷ 100) = 1,41 điểm. Khoá học giúp 1 điểm thì gần như không thấy nổi. Phải giúp cỡ 2,8 × 1,41 ≈ **4 điểm** thì mới dễ thấy. Số 2,8 ở đâu ra?'),
+      steps('Công thức từ đâu ra?', 'Có n người mỗi nhóm, Y có độ lệch chuẩn σ. SE của hiệu hai trung bình = σ√(2 ÷ n).', 'Muốn có ý nghĩa: ước lượng phải vượt 1,96 SE.', 'Muốn 80% số lần vượt được: tác dụng thật phải cách ngưỡng đó thêm 0,84 SE.', 'Vậy tác dụng nhỏ nhất dễ tìm ra = (1,96 + 0,84) × SE = **2,8 SE**. Tên tiếng Anh viết tắt là MDE.'),
+      m('n \\approx \\frac{2 \\times 2{,}8^2 \\times \\sigma^2}{\\delta^2} \\approx \\frac{16\\,\\sigma^2}{\\delta^2}', 'n là số người **mỗi nhóm**. δ (đọc "đen-ta") là tác dụng muốn tìm ra. Số 16 dễ nhớ.'),
+      table(['Tác dụng, tính bằng độ lệch chuẩn', '0,5', '0,2', '0,1'], ['Số người mỗi nhóm', '63', '392', '1.568']),
+      lab('power'),
+      p('Chia theo cụm thì phải nhân thêm 1 + (m − 1)ρ, như ở Kinh tế lượng 1, chương 10. Lớp 25 bạn, ρ = 0,15 thì nhân 4,6. Mô phỏng cho thấy rõ:'),
+      code(PY.m1.src, PY.m1.out),
+      p('Thêm bạn vào mỗi lớp hầu như vô ích: 32% lên 35%. Thêm **lớp** mới đáng: 32% lên 54%. Dòng cuối là phép thử: không có tác dụng thì báo nhầm khoảng 5%, đúng như thiết kế.'),
+    ] },
+    { title: 'Lời nguyền của người thắng', idea: 'Nghiên cứu yếu mà ra được "có ý nghĩa" thì con số gần như chắc chắn bị phóng đại.', blocks: [
+      p('Tác dụng thật là 0,2, SE cũng 0,2. Muốn có sao thì ước lượng phải vượt 1,96 × 0,2 = 0,39, tức gần gấp đôi sự thật. Nghiên cứu nào ra đúng 0,2 thì bị cất vào ngăn kéo vì "không có gì".'),
+      bars('Con số "có ý nghĩa" lớn gấp mấy lần sự thật', 'lần', [['Năng lực 80%', +power(0.2, 393).exag.toFixed(1)], ['Năng lực 50%', +power(0.2, 192).exag.toFixed(1)], ['Năng lực 17%', +power(0.2, 50).exag.toFixed(1)]]),
+      p('Cộng thêm chuyện thử nhiều lần. 20 phép thử với 20 thứ vô dụng thì khả năng có ít nhất một "phát hiện" là 1 − 0,95²⁰ = **64%**.'),
+      list('**Đăng ký trước**: ghi giả thuyết, cách đo, cách phân tích lên một trang công khai trước khi thấy dữ liệu.', '**Chia ngưỡng**: thử 20 giả thuyết thì đòi P-value dưới 0,05 ÷ 20 = 0,0025. Cách này tên là Bonferroni, chắc tay nhưng khắt khe.', '**Nói thật** phần nào định trước, phần nào thấy dữ liệu rồi mới nghĩ ra. Khám phá là việc tốt, miễn đừng gọi nó là kiểm định.'),
+      ex('Colin Camerer và cộng sự (2016) làm lại 18 thí nghiệm kinh tế từ hai tạp chí hàng đầu, mỗi lần đều đủ năng lực trên 90%. **11 trong 18** ra lại kết quả cùng chiều có ý nghĩa. Tính trung bình, tác dụng chỉ còn **66%** so với bản gốc.'),
+    ] },
+    { title: 'Kiểm độ vững cho có nghĩa', idea: 'Mỗi phép kiểm phải nhắm vào một cách mà kết luận có thể sai, không phải để lấp cho đầy bảng.', blocks: [
+      table(['Người đọc sẽ nghi', 'Bạn cho xem'], ['Còn biến bị quên', 'Hệ số khi thêm dần biến; biến quên phải mạnh cỡ nào mới xoá hết kết quả'], ['Hai nhóm vốn đang tách nhau', 'Nghiên cứu sự kiện, thời điểm giả'], ['Vài điểm lạ kéo kết quả', 'Bỏ lần lượt từng nơi, từng 1% hai đầu'], ['Chọn băng thông, chọn mẫu cho đẹp', 'Đồ thị kết quả theo mọi lựa chọn hợp lý'], ['SE quá nhỏ', 'Gom cụm ở cấp cao hơn; hoán vị ngẫu nhiên'], ['Chỉ là chuyện khác', 'Kết quả giả: thứ không thể bị ảnh hưởng phải ra 0']),
+      p('Năm cột đều ra số giống nhau chưa chắc đáng mừng. Nếu cả năm cùng quên một biến thì chúng cùng sai. Vững trước những đổi thay **không quan trọng** thì không nói lên gì.'),
+      steps('Biến quên phải mạnh cỡ nào?', 'Ước lượng của bạn là 0,10. Có thể có biến W bị quên.', 'Lệch = W ảnh hưởng tới Y × W đi cùng X.', 'Muốn lệch đủ 0,10 thì, ví dụ, W phải ảnh hưởng 0,5 và đi cùng X với độ dốc 0,2.', 'Biến mạnh nhất bạn **đo được** chỉ có 0,3 × 0,1 = 0,03.', 'Vậy kẻ giấu mặt phải mạnh hơn ba lần mọi thứ đã biết. Người đọc tự xét xem có tin không.'),
+      warn('Kết quả đổi dấu ở một phép kiểm thì **phải viết ra**, và tìm hiểu vì sao. Giấu đi là cách nhanh nhất để mất lòng tin khi có người làm lại.'),
+    ] },
+    { title: 'Để người khác bấm một nút là chạy lại được', idea: 'Người đầu tiên cần làm lại nghiên cứu của bạn là chính bạn, sáu tháng sau.', blocks: [
+      flow(['data', '1. Dữ liệu gốc', 'không bao giờ sửa'], ['filter', '2. Mã làm sạch'], ['box', '3. Dữ liệu dùng'], ['chart', '4. Mã phân tích'], ['doc', '5. Bảng và hình']),
+      list('**Một tệp chạy tất cả**, từ dữ liệu gốc tới bảng cuối. Không copy số bằng tay vào bài.', '**Ghi hạt giống** cho mọi chỗ có số ngẫu nhiên, và ghi phiên bản phần mềm.', '**Kiểm ngay trong mã**: số dòng sau khi ghép bảng, tuổi nằm trong 0–110, mỗi người chỉ có một dòng mỗi năm.', '**Từ điển biến**: tên, nghĩa, đơn vị, lấy từ đâu, thiếu bao nhiêu.', '**Đếm người rơi rụng**: 5.000 người ban đầu, bỏ 300 vì thiếu tuổi, còn 4.700.'),
+      p('Lỗi hay gặp nhất không nằm ở kinh tế lượng mà ở bước ghép bảng: ghép nhầm làm số dòng phình lên, hoặc mất một phần năm số người mà không hay. In số dòng trước và sau **mỗi** lần ghép.'),
+      steps('Ví dụ một lỗi ghép', 'Bảng A có 1.000 người. Bảng B có đủ 1.000 người đó, nhưng 50 người bị nhập hai lần.', 'Ghép theo mã người: ra 1.050 dòng thay vì 1.000.', '50 người bị đếm đôi. SE nhỏ đi một cách giả tạo, và nếu họ khác người thường thì hệ số cũng lệch.'),
+      warn('Dữ liệu về người thật thì phải bỏ tên, địa chỉ, số điện thoại trước khi chia sẻ. Làm lại được không có nghĩa là lộ hết. Khi không được phép chia sẻ thì công khai mã và cách xin dữ liệu.'),
+    ] },
+    { title: 'Phản biện một bài báo', idea: 'Đọc bằng năm câu hỏi, và bắt đầu từ chỗ mạnh nhất của bài.', blocks: [
+      p('Bài giả định: "Bang nào mở thêm trường mẫu giáo công thì tỉ lệ mẹ đi làm tăng **3,2 điểm %** (SE 1,1). 50 bang, 1995–2015, các bang mở lần lượt, TWFE."'),
+      steps('Năm câu hỏi', '**Tác dụng của gì, lên ai?** Trường công có thêm chỗ, lên mẹ có con 4 tuổi. Đo ý định hay đo số trẻ thật sự đi học?', '**Vì sao bang này mở sớm?** Nếu vì kinh tế đang lên thì mẹ đi làm nhiều hơn dù không có trường.', '**Phương pháp có hợp?** Mở lần lượt mà dùng TWFE: bang mở sớm bị lấy làm đối chứng. Cần cho xem ước lượng với đối chứng sạch.', '**Chắc cỡ nào?** t = 2,9. Khoảng 95%: từ 1,0 tới 5,4 điểm %. SE có gom theo bang không?', '**Có đáng kể không?** Nếu ban đầu 60% mẹ đi làm thì 3,2 là tăng khoảng 5%. So với chi phí mỗi chỗ học thì sao?'),
+      table(['Viết', 'Đừng viết'], ['Con số chính bằng đơn vị người đọc hiểu, ngay đoạn đầu', '"Kết quả có ý nghĩa thống kê cao"'], ['"Phù hợp với", "gợi ý rằng"', '"Chứng minh rằng"'], ['Giả định lớn nhất và nếu sai thì lệch về phía nào', '"Mọi nghiên cứu đều có hạn chế"'], ['Khoảng tin cậy, kể cả khi chứa 0', '"Không có tác dụng" khi khoảng rất rộng']),
+      p('Phê bình tốt nói rõ ba điều: chỗ yếu là gì, nó đẩy kết quả **về phía nào**, và **làm gì** để kiểm. "Có thể còn biến bị quên" mà không nói biến nào thì chưa phải phê bình.'),
+      f('Kết luận tốt = con số + độ chắc + đúng cho ai + dựa vào giả định nào'),
+      p('Tới đây bạn có đủ dụng cụ để làm dự án của riêng mình. Hãy chọn một câu hỏi nhỏ, và viết trang đầu tiên trước khi mở dữ liệu.'),
+    ] },
+  ],
+  quiz: [
+    num('Muốn tìm ra tác dụng bằng 0,25 độ lệch chuẩn với năng lực 80%. Dùng công thức 16 ÷ δ² thì cần bao nhiêu người mỗi nhóm?', 16 / 0.0625, 'người', '16 ÷ 0,0625.'),
+    num('SE dự kiến của thí nghiệm là 1,5 điểm. Tác dụng nhỏ nhất dễ tìm ra (năng lực 80%) là bao nhiêu điểm?', 2.8 * 1.5, 'điểm', '2,8 × SE.'),
+    dir('Giữ nguyên cỡ mẫu, tác dụng thật nhỏ đi. Điều gì xảy ra?', [['Năng lực', 'down'], ['Mức phóng đại khi kết quả có ý nghĩa', 'up']], 'Tác dụng càng nhỏ so với SE thì càng phải nhờ may mắn mới vượt được ngưỡng.'),
+    mcq('40 lớp, mỗi lớp 25 bạn, can thiệp chia theo lớp. Có tiền khảo sát thêm 1.000 bạn. Nên làm gì?', 'Thêm 40 lớp, mỗi lớp 25 bạn', ['Tăng mỗi lớp lên 50 bạn', 'Cách nào cũng như nhau vì đều thêm 1.000 bạn', 'Không thêm ai, vì 1.000 bạn đã quá đủ'], 'Bạn cùng lớp giống nhau. Thông tin mới đến từ lớp mới.'),
+    num('Một nhóm thử 10 giả thuyết vô dụng, độc lập, mỗi cái ở mức 5%. Khả năng có ít nhất một kết quả "có ý nghĩa" là bao nhiêu %? (làm tròn số nguyên)', 100 * (1 - 0.95 ** 10), '%', '1 − 0,95¹⁰.', 0.5),
+    num('Bonferroni: thử 25 giả thuyết, muốn tổng khả năng báo nhầm không quá 5%. Mỗi P-value phải dưới bao nhiêu?', 0.05 / 25, '', '0,05 ÷ 25.', 0.0001),
+    mcq('Nghiên cứu nhỏ, năng lực 15%, ra tác dụng rất lớn và có ý nghĩa. Nên hiểu thế nào?', 'Nếu có tác dụng thật thì nó có lẽ nhỏ hơn nhiều', ['Tác dụng thật có lẽ còn lớn hơn, vì mẫu nhỏ', 'Kết quả rất chắc vì có ý nghĩa dù mẫu nhỏ', 'Kết quả chắc chắn là giả mạo nên phải bỏ qua luôn'], 'Chỉ những lần may mắn ra số lớn mới vượt được ngưỡng.'),
+    num('Trong 18 thí nghiệm được Camerer và cộng sự làm lại, 11 ra kết quả cùng chiều có ý nghĩa. Bao nhiêu %? (làm tròn số nguyên)', (100 * 11) / 18, '%', '11 ÷ 18.', 0.5),
+    mcq('Phép kiểm nào nhắm đúng vào nỗi nghi "hai nhóm vốn đã tách nhau từ trước"?', 'Tính tác dụng giả ở những năm trước chính sách', ['Đổi OLS sang logit', 'Gom sai số chuẩn theo cụm bang thay vì theo từng quận', 'Bỏ 1% giá trị lớn nhất của Y'], 'Nếu đã tách từ trước thì các năm trước cũng ra "tác dụng". Ba phép kia trả lời những nỗi nghi khác.'),
+    num('Bảng A có 2.000 người. Bảng B có đủ 2.000 người đó, trong đó 80 người bị nhập hai lần. Ghép theo mã người thì ra bao nhiêu dòng?', 2080, 'dòng', '80 người mỗi người thành hai dòng. Số dòng sau khi ghép phải được kiểm ngay.'),
+    multi('Điều nào giúp người khác làm lại được nghiên cứu của bạn?', ['Một tệp mã chạy từ dữ liệu gốc tới bảng cuối', 'Ghi hạt giống và phiên bản phần mềm'], ['Sửa thẳng lỗi trong tệp dữ liệu gốc', 'Gõ tay các hệ số vào bảng cho đẹp'], 'Sửa tay và gõ tay đều không để lại dấu vết, nên không ai kiểm được.'),
+    mcq('Câu phản biện nào hữu ích nhất?', 'Bang giàu mở trường sớm hơn, nên 3,2 có thể bị lệch lên; hãy so trong nhóm bang cùng thu nhập', ['Bài báo có thể còn biến bị quên', 'Mẫu nên lớn hơn thì kết quả mới đáng tin', 'Tương quan không phải là nhân quả'], 'Nó nêu biến cụ thể, chiều lệch và cách kiểm. Ba câu kia dán vào bài nào cũng được.'),
+    mcq('Khoảng tin cậy 95% của tác dụng là từ −2 tới +12 điểm. Viết thế nào cho đúng?', 'Chưa đủ chính xác: có thể không có gì, cũng có thể khá lớn', ['Không có tác dụng', 'Tác dụng là 5 điểm, có ý nghĩa ở mức 5%', 'Tác dụng gần như chắc chắn là dương vì phần lớn khoảng này nằm trên 0'], 'Chứa số 0 không phải là bằng 0. Khoảng rộng nghĩa là nghiên cứu này chưa trả lời được.'),
+  ],
+  study: { title: 'Dự án của Anna: lời nhắc nộp bài', story: 'Anna muốn biết tin nhắn nhắc trước hạn có làm sinh viên nộp bài đúng hạn hơn không. Hiện 70% nộp đúng hạn. Độ lệch chuẩn của biến nộp/không là √(0,7 × 0,3) ≈ 0,46. Trường có 30 lớp, mỗi lớp 20 sinh viên. Số liệu giả định.', steps: [
+    num('Nếu bốc thăm từng sinh viên, chia đôi 600 người, SE của hiệu là bao nhiêu điểm %? (0,46 × √(2 ÷ 300), làm tròn 1 chữ số)', 100 * 0.46 * Math.sqrt(2 / 300), 'điểm %', '0,46 × 0,0816 = 0,0376.', 0.05),
+    num('Tác dụng nhỏ nhất dễ tìm ra là bao nhiêu điểm %? (2,8 × SE, làm tròn 1 chữ số)', 2.8 * 100 * 0.46 * Math.sqrt(2 / 300), 'điểm %', '2,8 × 3,76.', 0.15),
+    mcq('Anna đoán tin nhắn giúp khoảng 5 điểm %. Nên làm gì?', 'Làm trong nhiều học kỳ hoặc thêm trường, vì mẫu này quá nhỏ', ['Cứ làm, có ý nghĩa thì công bố, không thì bỏ', 'Dùng kiểm định một phía và chấp nhận hạ năng lực xuống 50%', 'Không cần tính, vì 600 người là mẫu lớn'], 'Thiết kế này chỉ dễ thấy tác dụng từ khoảng 10,5 điểm %. Cứ làm rồi chờ may là đường dẫn tới lời nguyền người thắng.'),
+    mcq('Bạn bè trong lớp hay chuyển tin nhắn cho nhau. Nên bốc thăm thế nào, và phải trả giá gì?', 'Bốc theo lớp; cần nhiều người hơn vì bạn cùng lớp giống nhau', ['Bốc theo người; không phải trả giá gì', 'Bốc theo lớp; cần ít người hơn vì chỉ có 30 lớp', 'Để sinh viên tự đăng ký nhận tin cho tiện'], 'Bốc theo lớp giữ nhóm đối chứng sạch hơn. Đổi lại là hệ số 1 + (m − 1)ρ.'),
+    mcq('Kết quả: +4 điểm %, khoảng 95% từ −1 tới 9. Câu kết nào tốt nhất?', 'Lời nhắc có thể giúp tới 9 điểm %, nhưng chưa loại trừ được là không giúp gì', ['Lời nhắc không có tác dụng vì khoảng tin cậy chứa số 0', 'Lời nhắc giúp 4 điểm %, nên trường cần áp dụng ngay cho mọi khoa trong năm nay', 'Lời nhắc có hại, vì cận dưới của khoảng tin cậy là một số âm'], 'Nói cả con số lẫn độ chắc. Nhắn tin rẻ, nên trường vẫn có thể làm tiếp trên mẫu lớn hơn để biết rõ.'),
+  ] },
+  terms: [
+    ['Tác dụng nhỏ nhất tìm được', 'Minimum detectable effect (MDE)', 'Tác dụng nhỏ nhất mà thiết kế này có 80% khả năng tìm ra.'],
+    ['Lời nguyền của người thắng', "Winner's curse", 'Kết quả vượt được ngưỡng ý nghĩa ở nghiên cứu yếu thường bị phóng đại.'],
+    ['Kế hoạch đăng ký trước', 'Pre-analysis plan', 'Bản ghi công khai cách phân tích, viết trước khi thấy dữ liệu.'],
+    ['Làm lại nghiên cứu', 'Replication', 'Chạy lại mã trên cùng dữ liệu, hoặc làm lại cả nghiên cứu với dữ liệu mới.'],
+    ['Phân tích độ nhạy', 'Sensitivity analysis', 'Hỏi giả định phải sai cỡ nào thì kết luận mới đổi.'],
+    ['Kết quả giả', 'Placebo outcome', 'Một kết quả mà X không thể ảnh hưởng, dùng để kiểm phương pháp.'],
+  ],
+});

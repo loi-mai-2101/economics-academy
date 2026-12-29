@@ -2,14 +2,7 @@
 
 Phần năm 2 của khoá tự học kinh tế, tách riêng khỏi trang năm 1. Nên học xong năm 1 trước.
 
-| Môn | Chương | Bài | Câu hỏi | Đồ thị kéo thử |
-|---|---|---|---|---|
-| Vi mô 2 | 14 | 76 | 228 | 23 |
-| Vĩ mô 2 | 14 | 75 | 248 | 21 |
-| Kinh tế lượng 2 | 13 | 74 | 225 | 17 |
-| Nguyên lý tài chính | 14 | 74 | 242 | 18 |
-| Lịch sử tăng trưởng | 13 | 65 | 218 | 19 |
-| **Tổng** | | **364** | **1161** | **98** |
+{{BANG}}
 
 ## Đưa lên GitHub, cạnh trang năm 1
 

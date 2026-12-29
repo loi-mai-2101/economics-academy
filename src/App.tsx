@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, Languages, Map as MapIcon, Moon, RotateCcw, Sun, Undo2, X, type LucideIcon } from 'lucide-react';
 import { ALL_QUESTIONS, COURSES, courseById } from './courses';
-import { FRAME, ROADMAP } from './roadmap';
+import { FRAME, ROADMAP, YEAR, pageOf } from './roadmap';
 import { grade, shuffle } from './engine/grade';
 import { dayKey, finishLesson, recordAnswer, recordExam, streak, useProgress, visit, type Progress } from './engine/progress';
 import { blank, canon, draftOf, flush, forgetScroll, getResume, inputOf, patchResume, saveDrafts, saveScroll, scrollOf, slotOf, useKept, useResume, type Draft, type Exam as ExamState, type Resume } from './engine/resume';
@@ -91,10 +91,11 @@ function Home() {
   const nx = nextStep(p, cur);
   return (
     <>
+      {YEAR > 1 && <a className="back" href={pageOf(YEAR - 1)}><ArrowLeft aria-hidden /> Trang năm {YEAR - 1}</a>}
       <section className="hero">
         <div>
           <h1>{!started ? 'Học kinh tế bằng cách kéo thử' : nx ? nx.s.name : `Xong môn ${cur.title}`}</h1>
-          <p>{!started ? 'Chương trình cử nhân theo khung Anh – Mỹ, viết ngắn và dễ hiểu. Bắt đầu từ Vi mô 1, không cần biết gì trước.' : nx ? `${cur.title}, chương ${nx.m.id}: ${nx.m.title}` : 'Thi cuối môn để kiểm tra lại, hoặc chọn môn tiếp theo bên dưới.'}</p>
+          <p>{!started ? 'Chương trình cử nhân theo khung Anh – Mỹ, viết ngắn và dễ hiểu. ' + (YEAR > 1 ? `Đây là phần năm ${YEAR}, dành cho người đã học xong năm ${YEAR - 1}.` : 'Bắt đầu từ Vi mô 1, không cần biết gì trước.') : nx ? `${cur.title}, chương ${nx.m.id}: ${nx.m.title}` : 'Thi cuối môn để kiểm tra lại, hoặc chọn môn tiếp theo bên dưới.'}</p>
           <div className="hero-act">
             <a className="btn primary big" href={nx ? `#${nx.path}` : `#/c/${cur.id}/exam`}>{!started ? 'Học bài đầu tiên' : nx ? 'Học tiếp' : 'Thi cuối môn'}</a>
             {due > 0 && <a className="btn big" href="#/review">Ôn {due} câu</a>}
@@ -103,10 +104,10 @@ function Home() {
         </div>
         <Cover body={cur.covers[nx?.m.id ?? cur.face]} />
       </section>
-      {ROADMAP.map((s) => { const open = s.courses.map((x) => courseById(x.id)).filter((c): c is Course => !!c); return open.length === 0 && !s.site ? null : (
+      {ROADMAP.map((s, i) => { const page = pageOf(i + 1), open = s.courses.map((x) => courseById(x.id)).filter((c): c is Course => !!c); return open.length === 0 && !(page && i + 1 > YEAR) ? null : (
         <section key={s.name} className="part"><h2>{s.name}</h2><p className="sub">{s.note}</p>
           <ul className="cards">{open.map((c) => <li key={c.id}><a href={`#/c/${c.id}`}><Cover body={c.covers[c.face]} /><b>{c.title}</b><p>{c.tagline}</p><CardFoot v={coursePct(p, c)} idle={`${c.modules.length} chương, ${countLessons(c)} bài`} label={`Tiến độ ${c.title}`} /></a></li>)}
-            {s.site && s.courses.filter((x) => !courseById(x.id)).map((x) => <li key={x.id}><a href={`${s.site}index.html#/c/${x.id}`}><b>{x.title}</b><p>{x.why}</p><div className="card-foot"><span>Mở ở trang {s.name.toLowerCase()}</span></div></a></li>)}</ul></section>); })}
+            {page && s.courses.map((x) => <li key={x.id}><a href={`${page}#/c/${x.id}`}><b>{x.title}</b><p>{x.why}</p><div className="card-foot"><span>Mở ở trang {s.name.toLowerCase()}</span></div></a></li>)}</ul></section>); })}
     </>
   );
 }
@@ -237,7 +238,7 @@ function Terms() {
 
 function Roadmap() {
   return <><h1>Lộ trình cử nhân</h1><p className="sub">Dựng theo chương trình của LSE (Anh) và MIT (Mỹ).</p>
-    {ROADMAP.map((s) => <section key={s.name} className="stage"><h2>{s.name}</h2><p className="sub">{s.note}</p><ul className="courses">{s.courses.map((x) => { const c = courseById(x.id); return <li key={x.id}><div><b>{x.title}</b><small>{x.en}</small></div><p>{x.why}{c && ` ${c.needs}`}</p><span className="map">{x.map}</span>{c ? <a className="btn" href={`#/c/${x.id}`}>Vào học</a> : s.site ? <a className="btn" href={`${s.site}index.html#/c/${x.id}`}>Vào học</a> : <span className="chip">Chưa mở</span>}</li>; })}</ul></section>)}
+    {ROADMAP.map((s, i) => <section key={s.name} className="stage"><h2>{s.name}</h2><p className="sub">{s.note}</p><ul className="courses">{s.courses.map((x) => { const c = courseById(x.id); return <li key={x.id}><div><b>{x.title}</b><small>{x.en}</small></div><p>{x.why}{c && ` ${c.needs}`}</p><span className="map">{x.map}</span>{c ? <a className="btn" href={`#/c/${x.id}`}>Vào học</a> : pageOf(i + 1) ? <a className="btn" href={`${pageOf(i + 1)}#/c/${x.id}`}>Mở trang năm {i + 1}</a> : <span className="chip">Chưa mở</span>}</li>; })}</ul></section>)}
     <section className="stage"><h2>Khung chương trình</h2><p className="sub">Nguồn riêng của từng môn nằm ở cuối trang môn đó.</p><Sources list={FRAME} /></section></>;
 }
 

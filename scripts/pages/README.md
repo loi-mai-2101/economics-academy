@@ -1,6 +1,6 @@
 # Economics Academy
 
-Tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh – Mỹ. Đã có trọn **năm 1**:
+Tự học kinh tế học bằng tiếng Việt, theo khung cử nhân Anh – Mỹ. Đã có trọn **năm 1 và năm 2**:
 
 {{BANG}}
 
@@ -13,7 +13,7 @@ Toàn bộ app nằm trong một file `index.html`, chạy được cả khi kh�
 3. Vào **Settings → Pages**. Ở **Branch** chọn `main`, thư mục `/ (root)`, bấm **Save**.
 4. Chờ một lúc rồi mở `https://TEN-TAI-KHOAN.github.io/kinh-te-hoc/`.
 
-**Cập nhật bản mới:** upload `index.html` mới đè lên file cũ.
+**Cập nhật bản mới:** upload `index.html` và `README.md` mới đè lên file cũ, chờ một lúc rồi tải lại trang. Tiến độ đã học vẫn còn nếu mở cùng địa chỉ, cùng trình duyệt.
 
 ## Cần biết
 

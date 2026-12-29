@@ -1,0 +1,87 @@
+import { bars, defineModule, dir, ex, f, flow, lab, list, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { bs, tree1 } from './model';
+
+const t = tree1(100, 120, 90, 100, 0.05), k = tree1(50, 60, 45, 52, 0.04);
+export default defineModule({
+  id: 12, title: 'Quyền chọn', refs: 'MIT 15.401: bài 10–12 (Options) · LSE FM214: định giá phái sinh',
+  goal: 'Vẽ lãi lỗ của quyền chọn, định giá bằng cách tự chế, và hiểu vì sao bất định làm quyền đắt lên.',
+  lessons: [
+    { title: 'Quyền, không phải nghĩa vụ', idea: 'Có lợi thì dùng, không thì vứt. Vì được phép vứt nên quyền chọn phải mua bằng tiền.', blocks: [
+      p('Bạn trả $10 hôm nay để có **quyền mua** một cổ phiếu ở giá $100 sau một năm. Năm sau giá 130: dùng quyền, mua 100 bán 130, thu 30. Giá 80: vứt quyền đi, mất đúng $10 đã trả.'),
+      table(['Giá lúc đáo hạn', '80', '100', '110', '130'], ['Quyền **mua** ở 100 thu được', '0', '0', '10', '30'], ['Quyền **bán** ở 100 thu được', '20', '0', '0', '0']),
+      f('Quyền mua thu được: giá trị lớn hơn trong hai số S − K và 0', 'S là giá cổ phiếu lúc đáo hạn, K là giá thực hiện ghi trong quyền.'),
+      f('Quyền bán thu được: giá trị lớn hơn trong hai số K − S và 0'),
+      p('**Quyền bán** ngược lại: được bán ở giá đã ghi. Nó giống bảo hiểm: cổ phiếu rớt xuống 80, bạn vẫn bán được 100.'),
+      warn('Bên **bán** quyền thì không có quyền gì, chỉ có nghĩa vụ. Họ nhận $10 ngay, đổi lại có thể phải trả rất nhiều. Bán quyền mua mà không giữ cổ phiếu thì khoản lỗ không có trần.'),
+      p('Quyền **kiểu Âu** chỉ dùng được đúng ngày đáo hạn, **kiểu Mỹ** dùng lúc nào cũng được. Tên gọi không liên quan tới địa lý. Chương này dùng kiểu Âu.'),
+    ] },
+    { title: 'Lắp ghép lãi lỗ theo ý mình', idea: 'Cổ phiếu và quyền chọn như các mẩu xếp hình: cộng chúng lại ra gần như hình lãi lỗ nào cũng được.', blocks: [
+      lab('payoff'),
+      table(['Bạn muốn', 'Lắp', 'Cái giá'], ['Giữ cổ phiếu mà có sàn', 'Cổ phiếu + quyền bán', 'Tiền mua quyền bán'], ['Ăn khi giá đi mạnh, chiều nào cũng được', 'Quyền mua + quyền bán', 'Giá phải đi xa hơn tổng tiền mua hai quyền mới có lời'], ['Nhận thêm tiền ngay hôm nay', 'Cổ phiếu + bán quyền mua', 'Nhường phần tăng vọt, mà giá rơi thì vẫn chịu gần hết'], ['Ăn khi giá tăng vừa phải, rẻ tiền', 'Mua quyền ở 100, bán quyền ở 120', 'Lời bị chặn trên']),
+      p('Mỗi dòng là một sự đổi chác. Không dòng nào cho không: giá quyền đã tính đúng phần bạn được và phần bạn nhường.'),
+      ex('Trái phiếu "bảo toàn vốn" của ngân hàng thường chỉ là: phần lớn tiền mua trái phiếu, phần còn lại mua quyền mua chỉ số. Tháo ra được thì tính được ngân hàng đang ăn bao nhiêu.'),
+    ] },
+    { title: 'Quyền mua và quyền bán dính nhau', idea: 'Biết giá một quyền mua thì suy ra ngay giá quyền bán cùng loại, không cần đoán gì về tương lai.', blocks: [
+      steps('Hai túi đồ giống hệt nhau vào ngày đáo hạn (K = 100)', 'Túi 1: một quyền mua, cộng tiền gửi sẽ thành $100. Giá 130: có 30 + 100 = 130. Giá 80: có 0 + 100 = 100.', 'Túi 2: một cổ phiếu, cộng một quyền bán. Giá 130: có 130 + 0 = 130. Giá 80: có 80 + 20 = 100.', 'Hai túi bằng nhau ở mọi mức giá, nên hôm nay phải cùng giá.'),
+      m('C + \\frac{K}{1+r} = S + P', 'C là giá quyền mua, P là giá quyền bán, cùng K, cùng đáo hạn sau một năm, kiểu Âu, cổ phiếu không trả cổ tức. Tên: ngang giá quyền mua – quyền bán.'),
+      ex('S = 100, K = 100, r = 5%, C = 9,52. Vậy P = 9,52 + 95,24 − 100 = **$4,76**. Nếu thị trường rao P = 6: bán quyền bán, bán khống cổ phiếu, mua quyền mua, gửi 95,24. Bỏ túi 1,24 hôm nay, về sau không nợ ai.'),
+      p('Quyền mua đắt hơn quyền bán dù K bằng giá hôm nay. Vì mua quyền thay cho mua cổ phiếu cho bạn **hoãn** trả $100 một năm, đáng gần $5 tiền lãi.'),
+    ] },
+    { title: 'Định giá bằng cách tự chế: cây một bước', idea: 'Trộn cổ phiếu với tiền vay cho ra đúng kết quả của quyền. Chi phí trộn chính là giá quyền.', blocks: [
+      p('Cổ phiếu $100. Năm sau chỉ có hai khả năng: $120 hoặc $90. Lãi 5%. Quyền mua ở 100 sẽ thu 20 hoặc 0. Nó đáng bao nhiêu hôm nay?'),
+      steps('Chép lại quyền bằng cổ phiếu và nợ', 'Hai ca cách nhau: quyền lệch 20 − 0 = 20, cổ phiếu lệch 120 − 90 = 30. Giữ Δ = 20 ÷ 30 = **2/3** cổ phiếu thì lệch cũng đúng 20.', '2/3 cổ phiếu ở ca xấu đáng 60, mà quyền đáng 0. Vậy phải nợ một khoản trả đúng 60 năm sau. Hôm nay vay 60 ÷ 1,05 = 57,14.', 'Kiểm ca tốt: 80 − 60 = 20 ✓.', 'Chi phí: 66,67 − 57,14 = **$9,52**. Đó phải là giá quyền.'),
+      lab('binom'),
+      p('Để ý thứ **không** xuất hiện: xác suất giá tăng. Người nghĩ 90% tăng và người nghĩ 50% tăng vẫn đồng ý giá quyền là 9,52, vì xác suất đã nằm trong giá $100 của cổ phiếu.'),
+      p('Có đường tắt. Hỏi: xác suất q nào làm cổ phiếu trung bình chỉ lãi đúng 5%? 120q + 90(1 − q) = 105, nên q = ½. Rồi lấy trung bình của quyền theo q, chiết khấu 5%: ½ × 20 ÷ 1,05 = 9,52. Cùng đáp số.'),
+      warn('q gọi là **xác suất trung hoà rủi ro**. Nó là công cụ tính, không phải khả năng thật giá sẽ tăng.'),
+    ] },
+    { title: 'Nhiều bước, rồi Black – Scholes', idea: 'Chia năm thành nhiều bước nhỏ thì cây thành một công thức. Ý tưởng vẫn là tự chế.', blocks: [
+      p('Hai khả năng thì quá thô. Chia năm làm nhiều bước, mỗi bước lại tăng hoặc giảm. Tính ngược từ cuối cây về đầu.'),
+      steps('Hai bước, mỗi bước ×1,2 hoặc ×0,9, lãi 5% mỗi bước (q vẫn là ½)', 'Cuối cây: 144, 108, 81. Quyền mua ở 100 thu 44, 8, 0.', 'Lùi một bước, ở nút 120: ½(44 + 8) ÷ 1,05 = 24,76. Ở nút 90: ½(8 + 0) ÷ 1,05 = 3,81.', 'Lùi về đầu: ½(24,76 + 3,81) ÷ 1,05 = **$13,61**.', 'Δ đổi ở mỗi nút, nên phải mua bán lại cổ phiếu dọc đường để giữ bản chép khớp.'),
+      p('Cho số bước tiến ra vô hạn (mỗi bước nhỏ lại tương ứng), cây tiến về công thức Fischer Black và Myron Scholes công bố năm 1973, cùng năm Robert Merton mở rộng:'),
+      m('C = S\\,N(d_1) - K e^{-rT} N(d_2)', 'N(·) là xác suất bên trái của đường chuông chuẩn. Đọc: N(d₁) cổ phiếu đang giữ, trừ khoản nợ đã quy về hôm nay. Vẫn là "cổ phiếu trừ tiền vay" của cây một bước.'),
+      m('d_1 = \\frac{\\ln(S/K) + (r + \\sigma^2/2)T}{\\sigma\\sqrt{T}} \\qquad d_2 = d_1 - \\sigma\\sqrt{T}'),
+      ex('S = K = 100, r = 5% ghép liên tục, σ = 20%, T = 1: d₁ = 0,35, d₂ = 0,15. C = 100 × 0,6368 − 95,12 × 0,5596 = **$10,45**.'),
+      lab('bs'),
+    ] },
+    { title: 'Cái gì làm quyền đắt lên', idea: 'Bất định nhiều hơn thì quyền đắt hơn, vì bạn hưởng phần lên và vứt được phần xuống.', blocks: [
+      p('Cổ phiếu êm: năm sau 110 hoặc 90. Cổ phiếu lắc: 140 hoặc 60. Quyền mua ở 100 trên cổ phiếu êm thu tối đa 10, trên cổ phiếu lắc thu tới 40. Ca xấu thì **cả hai** cùng thu 0. Lắc mạnh hơn chỉ thêm phần tốt.'),
+      table(['Khi tăng…', 'Quyền mua', 'Quyền bán', 'Vì sao'], ['Giá cổ phiếu', '▲', '▼', 'Mua rẻ thứ đắt lên, bán đắt thứ rẻ đi'], ['Giá thực hiện K', '▼', '▲', 'Ngược lại'], ['Biến động σ', '▲', '▲', 'Chỉ hưởng phần lệch có lợi'], ['Lãi suất', '▲', '▼', 'Tiền trả sau thì nhẹ đi, tiền nhận sau cũng nhẹ đi']),
+      bars('Giá quyền mua ở 100, cổ phiếu 100, một năm, lãi 5%', '$', [['Biến động 20%', 10.45], ['Biến động 40%', 18.02]]),
+      p('Trong năm thứ cần cho công thức, bốn thứ nhìn thấy được, riêng σ thì không. Người ta làm ngược: lấy giá quyền đang bán suy ra σ, gọi là **biến động ngụ ý**. Chỉ số VIX, hay gọi là "thước đo nỗi sợ", tính từ giá quyền chọn trên S&P 500.'),
+      flow(['firm', 'Cổ đông', 'có nợ phải trả K'], ['ask', 'Công ty đáng hơn K?'], ['check', 'Trả nợ, giữ công ty'], ['zero', 'Không thì buông']),
+      p('Nhìn lại lab ở chương 1: phần của cổ đông có đúng hình **quyền mua** công ty, giá thực hiện là khoản nợ. Vì vậy cổ đông của hãng sắp vỡ nợ lại thích liều. Chương 13 đi tiếp chuyện này.'),
+      list('Công thức giả định σ không đổi và giá không nhảy vọt. Thực tế quyền ở các mức K khác nhau cho σ ngụ ý khác nhau: người ta trả thêm để đỡ những cú rơi mà đường chuông xem nhẹ.'),
+    ] },
+  ],
+  quiz: [
+    num('Bạn có quyền mua ở $50. Lúc đáo hạn cổ phiếu giá $63. Quyền thu được bao nhiêu (chưa trừ tiền mua quyền)?', 13, '$', '63 − 50.'),
+    num('Bạn trả $4 mua một quyền **bán** ở $50. Lúc đáo hạn cổ phiếu giá $58. Lãi lỗ cuối cùng là bao nhiêu? (lỗ thì ghi số âm, bỏ qua lãi suất)', -4, '$', 'Không ai bán 50 thứ đáng 58. Vứt quyền, mất 4 đã trả.'),
+    num('Bạn mua cổ phiếu $60 và mua quyền bán ở $55 giá $2. Lỗ tối đa là bao nhiêu? (ghi số dương, bỏ qua lãi suất)', 60 + 2 - 55, '$', 'Bỏ ra 62, tệ nhất vẫn bán được 55.'),
+    num('S = $50, K = $52, lãi 4% một năm, quyền mua một năm giá $4, không cổ tức. Quyền bán cùng K giá bao nhiêu?', 4 + 52 / 1.04 - 50, '$', 'P = C + K ÷ 1,04 − S = 4 + 50 − 50.', 0.02),
+    num('Cổ phiếu $50, năm sau là $60 hoặc $45, lãi 4%. Quyền mua ở $52. Cần giữ bao nhiêu cổ phiếu để chép lại quyền? (làm tròn 3 chữ số)', k.delta, 'cổ phiếu', '(8 − 0) ÷ (60 − 45).', 0.003),
+    num('Cổ phiếu $50, năm sau là $60 hoặc $45, lãi 4%. Quyền mua ở $52 giá bao nhiêu? (làm tròn 2 chữ số)', k.price, '$', '8/15 × 50 = 26,67, trừ khoản vay (8/15 × 45) ÷ 1,04 = 23,08.', 0.02),
+    mcq('Hai cổ phiếu X và Y cùng giá $100, năm sau cùng là $120 hoặc $90. Ai cũng nghĩ X có 80% khả năng tăng, Y chỉ 50%. Quyền mua ở $100 của cái nào đắt hơn?', 'Bằng nhau, vì chép lại tốn như nhau', ['X, vì khả năng tăng giá cao hơn', 'Y, vì bất định hơn', 'Chưa biết vì thiếu beta'], 'Giá quyền chỉ phụ thuộc giá hôm nay, hai khả năng và lãi suất. X có lợi suất kỳ vọng cao hơn vì người ta đòi thế, điều đó đã nằm trong giá $100.'),
+    dir('Biến động của cổ phiếu tăng, mọi thứ khác giữ nguyên:', [['Giá quyền mua', 'up'], ['Giá quyền bán', 'up'], ['Quyền mua trừ quyền bán, cùng K và ngày đáo hạn', 'same']], 'Theo ngang giá, C − P = S − K ÷ (1 + r), không có σ trong đó.'),
+    mcq('Người bán quyền mua mà không giữ cổ phiếu chịu rủi ro thế nào?', 'Lời tối đa bằng tiền bán quyền, lỗ không có trần', ['Lỗ tối đa bằng tiền bán quyền, lời không có trần', 'Lời và lỗ đều bị chặn', 'Không rủi ro nếu giữ tới ngày đáo hạn'], 'Giá cổ phiếu tăng bao nhiêu thì họ phải bù bấy nhiêu.'),
+    num('Theo Black – Scholes, S = $100, K = $100, một năm, lãi 5% ghép liên tục, σ = 20%: quyền mua giá $10,45. Quyền bán cùng loại giá bao nhiêu? (K quy về hôm nay là $95,12; làm tròn 2 chữ số)', bs(100, 100, 0.05, 0.2, 1).put, '$', '10,45 + 95,12 − 100.', 0.011),
+    multi('Quyền chọn thực trong kinh doanh (chương 5) đáng giá hơn khi nào?', ['Tương lai của dự án bất định hơn', 'Được chờ lâu hơn trước khi quyết'], ['Vốn phải bỏ ra để làm dự án lớn hơn', 'Dự án chắc chắn thành công'], 'Vốn bỏ ra chính là giá thực hiện K, K cao thì quyền rẻ đi. Đã chắc chắn thì quyền chờ không còn ích gì.'),
+    mcq('Xác suất trung hoà rủi ro q là gì?', 'Xác suất giả định làm mọi tài sản lãi bằng lãi an toàn, dùng để tính giá', ['Khả năng thật cổ phiếu sẽ tăng, do người trung lập ước lượng', 'Tỉ lệ nhà đầu tư không ghét rủi ro', 'Xác suất quyền chọn được dùng ngoài đời'], 'Tính bằng q cho cùng giá với cách tự chế. Xác suất thật thường khác q.'),
+  ],
+  study: { title: 'Định giá quyền mua cổ phiếu của Anna', story: 'Hãng thưởng Anna quyền mua một cổ phiếu ở $100 sau một năm (kiểu Âu). Cổ phiếu đang $100, giả sử năm sau là $120 hoặc $90. Lãi 5%, không cổ tức.', steps: [
+    num('Quyền này thu bao nhiêu nếu giá là $120?', t.fu, '$', '120 − 100.'),
+    num('Khoản nợ hôm nay trong danh mục chép lại là bao nhiêu? Danh mục giữ 2/3 cổ phiếu. (làm tròn 2 chữ số)', t.loan, '$', 'Ca xấu: 2/3 × 90 = 60 phải trả hết nợ. 60 ÷ 1,05.', 0.02),
+    num('Giá quyền hôm nay? (làm tròn 2 chữ số)', t.price, '$', '66,67 − 57,14.', 0.02),
+    num('Bạn của Anna trả giá $12 cho quyền này. Ai đó bán cho bạn ấy rồi tự chép lại thì lời chắc bao nhiêu hôm nay? (làm tròn 2 chữ số)', 12 - t.price, '$', 'Thu 12, tốn 9,52 để có danh mục trả đúng thứ mình nợ.', 0.02),
+    mcq('Hãng sắp công bố một vụ kiện: năm sau giá sẽ là $140 hoặc $70, giá hôm nay vẫn $100. Quyền của Anna đổi ra sao?', 'Đắt hơn, vì ca tốt tốt hơn mà ca xấu vẫn thu 0', ['Rẻ hơn, vì ca xấu còn 70', 'Không đổi, vì giá hôm nay vẫn là $100', 'Chưa biết, vì phải biết khả năng thắng kiện'], 'Δ = 40 ÷ 70, giá mới khoảng $19. Khả năng thắng kiện đã nằm trong giá $100.'),
+  ] },
+  terms: [
+    ['Quyền mua', 'Call option', 'Quyền được mua tài sản ở giá đã ghi.'],
+    ['Quyền bán', 'Put option', 'Quyền được bán tài sản ở giá đã ghi.'],
+    ['Giá thực hiện', 'Strike price', 'Giá mua hoặc bán ghi trong quyền.'],
+    ['Ngang giá quyền mua – quyền bán', 'Put–call parity', 'Hệ thức buộc giá quyền mua, quyền bán, cổ phiếu và lãi suất đi với nhau.'],
+    ['Danh mục sao chép', 'Replicating portfolio', 'Hỗn hợp cổ phiếu và nợ cho kết quả y hệt quyền chọn.'],
+    ['Delta', 'Delta (Δ)', 'Số cổ phiếu cần giữ để chép lại quyền; cũng là mức quyền nhích khi cổ phiếu nhích $1.'],
+    ['Biến động ngụ ý', 'Implied volatility', 'Mức σ làm công thức cho ra đúng giá quyền đang bán.'],
+  ],
+});

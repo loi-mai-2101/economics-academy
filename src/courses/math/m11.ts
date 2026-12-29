@@ -41,7 +41,7 @@ export default defineModule({
       p('Ben lãi nhất khi đóng 4 bàn mỗi tuần. Nay xưởng chỉ đủ chỗ cho tối đa một số bàn nào đó. Đây là ràng buộc dạng **≤**, không phải dạng =.'),
       pic('shadow'),
       steps('Hai trường hợp', '**Tối đa 3 bàn.** Ben muốn làm hơn nên làm đúng 3. MR = 200 − 60 = 140, MC = 40 + 60 = 100.', 'Đang ở 3 bàn, nới thêm một chút thì lãi tăng với tốc độ 140 − 100 = $40 mỗi bàn. Vậy **λ = 40**.', 'λ chỉ đúng cho bước nhỏ. Nới hẳn một bàn thì lãi từ $200 lên $220, chỉ thêm $20, vì độ dốc tụt dần về 0 ở đỉnh.', '**Tối đa 6 bàn.** Ben vẫn chỉ làm 4. Thêm chỗ chẳng để làm gì, **λ = 0**.'),
-      m('λ \\ge 0, \\qquad \\text{phần còn thừa} \\ge 0, \\qquad λ \\times \\text{phần còn thừa} = 0', 'Điều kiện **Kuhn–Tucker**: còn thừa thì giá bằng 0, có giá thì đã dùng hết.'),
+      m('\\begin{gathered} λ \\ge 0, \\qquad \\text{phần còn thừa} \\ge 0 \\\\ λ \\times \\text{phần còn thừa} = 0 \\end{gathered}', 'Điều kiện **Kuhn–Tucker**: còn thừa thì giá bằng 0, có giá thì đã dùng hết.'),
       f('Cách làm: thử bỏ hàng rào trước. Nếu đáp số không vượt rào thì xong. Nếu vượt thì giải với dấu bằng.'),
       p('Ý này gặp khắp nơi. Đường vắng thì thêm làn không ai cần. Đường tắc thì mỗi làn thêm đáng rất nhiều tiền.'),
     ] },

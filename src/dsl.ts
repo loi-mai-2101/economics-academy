@@ -6,6 +6,7 @@ type Draft = Question extends infer Q ? (Q extends Question ? Omit<Q, 'id'> : ne
 
 export const p = (text: string): Block => ({ t: 'p', text });
 export const ex = (text: string): Block => ({ t: 'ex', text });
+export const note = (text: string): Block => ({ t: 'note', text });
 export const warn = (text: string): Block => ({ t: 'warn', text });
 export const f = (text: string, note?: string): Block => ({ t: 'f', text, note });
 /** Công thức LaTeX. Trong chuỗi '…' phải viết hai gạch chéo: m('\\\\frac{a}{b}'). */

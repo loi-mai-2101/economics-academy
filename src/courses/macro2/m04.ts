@@ -1,0 +1,77 @@
+import { defineModule, dir, ex, flow, lab, list, m, mcq, multi, num, p, steps, table, warn } from '../../dsl';
+import { akGrowth, round } from './model';
+
+export default defineModule({
+  id: 4, title: 'Ý tưởng và tăng trưởng không ngừng', refs: 'MIT 14.05 (2013): bài 7 (tăng trưởng nội sinh) · LSE EC2B1: Jones và Vollrath, Introduction to Economic Growth',
+  goal: 'Giải thích tăng trưởng lâu dài đến từ đâu, và vì sao thị trường có thể sinh ra quá ít ý tưởng.',
+  lessons: [
+    { title: 'Nếu máy không bao giờ kém tác dụng', idea: 'Bỏ lợi suất giảm dần đi thì để dành nhiều hơn làm nước giàu lên nhanh hơn mãi mãi.', blocks: [
+      p('Trong Solow, tăng trưởng lâu dài bằng g, mà g thì cho sẵn, không ai giải thích. Muốn giải thích g, ta phải cho nó sinh ra **từ bên trong** mô hình. Cách thử đầu tiên rất đơn giản: đặt α = 1.'),
+      ex('Mỗi máy luôn làm ra 0,4 dù đã có bao nhiêu máy. Có 100 máy: làm ra 40, để dành 20% là 8, máy hỏng 5. Thêm 3 máy, tức **3%**. Có 1.000 máy: làm ra 400, để dành 80, hỏng 50, thêm 30, vẫn **3%**. Không chậm lại.'),
+      steps('Suy ra tốc độ tăng', 'Vốn thêm = để dành − hao mòn: `\\Delta K = sAK - \\delta K`.', 'Chia hai vế cho K: `\\Delta K/K = sA - \\delta`. K biến mất, nên tốc độ không chậm dần.', 'Thử lại: 0,2 × 0,4 − 0,05 = **3%** mỗi năm, mãi mãi. Để dành 25% thì tăng **5%**.'),
+      m('Y = A K \\quad\\Rightarrow\\quad \\frac{\\Delta K}{K} = sA - \\delta', 'Đây là **mô hình AK**. A là phần mỗi máy làm ra.'),
+      p('Làm sao máy thứ một triệu vẫn tốt như máy đầu? Nếu "vốn" gồm cả kiến thức và tay nghề, và học được cái này giúp học cái kia dễ hơn, thì có thể.'),
+      warn('Mô hình này đứng trên lưỡi dao: α phải **đúng** bằng 1. Nhỏ hơn chút xíu là quay về Solow, lớn hơn chút xíu là bùng nổ. Và nhiều nước đã tăng hẳn tỉ lệ đầu tư mà tốc độ lâu dài không tăng theo.'),
+    ] },
+    { title: 'Ý tưởng dùng chung được, và rắc rối từ đó', idea: 'Nghĩ ra thì đắt, chép lại thì rẻ. Bán đúng giá chép thì người nghĩ ra lỗ.', blocks: [
+      ex('Tìm ra một loại thuốc tốn $1 tỷ. Làm mỗi viên tốn $1. Nếu cạnh tranh kéo giá về đúng chi phí biên $1, công ty không bao giờ thu lại được $1 tỷ. Biết trước như vậy thì chẳng ai nghiên cứu.'),
+      steps('Nhìn bằng công thức', 'Một nhà máy nhân đôi máy và người thì sản lượng gấp đôi, dùng **cùng** công thức A. Không cần phát minh lại.', 'Vậy nhân đôi cả K, L **và** A thì sản lượng tăng **hơn** gấp đôi: lợi suất tăng theo quy mô.', 'Chương 1 đã chứng minh: trả vốn theo MPK, trả lao động theo MPL là **vừa hết** sản lượng.', 'Không còn đồng nào trả cho người tạo ra A.'),
+      p('Kết luận của Paul Romer (1990, Nobel 2018): muốn có người đi tìm ý tưởng thì phải có ai đó **bán cao hơn chi phí biên**. Bằng sáng chế, bí quyết, thương hiệu cho phép điều đó. Cách khác là nhà nước trả tiền nghiên cứu.'),
+      table(['', 'Máy móc', 'Ý tưởng'], ['Hai người dùng cùng lúc?', 'Không', 'Được'], ['Chi phí người dùng thứ hai', 'Một máy nữa', 'Gần bằng 0'], ['Cạnh tranh hoàn hảo nuôi nổi không?', 'Được', 'Không']),
+    ] },
+    { title: 'Mô hình Romer bản rút gọn', idea: 'Chuyển người từ xưởng sang phòng nghiên cứu: hôm nay nghèo đi, ngày mai tăng nhanh hơn.', blocks: [
+      p('Bỏ máy móc sang một bên cho dễ thấy. Nước có 100 người. Phần ℓ đi tìm ý tưởng, phần còn lại làm hàng. Mỗi người nghiên cứu làm A tăng thêm 0,2% một năm.'),
+      steps('Tỉ lệ nghiên cứu ℓ tăng từ 10% lên 20%', 'Lúc đầu: 10 người nghiên cứu, tăng trưởng 0,002 × 10 = **2%**.', 'Sau đó: 20 người, tăng trưởng **4%**.', 'Nhưng số người làm hàng từ 90 còn 80. Thu nhập tụt ngay 80/90 − 1 = **−11%**.', 'Mỗi năm đi nhanh hơn khoảng 2%, nên mất chừng 6 năm mới bằng đường cũ. Sau đó vượt xa mãi.'),
+      p('Viết gọn lại cho mọi con số:'),
+      m('y = A\\,(1-\\ell) \\qquad\\quad \\frac{\\Delta A}{A} = z\\,\\ell\\,N', 'N là dân số, z = 0,002 là phần A tăng thêm nhờ một người nghiên cứu, ℓ là tỉ lệ làm nghiên cứu'),
+      p('Khác hẳn Solow: ở đây chính sách đổi được **tốc độ**, không chỉ đổi mức. Vì ý tưởng mới xây trên mọi ý tưởng cũ: 0,2% của một kho lớn là nhiều ý tưởng hơn 0,2% của một kho nhỏ.'),
+      warn('Mô hình này nói nước đông gấp đôi thì **tăng nhanh gấp đôi**, vì có gấp đôi người nghiên cứu. Suốt thế kỷ 20 số nhà nghiên cứu tăng rất nhiều lần mà tăng trưởng nước Mỹ hầu như không nhanh hơn. Có gì đó chưa đúng.'),
+    ] },
+    { title: 'Ý tưởng ngày càng khó tìm', idea: 'Quả dưới thấp hái hết rồi, nên phải thêm người mới giữ được nhịp cũ.', blocks: [
+      p('Bloom, Jones, Van Reenen và Webb (2020) đo trực tiếp. Để giữ nhịp mật độ chip gấp đôi mỗi hai năm, ngày nay cần số người nghiên cứu gấp **hơn 18 lần** đầu thập niên 1970. Các tác giả thấy hướng đó ở nhiều ngành khác nữa.'),
+      ex('Giả sử kho ý tưởng lớn gấp 4 thì mỗi người nghiên cứu chỉ còn góp được **một nửa** số phần trăm tăng thêm so với trước. Muốn giữ tốc độ cũ phải có **gấp đôi** người. Đó là trường hợp γ = 0,5 dưới đây, vì `4^{0{,}5-1} = 1/2`.'),
+      m('\\frac{\\Delta A}{A} = z\\,\\ell\\,N\\,A^{\\gamma-1}', 'Nếu γ (gamma) nhỏ hơn 1, A càng lớn thì mỗi người nghiên cứu càng tạo ra ít phần trăm tăng thêm. Với γ = 1 ta quay về mô hình trước.'),
+      steps('Vậy lâu dài tăng nhanh bao nhiêu?', 'Muốn tốc độ tăng đứng yên thì vế phải đứng yên: `N` phải tăng cùng nhịp với `A^{1-\\gamma}`.', 'N tăng n mỗi năm. `A^{1-\\gamma}` tăng (1 − γ) × g mỗi năm.', 'Cho bằng nhau: `g = \\frac{n}{1-\\gamma}`.', 'n = 1%, γ = 0,5: g = 2%. Tỉ lệ nghiên cứu ℓ **không có mặt** trong đáp số.'),
+      lab('ideas'),
+      p('Tăng ℓ vẫn đáng giá: thu nhập lên hẳn một mức cao hơn, và quãng tăng nhanh kéo dài hàng chục năm. Nhưng tốc độ lâu dài quay về chỗ cũ.'),
+      p('Hệ quả đáng lo: số người ngừng tăng thì tăng trưởng nguội dần. Hy vọng nằm ở những nước vừa mới có nhiều người đi học cao, và ở máy giúp nghiên cứu như trí tuệ nhân tạo. Nó giúp được bao nhiêu thì chưa ai biết chắc.'),
+    ] },
+    { title: 'Phá huỷ sáng tạo, và nên trợ giá bao nhiêu', idea: 'Người phát minh tạo lợi cho người đi sau, nhưng cũng cướp khách của người đi trước.', blocks: [
+      flow(['idea', 'Hãng mới làm tốt hơn'], ['up', 'Chiếm cả thị trường', 'lãi cao một thời gian'], ['idea', 'Hãng khác làm tốt hơn nữa'], ['down', 'Hãng cũ mất chỗ']),
+      p('Philippe Aghion và Peter Howitt đưa vòng lặp này vào toán năm 1992 và nhận Nobel 2025, cùng nhà sử học kinh tế Joel Mokyr.'),
+      table(['Người phát minh không tính tới', 'Kết quả'], ['Người đi sau học được từ mình', 'Nghiên cứu **quá ít**'], ['Người mua được lợi hơn giá đã trả', 'Nghiên cứu **quá ít**'], ['Hãng cũ mất lãi vì mình', 'Nghiên cứu **quá nhiều**'], ['Nhiều nhóm cùng đua một phát minh', 'Nghiên cứu **quá nhiều**']),
+      p('Bên nào thắng là câu hỏi cho số liệu. Phần lớn nghiên cứu thấy lợi ích cho xã hội cao hơn nhiều so với lợi ích cho hãng, nên trợ giá nghiên cứu là hợp lý. Cỡ bao nhiêu thì vẫn cãi nhau.'),
+      list('**Cạnh tranh nhiều có tốt cho sáng tạo không?** Ít cạnh tranh thì ngủ quên. Quá gắt thì phát minh xong lãi cũng bay mất. Có nghiên cứu thấy quan hệ hình chữ U ngược, nhưng không phải ở mọi nơi', '**Bằng sáng chế** càng dài thì càng khuyến khích phát minh, nhưng người mua càng lâu phải trả giá độc quyền, và người đi sau khó xây tiếp'),
+      ex('Giả sử một thuốc mới tạo lợi ích $10 tỷ cho xã hội, tốn $4 tỷ nghiên cứu, hãng chỉ thu được $3 tỷ lãi. Xã hội nên làm, nhưng hãng sẽ không làm. Trợ giá hơn $1 tỷ thì hãng làm.'),
+    ] },
+  ],
+  quiz: [
+    num('Mô hình AK: A = 0,3, để dành 20%, máy hỏng 4%. Sản lượng tăng bao nhiêu phần trăm một năm?', akGrowth(0.2, 0.3, 0.04) * 100, '%', '0,2 × 0,3 = 6%, trừ 4%.', 0.05),
+    num('Mô hình AK: A = 0,5, máy hỏng 5%. Muốn tăng 5% một năm thì phải để dành bao nhiêu phần trăm?', 20, '%', 's × 0,5 − 0,05 = 0,05 nên s = 0,2.', 0.1),
+    dir('Một nước tăng hẳn tỉ lệ tiết kiệm (vẫn dưới mức vàng). So tốc độ tăng thu nhập mỗi người **rất lâu về sau** với trước khi đổi:', [['Theo mô hình Solow', 'same'], ['Theo mô hình AK', 'up']], 'Solow: chỉ đổi mức. AK: không có lợi suất giảm dần nên tốc độ đổi mãi.'),
+    mcq('Vì sao cạnh tranh hoàn hảo không nuôi nổi người tạo ý tưởng?', 'Trả vốn và lao động theo năng suất biên đã hết sạch sản lượng', ['Vì người tạo ý tưởng luôn đòi giá quá cao', 'Vì ý tưởng không giúp tăng sản lượng ngay', 'Vì hãng cạnh tranh hoàn hảo bị cấm giữ bí mật về cách sản xuất'], 'Với lợi suất không đổi theo K và L, trả hai bên là vừa hết. A dùng chung được nên không ai phải trả tiền cho nó.'),
+    num('Mô hình Romer: 200 người, 5% làm nghiên cứu, mỗi người nghiên cứu làm A tăng thêm 0,3% một năm. Tăng trưởng?', 0.05 * 200 * 0.3, '%', '10 người × 0,3% = 3%.', 0.02),
+    num('Một nước nâng tỉ lệ người nghiên cứu từ 5% lên 24%. Thu nhập tỉ lệ với số người còn lại làm hàng. Thu nhập giảm ngay bao nhiêu phần trăm?', 20, '%', '76 ÷ 95 = 0,8.', 0.1),
+    num('Ý tưởng khó dần với γ = 0,6, dân số tăng 0,8% một năm. Tăng trưởng lâu dài g = n/(1 − γ)?', 0.8 / 0.4, '%', '0,8 ÷ 0,4 = 2%.', 0.02),
+    dir('Ý tưởng khó dần (γ nhỏ hơn 1). Chính phủ tăng hẳn tỉ lệ người nghiên cứu. So với không làm gì:', [['Tăng trưởng của công nghệ trong vài năm đầu', 'up'], ['Tăng trưởng công nghệ rất lâu dài', 'same'], ['Mức công nghệ rất lâu dài', 'up']], 'Tốc độ lâu dài chỉ do tốc độ tăng của số người nghiên cứu. Nhưng mức công nghệ cao hơn hẳn đường cũ.'),
+    mcq('Số nhà nghiên cứu tăng rất nhiều lần trong thế kỷ 20, tăng trưởng thì gần như đứng yên. Bằng chứng này chống lại ý nào?', 'Mỗi người nghiên cứu luôn góp một phần trăm tăng thêm như nhau', ['Ý tưởng dùng chung được cho nhiều người', 'Nghiên cứu có ích cho sản lượng', 'Dân số đông hơn thì có nhiều người làm nghiên cứu hơn trước đây'], 'Nếu γ = 1 thì nhân nhiều người nghiên cứu phải làm tăng trưởng nhân theo. Số liệu hợp với γ nhỏ hơn 1.'),
+    multi('Yếu tố nào làm thị trường tự do nghiên cứu **quá ít**?', ['Người đi sau học được từ phát minh mà không trả tiền', 'Hãng không thu hết được lợi ích của người mua'], ['Hãng mới cướp khách của hãng cũ', 'Mười nhóm cùng đua tìm một loại thuốc'], 'Cướp khách và đua trùng nhau thì đẩy theo hướng ngược lại: lãi của người thắng một phần là lấy từ người khác, không phải lợi ích mới.'),
+    num('Một phát minh tốn $6 tỷ, xã hội được $20 tỷ, hãng chỉ thu $4,5 tỷ. Trợ giá ít nhất bao nhiêu tỷ $ thì hãng vừa hoà vốn?', 6 - 4.5, 'tỷ $', '6 − 4,5. Xã hội vẫn lời 20 − 6 = 14 tỷ.'),
+    mcq('Kéo dài thời hạn bằng sáng chế từ 20 lên 40 năm thì được gì, mất gì?', 'Thêm động lực phát minh, nhưng giá cao lâu hơn và khó xây tiếp', ['Chỉ có lợi, vì phát minh nào cũng tốt cho xã hội', 'Chỉ có hại, vì độc quyền không bao giờ khuyến khích ai phát minh', 'Không thay đổi gì, vì ý tưởng vốn dùng chung được'], 'Đây là đánh đổi. Tiền thu thêm sau 20 năm quy về hôm nay thường khá nhỏ, còn thiệt hại cho người mua thì thật.'),
+  ],
+  study: { title: 'Quỹ nghiên cứu của Norland', story: 'Norland có 100 người, 5% làm nghiên cứu, mỗi người nghiên cứu làm A tăng thêm 0,4% một năm (ý tưởng dễ như cũ). Thu nhập mỗi người là y = A(1 − ℓ), và hiện A = 100. Nghị viện bàn nâng tỉ lệ nghiên cứu lên 10%.', steps: [
+    num('Tăng trưởng hiện nay là bao nhiêu phần trăm một năm?', 5 * 0.4, '%', '5 người × 0,4%.', 0.02),
+    num('Tăng trưởng sau khi nâng lên 10%?', 10 * 0.4, '%', '10 người × 0,4%.', 0.02),
+    num('Thu nhập mỗi người ngay sau khi nâng (A vẫn là 100)?', 90, '', '100 × (1 − 0,1). Trước đó là 95.'),
+    num('Bao nhiêu năm thì đuổi kịp đường cũ? Tính ln(95/90) ÷ (ln 1,04 − ln 1,02), 1 chữ số lẻ', round(Math.log(95 / 90) / (Math.log(1.04) - Math.log(1.02)), 1), 'năm', '0,0541 ÷ 0,0194 ≈ 2,8. Cái giá trước mắt được bù khá nhanh.', 0.06),
+    mcq('Một nghị sĩ nói số liệu cho thấy ý tưởng ngày càng khó tìm. Nếu vậy, dự báo "4% mãi mãi" cần sửa thế nào?', 'Tăng nhanh vài chục năm rồi chậm lại, nhưng mức thu nhập vẫn cao hơn', ['Tăng trưởng sẽ không đổi ngay từ đầu', 'Thu nhập lâu dài sẽ thấp hơn so với không làm gì', 'Tăng trưởng sẽ còn cao hơn 4% về sau'], 'Với γ nhỏ hơn 1, tốc độ lâu dài quay về n/(1 − γ). Phần được là mức cao hơn, không phải tốc độ cao mãi.'),
+  ] },
+  terms: [
+    ['Tăng trưởng nội sinh', 'Endogenous growth', 'Lý thuyết giải thích tốc độ tăng trưởng bằng chính lựa chọn trong mô hình.'],
+    ['Mô hình AK', 'AK model', 'Mô hình trong đó vốn không bị lợi suất giảm dần.'],
+    ['Không tranh giành', 'Non-rival', 'Một người dùng không làm người khác bớt dùng được.'],
+    ['Tăng trưởng bán nội sinh', 'Semi-endogenous growth', 'Ý tưởng khó dần nên tăng trưởng lâu dài tuỳ tốc độ tăng của số người nghiên cứu.'],
+    ['Phá huỷ sáng tạo', 'Creative destruction', 'Sản phẩm mới tốt hơn đẩy sản phẩm và hãng cũ ra khỏi thị trường.'],
+    ['Lan toả tri thức', 'Knowledge spillover', 'Người khác học được từ phát minh của bạn mà không trả tiền.'],
+  ],
+});

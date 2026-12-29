@@ -1,0 +1,88 @@
+import { bars, code, defineModule, dir, ex, f, flow, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { nw } from './model';
+import { PY } from './python';
+
+export default defineModule({
+  id: 11, title: 'Chuỗi thời gian: khi hôm nay nhớ hôm qua', refs: 'LSE EC2C1 (2026/27): vài khía cạnh của chuỗi thời gian · MIT 14.32 (2007): mục 13b · Granger & Newbold (1974)',
+  goal: 'Nhận ra chuỗi có trí nhớ, tránh hồi quy giả, và dự báo có so với một mốc ngây thơ.',
+  lessons: [
+    { title: 'Trí nhớ của một chuỗi', idea: 'Kỳ này giữ lại một phần của kỳ trước, nên cú sốc phai dần chứ không biến mất ngay.', blocks: [
+      p('Tỉ lệ thất nghiệp tháng này trông giống tháng trước. Thử quy tắc: kỳ này = 2 + **một nửa** của kỳ trước. Đang ở 8 thì kỳ sau là 6, rồi 5, rồi 4,5. Chuỗi nhớ chỗ cũ, nhưng quên dần.'),
+      p('Thay số 2 bằng c, một nửa bằng φ, thêm cú sốc mới mỗi kỳ, ta có mô hình **AR(1)**, tự hồi quy bậc một:'),
+      m('Y_t = c + \\phi Y_{t-1} + e_t', 'φ (đọc "phi") là phần của kỳ trước được giữ lại. eₜ là cú sốc mới của kỳ t, trung bình 0.'),
+      steps('c = 2, φ = 0,5. Không có sốc mới thì chuỗi đi đâu?', 'Mức mà chuỗi đứng yên: Y = 2 + 0,5Y, nên Y = 2 ÷ (1 − 0,5) = **4**.', 'Một cú sốc đẩy Y lên 8, tức cao hơn 4 đơn vị.', 'Các kỳ sau: 2 + 0,5 × 8 = 6, rồi 5, rồi 4,5. Khoảng cách tới 4 mỗi kỳ còn một nửa: 4, 2, 1, 0,5.'),
+      f('Sau k kỳ, cú sốc còn lại φ mũ k phần'),
+      bars('Phần còn lại của cú sốc sau 6 kỳ', '%', [['φ = 0,5', 1.6], ['φ = 0,8', 26.2], ['φ = 0,95', 73.5]]),
+      p('**Tự tương quan** bậc k là tương quan giữa Y và chính nó k kỳ trước. Với AR(1), nó cũng bằng φ mũ k. Vẽ các số này theo k là cách nhanh nhất để xem một chuỗi nhớ lâu hay mau quên.'),
+    ] },
+    { title: 'Chuỗi dừng và chuỗi đi lang thang', idea: 'φ từ 0 tới dưới 1 thì chuỗi luôn bị kéo về mức quen thuộc. φ bằng 1 thì nó đi đâu cũng được.', blocks: [
+      pic('walk'),
+      p('Chuỗi **dừng** có trung bình, độ dao động và trí nhớ không đổi theo thời gian. Nhờ vậy quá khứ mới dạy được điều gì cho tương lai.'),
+      steps('Bước ngẫu nhiên: φ = 1, c = 0', 'Yₜ = Yₜ₋₁ + eₜ. Mỗi kỳ bước tới từ chỗ đang đứng.', 'Mọi cú sốc cộng dồn mãi mãi: Y sau t kỳ là tổng của t cú sốc.', 'Phương sai của tổng = t × σ². Sau 100 kỳ, độ lệch chuẩn gấp 10 lần sau 1 kỳ. Không có mức nào để quay về.'),
+      p('Chuỗi như thế có **nghiệm đơn vị**. GDP, giá cổ phiếu, mức giá chung thường được coi là gần như vậy. Cách chữa quen thuộc là lấy **mức thay đổi**: Yₜ − Yₜ₋₁ = eₜ thì lại dừng. Với GDP, lấy thay đổi của log để ra tốc độ tăng trưởng.'),
+      p('Có **kiểm định Dickey–Fuller** cho giả thuyết "có nghiệm đơn vị". Nó hồi quy mức thay đổi theo mức kỳ trước: nếu Y đang cao mà kỳ sau hay giảm, thì có lực kéo về.'),
+      warn('Thống kê t của Dickey–Fuller không theo phân phối t. Ngưỡng 5% khi có hằng số là khoảng **−2,86**, không phải −1,65. Và kiểm định này yếu: với φ = 0,95 và ít dữ liệu, nó thường không phân biệt nổi với φ = 1.'),
+    ] },
+    { title: 'Hồi quy giả', idea: 'Hai chuỗi lang thang độc lập vẫn hay cho t rất lớn và R² cao, chỉ vì cả hai cùng trôi.', blocks: [
+      lab('walk'),
+      p('Clive Granger và Paul Newbold (1974) cho máy sinh các cặp bước ngẫu nhiên độc lập, dài 50 kỳ. Hồi quy chuỗi này theo chuỗi kia, kiểm định 5% báo "có liên quan" ở **76 trên 100** lần. Dùng mức thay đổi thì còn 8 trên 100.'),
+      steps('Vì sao?', 'Mỗi chuỗi cứ trôi lên hoặc xuống suốt một thời gian dài.', 'Hai chuỗi cùng trôi, cùng hay ngược chiều, thì trên đồ thị chúng rất "khớp".', '50 kỳ liên tiếp nhưng chỉ có vài lần đổi hướng, nên thông tin thật chỉ cỡ vài quan sát. Công thức SE thì tưởng có 50.'),
+      ex('Dân số một thành phố và số bài hát có trên mạng cùng tăng suốt 20 năm. Tương quan sẽ rất gần 1. Chuỗi nào có xu hướng cũng "liên quan" với mọi chuỗi có xu hướng khác.'),
+      p('**Ngoại lệ đáng giá.** Một người say và con chó dắt dây đều đi lang thang, nhưng khoảng cách giữa họ không rộng ra mãi. Hai chuỗi như vậy gọi là **đồng tích hợp**: từng chuỗi có nghiệm đơn vị, mà một tổ hợp của chúng thì dừng. Khi đó hồi quy mức với mức lại có nghĩa: nó đo sợi dây.'),
+      flow(['chart', 'Vẽ hai chuỗi'], ['ask', 'Có nghiệm đơn vị?', 'Dickey–Fuller'], ['loop', 'Lấy mức thay đổi', 'nếu không có sợi dây nào'], ['check', 'Rồi mới hồi quy']),
+    ] },
+    { title: 'Sai số chuẩn cho dữ liệu có trí nhớ', idea: '100 kỳ dính nhau chỉ đáng giá vài chục mẩu tin độc lập.', blocks: [
+      p('Giả sử hai chuỗi đều dừng, hồi quy có nghĩa. Nhưng nhiễu kỳ này vẫn dính kỳ trước. X không dính với nhiễu thì hệ số không sao, chỉ SE sai: trong bánh kẹp ở chương 2, Ω có một dải quanh đường chéo.'),
+      steps('Trung bình của một chuỗi AR(1), φ = 0,6', 'Phương sai của trung bình bị nhân lên (1 + φ) ÷ (1 − φ) = 1,6 ÷ 0,4 = **4**.', '200 kỳ chỉ đáng giá 50 mẩu tin độc lập.', 'SE phải nhân đôi.'),
+      p('**Newey–West** (HAC) cộng thêm phần dính nhau của các kỳ gần, với trọng số giảm dần theo khoảng cách. L là số kỳ xa nhất còn được tính.'),
+      m('1 + 2\\sum_{j=1}^{L}\\Big(1 - \\frac{j}{L+1}\\Big)\\rho_j', 'Phương sai phải nhân với số này. ρⱼ là tự tương quan bậc j của tích X và nhiễu.'),
+      steps('ρ₁ = 0,5, ρ₂ = 0,2, L = 2', 'Trọng số: 1 − 1/3 = 2/3 và 1 − 2/3 = 1/3.', 'Hệ số nhân: 1 + 2 × (2/3 × 0,5 + 1/3 × 0,2) = 1 + 2 × 0,4 = **1,8**.', 'SE nhân √1,8 = **1,34**.'),
+      p('X còn có thể tác động **chậm**. Lãi suất tăng quý này, đầu tư giảm rải qua nhiều quý. Đưa cả X kỳ này và các kỳ trước vào, rồi **cộng các hệ số** để có tác động tích luỹ: −0,5, −0,3, −0,1 thì tổng là −0,9.'),
+      warn('Muốn đọc các hệ số đó là nhân quả thì X không được phản ứng theo Y. Ngân hàng trung ương tăng lãi suất **vì** thấy lạm phát sắp lên, nên hồi quy lạm phát theo lãi suất rất dễ sai dấu.'),
+    ] },
+    { title: 'Dự báo, và thua đoán mò', idea: 'Một dự báo chỉ đáng giá nếu nó hơn cách đoán ngây thơ, trên dữ liệu chưa từng thấy.', blocks: [
+      p('Dự báo không cần nhân quả. Nhưng nó cần thành thật. Mốc ngây thơ hay dùng: "kỳ sau y như kỳ này".'),
+      steps('AR(1) với c = 2, φ = 0,5, hiện Y = 8', 'Một kỳ tới: 2 + 0,5 × 8 = **6**.', 'Hai kỳ tới: thay chính dự báo vào, 2 + 0,5 × 6 = **5**.', 'Càng xa, dự báo càng về **4**, mức trung bình dài hạn. Mô hình tự nhận: xa quá thì ta chỉ biết mức trung bình.'),
+      table(['Kỳ', 'Sai số của AR(1)', 'Sai số khi đoán "y như cũ"'], ['1', '1', '2'], ['2', '−1', '−1'], ['3', '2', '2'], ['4', '0', '−1'], ['**RMSE**', '√(6 ÷ 4) = **1,22**', '√(10 ÷ 4) = **1,58**']),
+      p('**RMSE** là căn của trung bình bình phương sai số. Phải tính ở những kỳ **chưa dùng** để ước lượng: đứng ở tháng 100, ước lượng, đoán tháng 101, rồi bước tới tháng 101 và lặp lại.'),
+      list('**Không xáo trộn thời gian**. Dùng tháng 2026 để đoán tháng 2024 là gian lận.', '**Kèm khoảng dự báo**. Với nhiễu có độ lệch chuẩn 1, một kỳ tới là 6 ± 2, xa hơn thì rộng hơn.', '**Mùa vụ**: so tháng 12 với tháng 12 năm trước, hoặc thêm biến giả tháng.', '**Thế giới đổi** thì mô hình cũ hỏng, như năm 2020.'),
+      warn('"X giúp đoán Y" (tiếng Anh gọi là Granger causality) không có nghĩa X gây ra Y. Thiệp Giáng sinh giúp đoán Giáng sinh.'),
+    ] },
+    { title: 'Thử bằng Python', idea: 'Hồi quy giả, kiểm định Dickey–Fuller, SE Newey–West và một cuộc thi dự báo nhỏ.', blocks: [
+      p('Hai bước ngẫu nhiên hoàn toàn độc lập, 200 kỳ:'),
+      code(PY.k1.src, PY.k1.out),
+      p('t = 23 và R² = 0,73 giữa hai chuỗi vô can. Lấy mức thay đổi thì t còn 0,5. Dickey–Fuller cũng nói đúng: mức thì không bác bỏ được nghiệm đơn vị (−0,83 còn xa −2,86), thay đổi thì bác bỏ rõ.'),
+      code(PY.k2.src, PY.k2.out),
+      p('Hai chuỗi này đều dừng nên hệ số 0,532 đáng tin (sự thật 0,5). SE Newey–West là 0,089, lớn gần gấp rưỡi SE thường. Ở phần dự báo 59 kỳ cuối, AR(1) thắng cách đoán y như cũ, nhưng chỉ một chút: 1,10 so với 1,17.'),
+    ] },
+  ],
+  quiz: [
+    num('Y = 3 + 0,7 × Y kỳ trước + sốc. Mức trung bình dài hạn của Y là bao nhiêu?', 3 / 0.3, '', '3 ÷ (1 − 0,7).'),
+    num('Y = 3 + 0,7 × Y kỳ trước + sốc. Hiện Y = 20. Dự báo cho hai kỳ tới (kỳ thứ hai) là bao nhiêu?', 3 + 0.7 * (3 + 0.7 * 20), '', 'Một kỳ tới: 17. Hai kỳ tới: 3 + 0,7 × 17.'),
+    num('φ = 0,8. Sau 2 kỳ, bao nhiêu % của cú sốc còn lại?', 64, '%', '0,8².'),
+    mcq('Hai chuỗi đều có nghiệm đơn vị và không đồng tích hợp. Hồi quy mức với mức cho t = 12. Nên nghĩ gì?', 'Rất có thể là hồi quy giả, nên thử lại với mức thay đổi', ['Hai chuỗi có liên quan chặt vì t quá lớn', 'Cần thêm biến giả mùa vụ', 'R² chắc chắn sẽ thấp nên không đáng lo'], 'Với chuỗi lang thang, t lớn và R² cao là chuyện thường gặp kể cả khi vô can.'),
+    dir('Đi từ kỳ 25 tới kỳ 100 của một bước ngẫu nhiên xuất phát từ 0. Điều gì xảy ra với phân phối của Y?', [['Trung bình', 'same'], ['Độ lệch chuẩn', 'up']], 'Phương sai là t × σ². Từ kỳ 25 tới 100, độ lệch chuẩn gấp đôi.'),
+    num('Trung bình của chuỗi AR(1) có φ = 0,5. Phương sai của trung bình mẫu lớn bị nhân (1 + φ) ÷ (1 − φ). 300 kỳ đáng giá bao nhiêu quan sát độc lập?', 300 / 3, '', '1,5 ÷ 0,5 = 3. 300 ÷ 3.'),
+    num('Newey–West với L = 1, ρ₁ = 0,4: hệ số nhân của phương sai = 1 + 2 × (1 − 1/2) × 0,4. Bằng bao nhiêu?', nw([0.4]), '', '1 + 2 × 0,5 × 0,4.'),
+    mcq('Dickey–Fuller (có hằng số) ra −2,1. Ngưỡng 5% là −2,86. Kết luận?', 'Chưa bác bỏ được nghiệm đơn vị', ['Đã chứng minh chuỗi có nghiệm đơn vị', 'Chuỗi dừng, vì −2,1 nhỏ hơn −1,96', 'Chuỗi dừng, vì thống kê là số âm'], 'Phải âm **hơn** −2,86 mới bác bỏ. Và không bác bỏ thì chưa phải là đã chứng minh, vì kiểm định này yếu.'),
+    num('Bốn sai số dự báo: 3, −1, 1, −1. RMSE bằng bao nhiêu? (làm tròn 2 chữ số)', Math.sqrt(3), '', '√((9 + 1 + 1 + 1) ÷ 4) = √3.', 0.01),
+    multi('Cách kiểm một mô hình dự báo nào là đúng?', ['Ước lượng tới năm 2020, đoán năm 2021, rồi cuốn tới', 'So RMSE với cách đoán "y như kỳ trước"'], ['Xáo trộn các tháng rồi chia ngẫu nhiên', 'Chọn mô hình có R² cao nhất trên toàn bộ dữ liệu'], 'Xáo trộn để lọt tương lai vào phần học. R² trên dữ liệu đã dùng luôn thích mô hình phức tạp.'),
+    num('Lãi suất tăng 1 điểm % làm đầu tư đổi −0,6 ngay quý đó, −0,4 quý sau, −0,2 quý sau nữa. Tác động tích luỹ sau ba quý? (ghi cả dấu)', -1.2, '', 'Cộng ba hệ số.'),
+    mcq('Doanh số kem giúp dự đoán số vụ đuối nước tuần sau. Kết luận nào đúng?', 'Kem hữu ích để dự báo, nhưng không gây đuối nước', ['Kem gây đuối nước vì nó xảy ra trước', 'Nên cấm bán kem gần hồ bơi', 'Kem hữu ích để dự báo, vì nó làm người ta dễ chuột rút'], 'Trời nóng đẩy cả hai. Có trước và giúp đoán được không phải là gây ra.'),
+  ],
+  study: { title: 'Lượng khách của quán trà', story: 'Ben ghi số khách mỗi tuần trong 104 tuần. Anh ước lượng: khách tuần này = 40 + 0,6 × khách tuần trước. Nhiễu có độ lệch chuẩn 8. Tuần này quán có 150 khách. Số liệu giả định.', steps: [
+    num('Số khách trung bình dài hạn?', 40 / 0.4, 'khách', '40 ÷ (1 − 0,6).'),
+    num('Dự báo tuần sau?', 40 + 0.6 * 150, 'khách', '40 + 90.'),
+    num('Dự báo tuần sau nữa?', 40 + 0.6 * 130, 'khách', '40 + 0,6 × 130. Đang trôi dần về 100.'),
+    mcq('Ben bắt đầu phát tờ rơi khi thấy tuần này đông 150 khách. Tuần sau còn 130. "Tờ rơi làm mất khách!" Sai ở đâu?', 'Chuỗi vốn sẽ tụt về gần mức trung bình dù không phát gì', ['Phải lấy log của số khách trước khi so', 'Hai tuần là quá ngắn, phải chờ đủ 104 tuần nữa mới nói được gì', 'Tờ rơi luôn có tác dụng dương'], 'Dự báo khi không làm gì đã là 130. Tờ rơi chưa đổi gì so với mốc đó.'),
+    mcq('Ben hồi quy số khách theo số người theo dõi trang mạng của quán, cả hai đều tăng suốt hai năm, t = 15. Bạn khuyên gì?', 'Hồi quy mức tăng của khách theo mức tăng của người theo dõi', ['Tin luôn, vì t = 15 vượt xa ngưỡng', 'Tăng cỡ mẫu bằng cách ghi theo ngày', 'Dùng logit thay cho hồi quy tuyến tính'], 'Hai chuỗi cùng có xu hướng thì dễ cho hồi quy giả. Ghi theo ngày chỉ cắt nhỏ cùng một xu hướng.'),
+  ] },
+  terms: [
+    ['Tự hồi quy bậc một', 'AR(1)', 'Kỳ này bằng một phần của kỳ trước cộng cú sốc mới.'],
+    ['Chuỗi dừng', 'Stationary series', 'Trung bình, độ dao động và trí nhớ không đổi theo thời gian.'],
+    ['Nghiệm đơn vị', 'Unit root', 'φ = 1: cú sốc không bao giờ phai.'],
+    ['Hồi quy giả', 'Spurious regression', 'Hai chuỗi vô can cho t lớn vì cả hai cùng trôi.'],
+    ['Đồng tích hợp', 'Cointegration', 'Hai chuỗi lang thang nhưng bị một sợi dây giữ gần nhau.'],
+    ['Sai số chuẩn HAC', 'Newey–West (HAC) standard errors', 'SE đúng cả khi nhiễu không đều và dính nhau qua thời gian.'],
+  ],
+});

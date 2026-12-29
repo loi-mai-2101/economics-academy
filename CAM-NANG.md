@@ -31,7 +31,7 @@ Chủ dự án muốn: ngắn, cô đọng từng chữ, dễ hiểu **như mộ
 import { bars, defineModule, dir, ex, f, flow, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl'; // chỉ import thứ dùng
 export default defineModule({ id: 1, title, goal, refs, lessons: [{ title, idea, blocks: [...] }], quiz: [...], study: { title, story, steps: [...] }, terms: [[vi, en, nghĩa], …] });
 ```
-- `p`, `ex` (ví dụ), `warn` (hay nhầm), `list(...)`, `table(head, ...rows)`: có `**đậm**` và công thức LaTeX trong dòng giữa hai dấu `` ` ``. Mỗi đoạn ≤ 330 ký tự.
+- `p`, `ex` (ví dụ), `warn` (hay nhầm), `note` (lưu ý trung tính), `list(...)`, `table(head, ...rows)`: có `**đậm**` và công thức LaTeX trong dòng giữa hai dấu `` ` ``. Mỗi đoạn ≤ 330 ký tự.
 - `f('Lợi nhuận = (P − ATC) × Q', ghi chú?)`: công thức bằng chữ thường. `m('\\frac{a}{b}', ghi chú?)`: LaTeX (nhớ gạch chéo kép). Chỉ dùng `m` khi cần phân số, tổng, ma trận, mũ phức tạp.
 - `steps('Đề', 'bước 1', 'bước 2'…)`: lời giải mở dần từng bước, rất hợp cho bài tính.
 - `code(mã Python, kết quả in ra)`: chỉ khi đã **chạy thật** để lấy kết quả.
@@ -45,7 +45,7 @@ export default defineModule({ id: 1, title, goal, refs, lessons: [{ title, idea,
 - `why` giải thích ngắn, nói cả vì sao phương án dễ nhầm lại sai. Đọc một mình câu hỏi phải đủ dữ kiện (câu được đưa ra ôn riêng lẻ); bước tình huống thì được dựa vào `story`.
 
 ### Đồ thị kéo thử (`src/labs/kit.tsx`)
-`Lab({ title, hint, plot, controls, stats, goals, children })`; `Plot({ title, xMax, yMax, xLabel, yLabel, probe })`; `Curve({ fn, tone, label, from, to, dash, dy })`; `VLine`, `Area({ pts, tone, label })`, `Dot({ x, y, label, tone, guide })`; `Slider`, `Choice`; `fmt(số, chữ số lẻ)`. Plot bắt đầu từ 0 ở cả hai trục; cần trục âm thì tự vẽ SVG trong `children` với class `.plot` bọc ngoài, dùng class `ax`, `s c1`, `lbl`, `tick`.
+`Lab({ title, hint, plot, controls, stats, goals, children })`; `Plot({ title, xMax, yMax, xLabel, yLabel, probe })`; `Curve({ fn, tone, label, from, to, dash, dy })`; `Path({ pts, tone, label, dash })` (đường qua điểm, khi một x có nhiều y); `VLine`, `Area({ pts, tone, label })`, `Dot({ x, y, label, tone, guide })`; `Slider`, `Choice`; `fmt(số, chữ số lẻ)`. Plot bắt đầu từ 0 ở cả hai trục; cần trục âm thì tự vẽ SVG trong `children` với class `.plot` bọc ngoài, dùng class `ax`, `s c1`, `lbl`, `tick`.
 - Màu theo **vai trò**, giữ nguyên trong cả môn: `c1` xanh dương, `c2` cam, `c3` lục, `c4` tím, `bad` phần mất, `mute` phụ. Tối đa 4 màu, đường nào cũng có nhãn chữ. Chữ không tô theo màu đường.
 - Mỗi lab có 2–3 `goals` bắt người học **suy nghĩ** rồi tự kéo ra được; điều kiện phải đạt được với bước nhảy của thanh trượt.
 - Lab phải cho thấy điều mà chữ nói khó: đổi một thứ, nhìn hậu quả. Đừng làm lab chỉ để có.
@@ -56,7 +56,7 @@ export default defineModule({ id: 1, title, goal, refs, lessons: [{ title, idea,
 `COVERS[số chương]`: vẽ trong khung 124×98, trục là `<path className="ax" d="M16 8V84H112" />`, thêm `s c1`, `a c1` (mảng), `circle`. Mỗi bìa là **đồ thị đặc trưng** của chương.
 
 ### `index.ts`
-Như `micro1/index.ts`. `symbols` là bảng ký hiệu → nghĩa bằng lời thường: app tự hiện ở đầu bài nào có dùng, nên ký hiệu nào xuất hiện trong bài cũng phải có. Đừng đưa chữ cái dễ trùng từ thường. Ký hiệu phải viết bằng LaTeX thì để khoá trong dấu `` ` ``, đúng nguyên văn như trong bài: ``['`\\hat\\beta`', 'con số ước lượng được']``. Ký hiệu nằm trong đồ thị/hình khai ở `symbolsIn`. `needs` viết cho người học ("Nên học xong Vi mô 1."). `sources` ≥ 2 nguồn chính thống Anh – Mỹ, đã mở được thật.
+Như `micro1/index.ts`. `symbols` là bảng ký hiệu → nghĩa bằng lời thường: app tự hiện ở đầu bài nào có dùng, nên ký hiệu nào xuất hiện trong bài cũng phải có. Đừng đưa chữ cái dễ trùng từ thường. Ký hiệu phải viết bằng LaTeX thì để khoá trong dấu `` ` ``, đúng nguyên văn như trong bài: ``['`\\hat\\beta`', 'con số ước lượng được']``. Cùng một ký hiệu mà đổi nghĩa giữa các chương thì khai nhiều dòng, thêm danh sách chương ở vị trí thứ ba: `['K', 'vốn: máy, nhà xưởng', [7, 8]]`. Ký hiệu nằm trong đồ thị/hình khai ở `symbolsIn`. `needs` viết cho người học ("Nên học xong Vi mô 1."). `sources` ≥ 2 nguồn chính thống Anh – Mỹ, đã mở được thật.
 
 ### `check.ts`
 Dùng `node:assert`. Đối chiếu mỗi hàm trong `model.ts` bằng **cách tính khác** (tích phân số, dò lưới, mô phỏng, ví dụ đã biết đáp số), không lặp lại chính công thức đó.
@@ -72,3 +72,17 @@ Sau `sweep` phải **mở xem ảnh** của mọi lab và hình (thư mục nó 
 
 ## 6. Tự soát trước khi báo xong
 Đọc lại bản `export` với tư cách người mới. Với từng bài hỏi: đọc một lần có hiểu không? Có công thức nào rơi từ trên trời xuống không? Câu nào bỏ đi vẫn hiểu thì bỏ. Tính lại mọi con số trong chữ. Phương án sai nào bào chữa được thì thay.
+
+## 7. Riêng cho môn năm 2
+Người học đã xong 7 môn năm 1. **Đọc lướt `index.ts` và tên bài các môn làm nền** để biết họ đã biết gì, dùng đúng tên gọi và ký hiệu cũ, và không dạy lại: nhắc một câu, ghi "xem Vi mô 1, chương 6", rồi đi tiếp. Năm 2 khác năm 1 ở chỗ **tự suy ra được kết quả bằng toán**, nên:
+- Mỗi mô hình đi theo thứ tự: chuyện đời thường → ví dụ bằng số giải trọn → công thức chung → ý nghĩa kinh tế → khi nào mô hình sai.
+- Phép biến đổi dài thì để trong `steps`, mỗi bước nói **đang làm gì và vì sao**, không nhảy bước đại số.
+- Có bài tính nhiều bước đúng cỡ đề thi đại học, nhưng đề phải nói đủ dữ kiện.
+- Môn đã lên mạng, người học đã có tiến độ: **không sửa môn năm 1**.
+
+Lỗi từng gặp ở lượt soát năm 1, tránh trước:
+- Nói một điều chỉ đúng có điều kiện mà không nói điều kiện (nhất là "luôn", "chắc chắn").
+- Dùng đại lượng biên (giá bóng, đạo hàm) như thể đúng cho cả một đơn vị lớn.
+- Hai chương nói ngược nhau; câu hỏi thiếu dữ kiện khi bị tách khỏi bài.
+- Số liệu nghiên cứu ghi theo trí nhớ. Tra không ra thì đừng ghi con số.
+- Bỏ quên ý kiến phản biện của một nghiên cứu nổi tiếng.

@@ -1,0 +1,78 @@
+import { bars, defineModule, dir, f, flow, lab, list, m, mcq, multi, num, p, pic, steps, table, warn } from '../../dsl';
+import { maimonides } from './model';
+
+export default defineModule({
+  id: 8, title: 'Hồi quy ngắt quãng: hai bên một vạch', refs: 'LSE EC2C1 (2026/27): hồi quy ngắt quãng · The Effect: chương 20 · Causal Inference: The Mixtape: chương 6 · Bleemer & Mehta (2022) · Angrist và cộng sự (2019)',
+  goal: 'Đo bước nhảy ở một ngưỡng, chọn khoảng cách tới ngưỡng, và phát hiện khi người ta luồn lách qua vạch.',
+  lessons: [
+    { title: 'Bước nhảy ở vạch 80 điểm', idea: 'Người 79 và người 81 điểm gần như giống nhau, chỉ khác một bên có học bổng.', blocks: [
+      p('Học bổng cho ai từ 80 điểm trở lên. Kết quả học đại học về sau, trung bình theo từng nhóm điểm (giả định):'),
+      table(['Điểm xét (giữa nhóm)', '77', '79', '81', '83'], ['Kết quả sau này', '50', '52', '59', '61'], ['Có học bổng?', 'không', 'không', 'có', 'có']),
+      steps('Bước nhảy là bao nhiêu?', 'So hai nhóm sát nhất: 59 − 52 = 7. Nhưng người 81 vẫn hơn người 79 hai điểm, nên vốn đã khá hơn một chút.', 'Mỗi bên, thêm 1 điểm xét thì kết quả thêm 1. Kéo đường bên trái tới đúng 80: 52 + 1 = 53.', 'Kéo đường bên phải về đúng 80: 59 − 1 = 58.', 'Bước nhảy: 58 − 53 = **5**.'),
+      m('Y = \\alpha + \\tau D + \\beta (R - c) + \\gamma D (R - c) + u', 'R là điểm xét, c là ngưỡng, D = 1 khi R ≥ c. τ (đọc "tau") là bước nhảy. γ cho phép hai bên dốc khác nhau.'),
+      p('Điều phải tin: nếu không có học bổng, kết quả trung bình sẽ đi qua mốc 80 **liền mạch**, không gãy. Nếu ai cũng có học bổng thì cũng vậy. Vì sao hợp lý? Vì năng lực, gia cảnh không có lý do gì nhảy vọt đúng ở 80. Chỉ học bổng nhảy ở đó.'),
+      warn('Ở đây không có chồng lấn: không ai 85 điểm mà thiếu học bổng. Ta phải dựa vào việc kéo đường tới sát vạch. Càng kéo xa thì càng phải tin vào hình dạng đường. Và con số 5 chỉ nói về người ở **ngay** mốc 80, không nói về người 95 điểm.'),
+    ] },
+    { title: 'Đứng sát tới đâu, kẻ đường gì?', idea: 'Đứng gần thì so công bằng hơn nhưng ít người. Đứng xa thì đông mà dễ nhầm đường cong thành bước nhảy.', blocks: [
+      lab('rd'),
+      p('**Băng thông** là khoảng cách tối đa tới ngưỡng mà ta còn dùng dữ liệu. Các phần mềm có cách tự chọn, cân giữa phần lệch và phần dao động. Bạn vẫn nên cho xem kết quả ở vài băng thông khác.'),
+      list('**Đường thẳng, trong một khoảng hẹp** là lựa chọn mặc định. Người ở sát ngưỡng thường được tính nặng hơn (trọng số tam giác).', '**Đừng dùng đa thức bậc cao**. Andrew Gelman và Guido Imbens (2019) khuyên không quá bậc hai: bậc cao uốn lượn dữ dội ở đúng hai mép, mà mép chính là chỗ ta cần.', '**Thử ngưỡng giả**: ở 75 hay 85 điểm không có gì xảy ra, nên bước nhảy ở đó phải gần 0.'),
+      f('Luôn vẽ hình trước. Bước nhảy thật thường thấy được bằng mắt.'),
+      p('Thử thách đầu tiên trong hình trên rất giống việc thật: quan hệ nền cong, dùng hết dữ liệu với đường thẳng thì ra gần 0, dù học bổng giúp 5.'),
+    ] },
+    { title: 'Khi người ta luồn qua vạch', idea: 'Nếu có thể tự đẩy mình qua ngưỡng, người vừa đủ và người vừa thiếu không còn giống nhau.', blocks: [
+      pic('manip'),
+      p('Giáo viên thương học sinh 79 điểm nên nâng lên 80. Ai được nâng? Người chịu khó xin, người được quý. Vậy nhóm 80 điểm giờ có thêm những người khác hẳn nhóm 79.'),
+      list('**Đếm người** quanh ngưỡng. Bình thường số người ở 79 và 80 xấp xỉ nhau. Thiếu ở bên này, dư ở bên kia là dấu hiệu luồn lách. Justin McCrary (2008) biến ý này thành một phép kiểm định.', '**Xem đặc điểm có từ trước**: thu nhập cha mẹ, điểm cũ. Chúng không được phép nhảy ở ngưỡng.', '**Khoét lỗ**: bỏ những người ở ngay sát vạch rồi tính lại. Đổi nhiều là đáng ngờ.'),
+      p('**Ví dụ thật: cân nặng trẻ sơ sinh.** Dưới 1.500 gram thì được chăm sóc đặc biệt. Douglas Almond và cộng sự (2010) thấy điều đó giảm tử vong khoảng 1 điểm %. Nhưng Alan Barreca và cộng sự (2011) nhận ra rất nhiều trẻ được ghi **đúng** 1.500, một số tròn, và nhóm này có tỉ lệ tử vong khác thường.'),
+      p('Bỏ những trẻ ở sát 1.500 ra, tác dụng giảm khoảng một nửa.'),
+      p('**Ví dụ thật: bầu cử.** David Lee (2008) so người thắng sát nút với người thua sát nút ở Hạ viện Mỹ để đo lợi thế của người đương nhiệm. Devin Caughey và Jasjeet Sekhon (2011) thấy người thắng sát nút vốn đã có nhiều tiền và kinh nghiệm hơn.'),
+      p('Andrew Eggers và cộng sự (2015) kiểm hơn 40.000 cuộc đua sát nút: Hạ viện Mỹ ở các giai đoạn khác, bầu cử cấp bang, thành phố và chín nước khác. Không nơi nào khác có chuyện này. Vậy thiết kế vẫn dùng được cho bầu cử, nhưng phải kiểm từng trường hợp.'),
+    ] },
+    { title: 'Qua vạch chưa chắc đã nhận', idea: 'Vượt ngưỡng chỉ làm khả năng nhận tăng lên, nên chia bước nhảy của kết quả cho bước nhảy của khả năng nhận.', blocks: [
+      p('Đại học California ở Santa Cruz: từ năm 2008, sinh viên có điểm trung bình hai môn kinh tế nhập môn dưới 2,8 thường không được chọn ngành kinh tế. Zachary Bleemer và Aashish Mehta (2022) dùng vạch này để hỏi: học ngành kinh tế có làm bạn giàu hơn không?'),
+      steps('Hai bước nhảy', 'Qua vạch 2,8, tỉ lệ học ngành kinh tế tăng **36 điểm %**. Không phải 100, vì nhiều người đủ điểm mà không chọn, và vài người thiếu điểm vẫn vào được.', 'Cũng ở vạch đó, lương trung bình sau vài năm đi làm tăng khoảng **8.000 $** (SE 1.900 $).', 'Chia ra: 8.000 ÷ 0,36 ≈ **22.000 $** mỗi năm.', 'Tính theo phần trăm, khoảng 46%.'),
+      m('\\tau_{\\text{mờ}} = \\frac{\\text{bước nhảy của } Y}{\\text{bước nhảy của } D}', 'Đây chính là biến công cụ, với công cụ là "vượt vạch hay không". Tên gọi: ngắt quãng mờ.'),
+      list('Mọi điều ở chương 4 và 5 áp dụng lại: vượt vạch phải chỉ ảnh hưởng tới lương **qua** ngành học, không ai vì vượt vạch mà lại bỏ ngành, và kết quả chỉ nói về người đổi ngành **vì** vạch.', 'Tác giả kiểm: không thấy sinh viên dồn cục ngay trên vạch, và đặc điểm của họ đi qua vạch liền mạch.'),
+      warn('22.000 $ là chênh lệch so với ngành họ **đành học thay**, phần lớn là các ngành xã hội khác, ở một trường, với sinh viên ở sát điểm 2,8. Không phải "học kinh tế luôn hơn mọi ngành".'),
+    ] },
+    { title: 'Lớp 40 học sinh và lớp 21 học sinh', idea: 'Một quy tắc chia lớp tạo ra ngưỡng ở 40, 80, 120, và một bài học về việc làm lại nghiên cứu.', blocks: [
+      p('Trường ở Israel theo một quy tắc lấy từ học giả Maimonides thế kỷ 12: lớp tối đa 40 học sinh. Khối có 40 người thì một lớp 40. Thêm một người nữa thì phải tách thành hai lớp.'),
+      bars('Sĩ số mỗi lớp theo quy tắc', 'học sinh', [['Khối 40 học sinh', maimonides(40)], ['Khối 41 học sinh', maimonides(41)], ['Khối 80 học sinh', maimonides(80)], ['Khối 81 học sinh', maimonides(81)]]),
+      p('Khối 40 và khối 41 học sinh gần như nhau, mà sĩ số chênh gần gấp đôi. Joshua Angrist và Victor Lavy (1999) dùng chỗ gãy này, với dữ liệu năm 1991, và thấy lớp nhỏ giúp điểm cao hơn rõ rệt ở lớp 4 và lớp 5, nhưng không thấy ở lớp 3.'),
+      flow(['doc', '1999: dữ liệu 1991', 'lớp nhỏ có ích'], ['loop', '2019: dữ liệu 2002–2011', 'mẫu lớn hơn nhiều'], ['zero', 'Kết quả gần bằng 0', 'ước lượng khá chính xác']),
+      p('Hai mươi năm sau, **chính họ** cùng hai đồng nghiệp làm lại (2019). Lần này không thấy tác dụng. Họ còn thấy quá nhiều trường có sĩ số khối vừa vượt ngưỡng: nhà trường muốn được mở thêm lớp nên tìm cách có thêm học sinh trên giấy.'),
+      p('Họ sửa bằng cách tính sĩ số khối **theo ngày sinh**, thứ mà trường không sửa được. Kết quả vẫn gần 0. Vì sao tác dụng của năm 1991 không còn? Bài báo chỉ nêu vài cách giải thích, chưa chốt được.'),
+      list('Kết quả đúng ở năm 1991 chưa chắc đúng ở năm 2011.', 'Ngưỡng nào gắn với tiền thì sớm muộn cũng có người tìm cách bước qua.', 'Tự kiểm lại mình, rồi công bố kết quả ngược, là khoa học tốt.'),
+    ] },
+  ],
+  quiz: [
+    num('Ngưỡng 50. Bên trái: tại 48 là 30, tại 49 là 32. Bên phải: tại 51 là 42, tại 52 là 44. Kéo mỗi bên bằng đường thẳng tới đúng 50. Bước nhảy bằng bao nhiêu?', (42 - 2) - (32 + 2), '', 'Trái tại 50: 34. Phải tại 50: 40.'),
+    num('Quy tắc lớp tối đa 40 học sinh, chia đều. Khối có 81 học sinh thì mỗi lớp bao nhiêu người?', maimonides(81), 'học sinh', '81 học sinh cần 3 lớp: 81 ÷ 3.'),
+    num('Ở ngưỡng, tỉ lệ có bảo hiểm nhảy từ 70% lên 95%, số lần khám mỗi năm nhảy 0,5. Có bảo hiểm làm tăng bao nhiêu lần khám với người nhận bảo hiểm nhờ ngưỡng?', 0.5 / 0.25, 'lần', '0,5 ÷ 0,25.'),
+    dir('Thu hẹp băng thông từ 20 điểm xuống 3 điểm quanh ngưỡng. Quan hệ nền bị cong. Điều gì thường xảy ra?', [['Phần lệch do nhầm đường cong', 'down'], ['Sai số chuẩn', 'up'], ['Số người được dùng', 'down']], 'Đứng gần thì đường nào cũng gần thẳng, nhưng còn ít người.'),
+    mcq('Quanh ngưỡng trợ cấp thu nhập 30.000 $, số hộ khai 29.900 nhiều gấp ba số hộ khai 30.100. Điều này có nghĩa gì?', 'Nhiều hộ khai thấp xuống để được nhận, hai bên không còn giống nhau', ['Trợ cấp làm người ta nghèo đi', 'Mẫu bên phải ngưỡng quá nhỏ, chỉ cần khảo sát thêm nhiều hộ là xong', 'Bình thường, vì người nghèo luôn đông hơn người giàu'], 'Phân phối thu nhập phải liền mạch qua một con số bất kỳ. Dồn cục ở một bên là dấu luồn lách.'),
+    mcq('Điều phải tin trong hồi quy ngắt quãng là gì?', 'Không có can thiệp thì kết quả trung bình đi qua ngưỡng liền mạch', ['Người ở hai bên ngưỡng có kết quả bằng nhau', 'Quan hệ giữa điểm xét và kết quả phải là đường thẳng trên toàn dải', 'Mọi người vượt ngưỡng đều nhận can thiệp'], 'Đường thẳng chỉ là công cụ ở sát vạch. Còn không phải ai cũng nhận thì dùng bản "mờ".'),
+    mcq('Kết quả ở ngưỡng 80 điểm nói gì về tác dụng của học bổng lên học sinh 95 điểm?', 'Không nói trực tiếp gì, phải giả định thêm', ['Giống hệt, vì họ cũng nhận học bổng', 'Lớn hơn, vì họ giỏi hơn', 'Bằng 0, vì đằng nào họ cũng đậu'], 'Ngắt quãng đo tác dụng tại vạch. Xa vạch thì không có ai cùng điểm mà thiếu học bổng để so.'),
+    multi('Phép thử nào hợp lý cho một thiết kế ngắt quãng?', ['Xem thu nhập cha mẹ có nhảy ở ngưỡng không', 'Tính lại với vài băng thông khác nhau'], ['Tăng bậc đa thức cho tới khi R² cao nhất', 'Bỏ hết người ở gần ngưỡng, chỉ giữ người ở xa'], 'Khoét một lỗ nhỏ ngay sát vạch thì được, nhưng bỏ hết vùng gần vạch là bỏ đúng phần thông tin sạch nhất.'),
+    mcq('Vì sao không nên dùng đa thức bậc 5 cho toàn bộ dữ liệu?', 'Nó dễ uốn lượn mạnh ở hai mép, đúng chỗ cần đo bước nhảy', ['Nó luôn làm bước nhảy bằng 0', 'Nó cần nhiều người ở gần ngưỡng hơn đường thẳng trong khoảng hẹp', 'Nó làm R² thấp hơn đường thẳng'], 'Đa thức bậc cao khớp giỏi ở giữa nhưng bấp bênh ở mép. R² của nó còn cao hơn, và đó chính là cái bẫy.'),
+    num('Nghiên cứu ngành kinh tế: qua vạch, lương tăng 9.000 $, tỉ lệ học ngành tăng 30 điểm % (giả định). Tác dụng của việc học ngành lên người đổi ngành vì vạch là bao nhiêu $?', 9000 / 0.3, '$', '9.000 ÷ 0,30.', 1),
+    mcq('Angrist và Lavy (1999) thấy lớp nhỏ có ích, bản 2019 thì không. Cách hiểu nào đúng mức?', 'Tác dụng có thể thay đổi theo thời gian và nơi chốn', ['Bản 1999 chắc chắn đã tính sai', 'Bản 2019 sai, vì các trường đã gian lận sĩ số để mở thêm lớp', 'Sĩ số không bao giờ ảnh hưởng tới điểm số'], 'Bản 2019 đã sửa chuyện gian lận bằng sĩ số tính theo ngày sinh mà vẫn ra gần 0. Nhưng một nước ở một giai đoạn không trả lời cho mọi nơi.'),
+    mcq('Bỏ trẻ được ghi đúng 1.500 gram làm tác dụng ước lượng giảm một nửa. Điều đó gợi ý gì?', 'Nhóm được ghi số tròn khác những trẻ xung quanh', ['Cỡ mẫu giảm nên tác dụng luôn giảm', 'Chăm sóc đặc biệt hoàn toàn vô ích', 'Ngưỡng 1.500 gram đã được chọn sai'], 'Bớt người chỉ làm SE lớn hơn, không tự kéo hệ số về một phía. Hệ số đổi mạnh nghĩa là nhóm bị bỏ ra khác thường.'),
+  ],
+  study: { title: 'Thưởng cho quán sạch', story: 'Thành phố chấm vệ sinh quán ăn từ 0 tới 100. Từ 90 điểm trở lên được dán chữ A. Doanh thu tuần (nghìn $, giả định), trung bình theo điểm: 88: 20; 89: 21; 90: 26; 91: 27. Số quán ở mỗi mức: 88: 100; 89: 40; 90: 170; 91: 110.', steps: [
+    num('Mỗi điểm vệ sinh thêm đi cùng 1 nghìn $. Kéo bên trái tới đúng 90 thì được bao nhiêu?', 21 + 1, 'nghìn $', '21 + 1.'),
+    num('Bước nhảy ở 90 là bao nhiêu?', 26 - 22, 'nghìn $', 'Nhóm 90 điểm đã ở đúng ngưỡng: 26 − 22.'),
+    mcq('Nhìn số quán ở mỗi mức. Có gì lạ?', '89 điểm quá ít, 90 điểm quá nhiều', ['Không có gì lạ, tổng số quán vẫn đủ', '88 điểm quá nhiều so với 91 điểm', 'Không có quán nào dưới 88 điểm'], 'Hai bên khoảng 100–110 quán mỗi mức, mà 89 chỉ 40 và 90 tới 170. Có vẻ thanh tra nâng điểm cho một số quán.'),
+    mcq('Quán được nâng điểm thường là quán đông khách, chủ khéo giao tiếp. Bước nhảy 4 nghìn $ bị ảnh hưởng ra sao?', 'Bị lệch lên, vì nhóm 90 có thêm quán vốn đã đông', ['Bị lệch xuống, vì quán được nâng điểm bẩn hơn', 'Không bị lệch, vì chỉ có vài chục quán', 'Không biết được chiều, vì chữ A có cả lợi lẫn hại'], 'Quán đông khách rời nhóm 89 sang nhóm 90: bên trái tụt, bên phải tăng, cả hai làm bước nhảy lớn hơn.'),
+    mcq('Bạn làm gì tiếp?', 'Bỏ các quán 89 và 90 điểm rồi ước lượng lại từ hai bên', ['Tăng băng thông để dùng mọi quán từ 0 tới 100', 'Dùng đa thức bậc 6 để khớp tốt hơn', 'Giữ nguyên kết quả, vì bước nhảy đã có ý nghĩa thống kê'], 'Đây là cách khoét lỗ. Nó không chữa hết, nhưng cho biết kết quả có phụ thuộc vào những quán đáng ngờ hay không.'),
+  ] },
+  terms: [
+    ['Biến chạy', 'Running variable', 'Con số quyết định ai ở bên nào của ngưỡng, như điểm thi, tuổi.'],
+    ['Ngắt quãng rõ', 'Sharp RD', 'Qua ngưỡng thì chắc chắn nhận, chưa qua thì chắc chắn không.'],
+    ['Ngắt quãng mờ', 'Fuzzy RD', 'Qua ngưỡng chỉ làm khả năng nhận tăng lên.'],
+    ['Băng thông', 'Bandwidth', 'Khoảng cách tối đa tới ngưỡng mà ta còn dùng dữ liệu.'],
+    ['Kiểm định mật độ', 'Density (McCrary) test', 'Xem số người có dồn cục ở một bên ngưỡng không.'],
+    ['Khoét lỗ', 'Donut hole RD', 'Bỏ những người ngay sát ngưỡng rồi ước lượng lại.'],
+  ],
+});

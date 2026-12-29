@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { COURSES, QUESTIONS } from './courses';
+import { COURSES, QUESTIONS, YEARS, yearOf } from './courses';
+import { PUBLISHED } from '../src/roadmap';
 import { buildLock, diffLock, report } from './lock';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -16,6 +17,10 @@ test('mọi tệp mNN.ts đều được nối vào môn', () => {
     const files = readdirSync(new URL(`../src/courses/${c.id}`, import.meta.url)).filter((f) => /^m\d+\.ts$/.test(f)).sort();
     assert.deepEqual(files, c.modules.map((m) => `m${String(m.id).padStart(2, '0')}.ts`), c.id);
   }
+});
+test('môn nào cũng nằm ở một trang đã đưa lên web, năm đã đưa lên thì đủ môn', () => {
+  for (const c of COURSES) assert.ok(PUBLISHED.includes(yearOf(c.id)), `${c.id}: thêm năm ${yearOf(c.id)} vào PUBLISHED trong src/roadmap.ts`);
+  for (const y of YEARS) assert.ok(y.courses.every(Boolean), `năm ${y.year} thiếu môn`);
 });
 test('mã câu hỏi không trùng giữa các môn, và không có hai câu trùng đề trong một chương', () => {
   const all = COURSES.flatMap((c) => c.modules.flatMap((m) => [...m.quiz, ...m.study.steps]));

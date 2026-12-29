@@ -1,7 +1,10 @@
 // Tiến độ lưu trong localStorage. Ôn tập ngắt quãng: đúng thì giãn 1 → 3 → 7 → 21 ngày, sai thì ôn lại ngay.
 import { useSyncExternalStore } from 'react';
+import { YEAR } from '../roadmap';
 
-const KEY = 'economics_academy_v1';
+// Trang tách riêng từng năm dùng ngăn nhớ riêng: hai trang mở cùng lúc không ghi đè tiến độ của nhau.
+// Trang chính (năm 1) và bản đủ dùng chung ngăn của bản đầu, để tiến độ đã có không mất.
+const KEY = YEAR > 1 ? `economics_academy_nam${YEAR}_v1` : 'economics_academy_v1';
 const GAPS = [1, 3, 7, 21];
 
 export interface Answer { ok: boolean; tries: number; box: number; due: string }

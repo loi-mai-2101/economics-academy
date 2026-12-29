@@ -6,6 +6,7 @@ import type { IconName } from './components/icons';
 export type Block =
   | { t: 'p'; text: string }
   | { t: 'ex'; text: string }      // ví dụ
+  | { t: 'note'; text: string }    // ghi chú trung tính
   | { t: 'warn'; text: string }    // hiểu lầm hay gặp
   | { t: 'f'; text: string; note?: string } // công thức viết bằng chữ thường
   | { t: 'm'; tex: string; note?: string }  // công thức LaTeX (phân số, ma trận, tổng, tích phân)
@@ -62,7 +63,8 @@ export interface Course {
   /** Chương có hình bìa đại diện cho cả môn. */
   face: number;
   /** Ký hiệu → nghĩa; app tự hiện ở đầu bài nào có dùng. */
-  symbols: [string, string][];
+  /** [ký hiệu, nghĩa, các chương áp dụng?]. Cùng ký hiệu đổi nghĩa giữa các chương thì khai nhiều dòng. */
+  symbols: [string, string, number[]?][];
   /** Ký hiệu nằm trong đồ thị hoặc hình, cách nhau bằng dấu cách. */
   symbolsIn: Record<string, string>;
 }

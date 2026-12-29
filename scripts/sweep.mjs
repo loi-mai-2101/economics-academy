@@ -13,7 +13,9 @@ const cache = [process.env.PLAYWRIGHT_BROWSERS_PATH, join(homedir(), 'Library/Ca
 const find = (d, n = 0) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() && n < 3 ? find(join(d, e.name), n + 1) : /^(chrome-headless-shell|headless_shell)$/.test(e.name) ? [join(d, e.name)] : []));
 const exe = existsSync(cache) && find(cache).at(-1);
 if (!exe) throw new Error('Không thấy Chromium có sẵn trong máy');
-const server = process.env.URL_BASE ? null : await createServer({ server: { port: 5300 + Math.floor(Math.random() * 500), strictPort: false }, logLevel: 'error', cacheDir: `node_modules/.vite-sweep-${id}` });
+// Chỉ nạp đúng môn đang kiểm: môn khác đang viết dở không làm hỏng lượt kiểm này.
+const only = { name: 'only-one-course', enforce: 'pre', transform: (s, f) => (f.split('?')[0].endsWith('/src/courses/index.ts') ? s.replace("'./*/index.ts'", `'./${id}/index.ts'`) : null) };
+const server = process.env.URL_BASE ? null : await createServer({ plugins: [only], server: { port: 5300 + Math.floor(Math.random() * 500), strictPort: false }, logLevel: 'error', cacheDir: `node_modules/.vite-sweep-${id}` });
 await server?.listen();
 const base = process.env.URL_BASE ?? server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: exe, args: ['--mute-audio'] });
@@ -22,7 +24,7 @@ const run = async (name, width, height, deep, share = () => true) => {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const issues = []; page.on('pageerror', (e) => issues.push(`lỗi JS: ${e.message}`)); page.on('console', (m) => m.type() === 'error' && issues.push(`console: ${m.text().slice(0, 200)}`));
   page.on('request', (r) => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) issues.push(`gọi mạng: ${r.url()}`); });
-  await page.goto(`${base}#/c/${id}`); await page.addStyleTag({ content: '.p-top,.p-foot,.rail{position:static!important}' }); await page.waitForSelector('main'); await page.waitForTimeout(600);
+  await page.goto(`${base}#/c/${id}`, { timeout: 120000 }); await page.addStyleTag({ content: '.p-top,.p-foot,.rail{position:static!important}' }); await page.waitForSelector('main'); await page.waitForTimeout(600);
   if (!(await page.$('.hero h1'))) throw new Error('Không mở được trang môn');
   await page.screenshot({ path: join(shots, `${name}-0-mon.png`), fullPage: true });
   const parts = await page.evaluate(() => [...new Set([...document.querySelectorAll('.cards a')].map((a) => a.hash.split('/')[3]))]).then((x) => x.filter((m) => (!onlyCh.length || onlyCh.includes(m)) && share(+m)));
@@ -36,6 +38,7 @@ const run = async (name, width, height, deep, share = () => true) => {
       const look = (at) => {
         if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`${tag}${at} tràn ngang ${document.documentElement.scrollWidth}px`);
         const w = document.body.innerText.match(/.{0,25}(NaN|Infinity|undefined|\*\*|\\frac).{0,25}/); if (w) out.push(`${tag}${at} chữ hỏng: ${w[0]}`);
+        for (const e of document.querySelectorAll('.formula')) if (e.scrollWidth > e.clientWidth + 1) out.push(`${tag}${at} công thức bị cắt ${e.scrollWidth - e.clientWidth}px: ${e.textContent.slice(0, 40)}`);
         if (document.querySelector('.temml-error')) out.push(`${tag} LaTeX hỏng`);
         for (const svg of document.querySelectorAll('.plot svg,.pic svg')) {
           const vb = svg.viewBox.baseVal;

@@ -1,0 +1,83 @@
+import { bars, defineModule, dir, ex, lab, list, m, mcq, multi, note, num, p, pic, steps, table, warn } from '../../dsl';
+import { cd, mpk, residual, round, wage } from './model';
+
+export default defineModule({
+  id: 1, title: 'Hàm sản xuất: ai làm ra, ai được chia', refs: 'Kurlat: các chương về số liệu tăng trưởng và mô hình Solow · Garin–Lester–Sims: phần dài hạn · MIT 14.05 (2013): bài 2',
+  goal: 'Viết sản lượng cả nước thành công thức, chia nó cho lương và vốn, rồi tách tăng trưởng ra từng nguồn.',
+  lessons: [
+    { title: 'Công thức nấu GDP', idea: 'Sản lượng cả nước do máy, người, và cách làm khéo tới đâu.', blocks: [
+      p('Vĩ mô 1 đã dùng `y = \\sqrt{k}`. Giờ ta làm kỹ hơn, vì năm nay mọi kết quả đều phải tự suy ra được. Gọi K là toàn bộ máy móc nhà xưởng, L là số người làm, A là **công nghệ**: cùng máy, cùng người mà làm ra nhiều hay ít.'),
+      ex('Norland có K = 800 máy, L = 100 người, A = 1, và làm ra 200. Nhân đôi cả máy lẫn người, tức chép thêm một Norland y hệt bên cạnh, thì làm ra 400.'),
+      p('Nhân đôi mọi đầu vào thì đầu ra gấp đôi: đó là **lợi suất không đổi theo quy mô**. Công thức gọn nhất có tính chất này là hàm **Cobb–Douglas**:'),
+      m('Y = A\\,K^{\\alpha}L^{1-\\alpha}', 'α (đọc là alpha) là số mũ của vốn, từ 0 tới 1. Hai số mũ cộng lại bằng 1 nên nhân đôi K và L thì Y gấp đôi.'),
+      steps('Đổi sang tính trên mỗi người', 'Chia hai vế cho L: `\\frac{Y}{L} = A\\,K^{\\alpha}L^{1-\\alpha}L^{-1} = A\\,K^{\\alpha}L^{-\\alpha}`.', 'Gom lại: `K^{\\alpha}L^{-\\alpha} = (K/L)^{\\alpha}`.', 'Đặt y = Y/L là sản lượng mỗi người, k = K/L là vốn mỗi người. Vậy `y = A\\,k^{\\alpha}`.', 'Norland với α = 1/3: k = 8, y = `8^{1/3}` = **2**. Nhân 100 người ra đúng 200.'),
+      p('Ý nghĩa: nước đông dân không vì thế mà giàu. Mức sống chỉ tuỳ **vốn mỗi người** và **công nghệ**.'),
+    ] },
+    { title: 'Một máy nữa đáng bao nhiêu', idea: 'Hãng thuê máy tới khi máy cuối cùng làm ra vừa đủ tiền thuê nó.', blocks: [
+      ex('Norland có 800 máy, 100 người, làm ra 200. Thêm một máy, giữ nguyên số người: làm ra 200,083. Máy thứ 801 đáng **0,083**. Nếu thay vào đó thêm một người, giữ nguyên số máy: làm ra 201,33. Người thứ 101 đáng **1,33**.'),
+      p('**Năng suất biên của vốn** (MPK) là phần sản lượng thêm khi có thêm một máy. Đó là đạo hàm của Y theo K. Tính trên mỗi người thì cũng là độ dốc của đường y theo k. Lấy đạo hàm của `A K^{\\alpha}L^{1-\\alpha}` theo từng biến:'),
+      m('MPK = \\alpha A\\,k^{\\alpha-1} \\qquad MPL = (1-\\alpha)A\\,k^{\\alpha}', 'MPL là năng suất biên của lao động: phần một người nữa làm thêm được.'),
+      steps('Thử lại với Norland: α = 1/3, A = 1, k = 8', '`k^{\\alpha-1} = 8^{-2/3} = 1/4`.', 'MPK = 1/3 × 1/4 = **0,083**. Thêm một máy, cả nước làm thêm chừng 0,083.', 'MPL = 2/3 × 2 = **1,33**. Thêm một người, cả nước làm thêm chừng 1,33.', 'Số mũ α − 1 âm, nên k càng lớn MPK càng nhỏ: lợi suất giảm dần.'),
+      p('Ở thị trường cạnh tranh, hãng thuê thêm máy chừng nào máy đó còn làm ra nhiều hơn tiền thuê. Vì vậy cuối cùng **tiền thuê vốn = MPK** và **lương thực = MPL**. Đây là quy tắc "thuê tới khi vừa hoà" ở Vi mô 1.'),
+      note('Đầu vào nào **khan hiếm** thì được trả cao. Nước nhiều máy: máy rẻ, người đắt. Vì vậy nước giàu vốn thì lương cao.'),
+    ] },
+    { title: 'Chia chiếc bánh', idea: 'Trả mỗi bên theo phần nó làm thêm thì vừa hết chiếc bánh, và thêm máy không đổi tỉ lệ chia.', blocks: [
+      ex('Norland: 800 máy × 0,0833 = 66,7 cho chủ máy. 100 người × 1,333 = 133,3 cho người làm. Cộng lại đúng 200. Người làm được 2/3.'),
+      steps('Vì sao phần của vốn đúng bằng α?', 'Phần của vốn là `\\frac{MPK \\times K}{Y}`.', 'Từ công thức MPK: `MPK = \\alpha A k^{\\alpha-1} = \\alpha\\,\\frac{y}{k} = \\alpha\\,\\frac{Y}{K}`.', 'Thay vào: `\\frac{\\alpha (Y/K) K}{Y} = \\alpha`. K và Y tự triệt tiêu.', 'Lao động nhận phần còn lại, 1 − α. Nhiều máy lên thì lương tăng, nhưng **tỉ lệ chia** không đổi.'),
+      lab('cobb'),
+      p('Trên hình, đường tiếp xúc cắt trục đứng ở độ cao `y - k \\times MPK`. Lấy sản lượng trừ phần trả cho máy thì còn lại lương.'),
+      warn('Chia vừa hết bánh nghĩa là hãng **không còn lời kinh tế**. Đó là vì ta giả định cạnh tranh hoàn hảo. Hãng có quyền lực thị trường trả lương thấp hơn MPL và giữ lại một phần.'),
+    ] },
+    { title: 'Phần của người lao động có đứng yên không?', idea: 'Suốt nhiều thập niên phần này gần như không đổi, rồi giảm dần từ khoảng năm 2000.', blocks: [
+      pic('share'),
+      p('Người lao động Mỹ nhận chừng 60–65% suốt nửa sau thế kỷ 20. Vì thế các mô hình hay lấy α = 1/3. Từ khoảng năm 2000, phần của lao động đi xuống, và chuyện này thấy ở nhiều nước.'),
+      p('Vì sao thì còn tranh luận:'),
+      list('**Máy rẻ đi** nên hãng thay người bằng máy (Karabarbounis và Neiman). Điều này cần hàm sản xuất cho phép thay thế dễ hơn Cobb–Douglas', '**Hãng lớn mạnh lên**, có quyền đặt giá và giữ lời nhiều hơn', '**Cách đo**: phần tăng của vốn chủ yếu là tiền nhà đất, sau khi trừ hao mòn thì ngành khác hầu như không đổi (Rognlie)'),
+      p('Dù ai đúng, bài học vẫn là: Cobb–Douglas là **phép xấp xỉ** tốt cho nhiều câu hỏi, không phải định luật.'),
+    ] },
+    { title: 'Tách tăng trưởng ra từng nguồn', idea: 'Lấy logarit thì phép nhân thành phép cộng, và mỗi nguồn hiện ra một phần riêng.', blocks: [
+      ex('Sản lượng tăng 5%, vốn tăng 6%, lao động tăng 1,5%, α = 1/3. Vốn góp 2, lao động góp 1. Còn lại 5 − 2 − 1 = **2 điểm** nhờ công nghệ.'),
+      p('Vĩ mô 1 đã cho công thức với các số 1/3 và 2/3. Giờ ta suy ra nó. Mẹo từ môn Toán: **đạo hàm của ln theo thời gian chính là tốc độ tăng**.'),
+      steps('Từ hàm sản xuất tới công thức tách', 'Lấy ln hai vế: `\\ln Y = \\ln A + \\alpha\\ln K + (1-\\alpha)\\ln L`.', 'Lấy đạo hàm theo thời gian. Mỗi ln thành một tốc độ tăng.', 'Được `g_Y = g_A + \\alpha\\,g_K + (1-\\alpha)\\,g_L`.', 'Ta đo được `g_Y, g_K, g_L`, còn công nghệ thì không ai thấy. Chuyển vế để tính nó.'),
+      m('g_A = g_Y - \\alpha\\,g_K - (1-\\alpha)\\,g_L', 'Phần dư này gọi là **số dư Solow**, hay năng suất nhân tố tổng hợp (TFP).'),
+      bars('Nguồn của 5% tăng trưởng', 'điểm', [['Thêm vốn', 2], ['Thêm người', 1], ['Làm khéo hơn', 2]]),
+    ] },
+    { title: 'Trong số dư Solow có gì', idea: 'Nó gồm phát minh, nhưng cũng gồm việc máy và người có nằm đúng chỗ không.', blocks: [
+      ex('Hai xưởng giống nhau, `y = \\sqrt{k}`. Chia đều 5 và 5 máy: làm ra 2 × 2,24 = 4,47. Nhưng xưởng của cháu ông bộ trưởng vay dễ nên có 9 máy, xưởng kia có 1: chỉ còn 3 + 1 = **4**. Cùng số máy mà mất hơn 10%.'),
+      p('Nhìn từ xa, ta chỉ thấy nước này "kém công nghệ". Thật ra máy nằm sai chỗ. Chuyện này gọi là **phân bổ sai nguồn lực**.'),
+      p('Hsieh và Klenow (2009) ước tính: nếu vốn và người được chia giữa các nhà máy khéo như ở Mỹ thì năng suất công nghiệp tăng **30–50%** ở Trung Quốc và **40–60%** ở Ấn Độ. Người phản biện nói một phần chênh lệch đó chỉ là lỗi đo số liệu.'),
+      table(['Trong số dư Solow', 'Có phải công nghệ không?'], ['Phát minh, quy trình mới', 'Có'], ['Nguồn lực về đúng hãng giỏi', 'Không hẳn, nhưng có thật'], ['Máy chạy cầm chừng lúc suy thoái', 'Không'], ['Đo sai vốn, bỏ sót tay nghề', 'Không, chỉ là lỗi đo']),
+    ] },
+  ],
+  quiz: [
+    num('Y = K^(1/3) × L^(2/3), K = 2.700, L = 100. Sản lượng mỗi người?', cd(27), '', 'k = 2.700 ÷ 100 = 27, căn bậc ba của 27 là 3.'),
+    num('Cobb–Douglas `y = k^{1/3}`, k = 27, cạnh tranh hoàn hảo. Lương thực bằng bao nhiêu?', wage(27), '', 'MPL = (1 − 1/3) × 3 = 2.'),
+    num('`y = k^{1/3}`, k = 27. Tính MPK. (3 chữ số lẻ)', round(mpk(27), 3), '', '1/3 × 27 mũ (−2/3) = 1/3 × 1/9 = 1/27.', 0.001),
+    num('Một nước có Y = 600, hàm Cobb–Douglas với α = 0,3, thị trường cạnh tranh. Tổng tiền lương là bao nhiêu?', 0.7 * 600, '', 'Lao động nhận 1 − α = 70% của 600.'),
+    dir('Một trận động đất phá hỏng nhiều nhà máy nhưng không ai thiệt mạng. Hàm Cobb–Douglas, cạnh tranh. Ngay sau đó:', [['Lương thực', 'down'], ['Tiền thuê mỗi máy còn lại', 'up'], ['Phần của lao động trong sản lượng', 'same']], 'k giảm: mỗi người làm ra ít hơn, còn máy khan hiếm nên đắt lên. Tỉ lệ chia vẫn là 1 − α.'),
+    num('Sản lượng tăng 4%, vốn tăng 3%, lao động tăng 1,5%, α = 1/3. Công nghệ góp bao nhiêu điểm?', residual(4, 3, 1.5), 'điểm', '4 − 1 − 1 = 2.'),
+    num('Sản lượng tăng 7%, vốn tăng 12%, lao động tăng 3%, α = 1/3. Số dư Solow?', residual(7, 12, 3), 'điểm', '7 − 4 − 2 = 1. Tăng nhanh nhưng chủ yếu nhờ dồn thêm máy và người.'),
+    mcq('Vì sao trả lương theo MPL và trả vốn theo MPK lại vừa hết sản lượng?', 'Vì nhân đôi mọi đầu vào thì đầu ra đúng gấp đôi', ['Vì luật bắt hãng chia hết lợi nhuận cho người làm', 'Vì người lao động và chủ máy là cùng một người', 'Vì năng suất biên của vốn và lao động bằng nhau'], 'Đó là hệ quả của lợi suất không đổi theo quy mô. Nếu quy mô càng lớn càng lợi thì trả theo năng suất biên sẽ vượt quá sản lượng.'),
+    mcq('Nước X tăng trưởng 8% một năm, số dư Solow gần bằng 0. Hiểu thế nào cho đúng?', 'X lớn lên nhờ thêm máy và người, khó giữ tốc độ này lâu', ['X có công nghệ tiến bộ nhanh nhất thế giới', 'Số liệu chắc chắn sai, vì tăng trưởng không thể thiếu công nghệ', 'Dân nước X không giàu lên chút nào'], 'Máy thêm có lợi suất giảm dần, còn số người thì có hạn. Chương 2 sẽ chứng minh điều này.'),
+    mcq('Hai xưởng giống hệt nhau, một xưởng có 9 máy, một xưởng có 1 máy. Chuyển máy cho đều hơn thì:', 'Tổng sản lượng tăng dù không có thêm máy nào', ['Tổng sản lượng giữ nguyên vì số máy không đổi', 'Tổng sản lượng giảm vì mất lợi thế quy mô', 'Chỉ lương thay đổi, sản lượng thì không'], 'Máy chuyển từ nơi có MPK thấp sang nơi có MPK cao. Số dư Solow tăng mà không cần phát minh nào.'),
+    multi('Điều nào làm số dư Solow **đo được** tăng dù không có phát minh mới?', ['Hãng yếu đóng cửa, máy và thợ sang hãng giỏi', 'Kinh tế hồi phục, máy chạy ba ca thay vì một ca'], ['Hãng mua thêm máy cùng loại', 'Thêm lao động nhập cư có tay nghề trung bình'], 'Máy thêm và người thêm đã được trừ riêng rồi. Phân bổ tốt hơn và chạy máy nhiều giờ hơn thì rơi vào phần dư.'),
+    mcq('Phần của lao động ở Mỹ giảm từ khoảng năm 2000. Điều này nói gì về Cobb–Douglas với α cố định?', 'Nó xấp xỉ tốt cho thời kỳ trước, kém hơn cho gần đây', ['Nó sai hoàn toàn, mọi kết quả từng rút ra từ nó đều phải bỏ', 'Nó vẫn đúng, vì lương thực vẫn tăng', 'Nó chỉ sai khi dân số giảm'], 'Mô hình là công cụ xấp xỉ. Muốn giải thích phần chia thay đổi thì cần hàm khác hoặc cần kể tới quyền lực thị trường.'),
+  ],
+  study: { title: 'Kiểm toán tăng trưởng của Norland', story: 'Norland có Y = A·K^(1/3)·L^(2/3). Năm 2000: A = 1, K = 800, L = 100. Tới năm 2020, vốn mỗi người đã lên 27 và A lên 1,2 (số giả định).', steps: [
+    num('Sản lượng mỗi người năm 2000?', cd(8), '', '8 mũ 1/3 = 2.'),
+    num('Sản lượng mỗi người năm 2020?', cd(27, 1 / 3, 1.2), '', '1,2 × 3 = 3,6.'),
+    num('Nếu công nghệ đứng yên ở 1, sản lượng mỗi người năm 2020 chỉ là bao nhiêu?', cd(27), '', 'Chỉ nhờ máy: 27 mũ 1/3 = 3.'),
+    num('Tính theo logarit, vốn góp bao nhiêu phần trăm của tổng mức tăng? (ln(3/2) chia ln(3,6/2), làm tròn tới 1%)', round((100 * Math.log(1.5)) / Math.log(1.8), 0), '%', 'ln 1,5 = 0,405; ln 1,8 = 0,588. Vốn góp khoảng 69%, công nghệ 31%.', 1),
+    num('Lương thực năm 2020 (A = 1,2, k = 27)?', wage(27, 1 / 3, 1.2), '', 'Hai phần ba của 3,6.'),
+    mcq('Trong 20 năm đó, phần của người lao động trong sản lượng thay đổi ra sao?', 'Không đổi, vẫn là hai phần ba', ['Tăng, vì lương tăng từ 1,33 lên 2,4', 'Giảm, vì số máy tăng nhanh hơn số người', 'Không biết được nếu thiếu số liệu lợi nhuận'], 'Lương tăng đúng bằng mức tăng của sản lượng mỗi người. Với Cobb–Douglas, phần chia chỉ tuỳ α.'),
+  ] },
+  terms: [
+    ['Hàm sản xuất', 'Production function', 'Công thức cho biết máy, người và công nghệ làm ra bao nhiêu hàng.'],
+    ['Hàm Cobb–Douglas', 'Cobb–Douglas function', 'Hàm sản xuất dạng luỹ thừa, trong đó phần chia cho vốn và lao động không đổi.'],
+    ['Lợi suất không đổi theo quy mô', 'Constant returns to scale', 'Nhân đôi mọi đầu vào thì đầu ra gấp đôi.'],
+    ['Năng suất biên của vốn', 'Marginal product of capital (MPK)', 'Sản lượng thêm được nhờ một đơn vị vốn nữa.'],
+    ['Phần của lao động', 'Labour share', 'Tỉ lệ sản lượng trả cho người lao động.'],
+    ['Năng suất nhân tố tổng hợp', 'Total factor productivity (TFP)', 'Phần sản lượng không giải thích được bằng số máy và số người.'],
+    ['Phân bổ sai nguồn lực', 'Misallocation', 'Máy và người nằm ở nơi làm ra ít hơn mức có thể.'],
+  ],
+});
